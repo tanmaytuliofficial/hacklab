@@ -1,0 +1,124 @@
+import React, { useState, useEffect } from 'react';
+import { ToastProvider } from './context/ToastContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
+
+// Public Pages
+import { HomePage } from './pages/public/HomePage';
+import { AboutPage } from './pages/public/AboutPage';
+import { TeamPage } from './pages/public/TeamPage';
+import { ProjectsPage } from './pages/public/ProjectsPage';
+import { AchievementsPage } from './pages/public/AchievementsPage';
+import { EventsPage } from './pages/public/EventsPage';
+import { GalleryPage } from './pages/public/GalleryPage';
+import { JoinPage } from './pages/public/JoinPage';
+import { ContactPage } from './pages/public/ContactPage';
+
+// Auth & Admin
+import { LoginPage } from './pages/auth/LoginPage';
+import { CommandCenterLayout } from './pages/admin/CommandCenterLayout';
+
+function MainApp() {
+  const { isAuthenticated } = useAuth();
+
+  // State / Hash router
+  const [currentPage, setCurrentPage] = useState<string>(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash || hash === 'divisions') return 'home';
+    return hash;
+  });
+
+  const [heroFinished, setHeroFinished] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 80) {
+        setScrolledPastHero(true);
+      } else if (window.scrollY === 0 && !heroFinished) {
+        setScrolledPastHero(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [heroFinished]);
+
+  useEffect(() => {
+    if (currentPage !== 'home') {
+      setHeroFinished(true);
+    } else if (window.scrollY <= 10) {
+      setHeroFinished(false);
+      setScrolledPastHero(false);
+    }
+  }, [currentPage]);
+
+  const isNavbarVisible = currentPage !== 'home' || heroFinished || scrolledPastHero;
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash) {
+        setCurrentPage(hash === 'divisions' ? 'home' : hash);
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const navigateTo = (page: string) => {
+    setCurrentPage(page);
+    window.location.hash = page;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // If on Command Center view
+  if (currentPage === 'command-center') {
+    if (!isAuthenticated) {
+      return (
+        <LoginPage
+          onSuccess={() => navigateTo('command-center')}
+          onBackToHome={() => navigateTo('home')}
+        />
+      );
+    }
+    return <CommandCenterLayout onBackToHome={() => navigateTo('home')} />;
+  }
+
+  // Public Website View
+  return (
+    <div className="min-h-screen bg-[#050507] text-white flex flex-col font-sans selection:bg-white/25 selection:text-white">
+      <Navbar currentPage={currentPage} onNavigate={navigateTo} visible={isNavbarVisible} />
+
+      <main className={`flex-1 ${currentPage !== 'home' ? 'pt-24' : ''}`}>
+        {currentPage === 'home' && (
+          <HomePage
+            onNavigate={navigateTo}
+            onHeroFinishedChange={(finished) => setHeroFinished(finished)}
+          />
+        )}
+        {currentPage === 'about' && <AboutPage onNavigate={navigateTo} />}
+        {currentPage === 'team' && <TeamPage onNavigate={navigateTo} />}
+        {currentPage === 'projects' && <ProjectsPage onNavigate={navigateTo} />}
+        {currentPage === 'achievements' && <AchievementsPage onNavigate={navigateTo} />}
+        {currentPage === 'events' && <EventsPage onNavigate={navigateTo} />}
+        {currentPage === 'gallery' && <GalleryPage onNavigate={navigateTo} />}
+        {currentPage === 'join' && <JoinPage onNavigate={navigateTo} />}
+        {currentPage === 'contact' && <ContactPage onNavigate={navigateTo} />}
+      </main>
+
+      <Footer onNavigate={navigateTo} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <MainApp />
+      </AuthProvider>
+    </ToastProvider>
+  );
+}
