@@ -39,7 +39,7 @@ export default function MetroHero({
   const sectionRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const titleRef = useRef<HTMLDivElement>(null)
-  const hintRef = useRef<HTMLDivElement>(null)
+  const hintRef = useRef<HTMLButtonElement>(null)
   const taglineRef = useRef<HTMLDivElement>(null)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -100,8 +100,8 @@ export default function MetroHero({
       }
 
       if (taglineRef.current) {
-        // Tagline smoothly reveals as doors open completely (0.65 to 0.95)
-        const t = clamp((progress - 0.65) / 0.3, 0, 1)
+        // Tagline smoothly reveals as doors open (0.52 to 0.86)
+        const t = clamp((progress - 0.52) / 0.34, 0, 1)
         taglineRef.current.style.opacity = String(t)
         taglineRef.current.style.transform = `translate3d(0, ${(1 - t) * 18}px, 0) scale(${0.97 + t * 0.03})`
       }
@@ -302,81 +302,43 @@ export default function MetroHero({
         </div>
       )}
 
-      {/* Bottom CTA / Hint */}
-      <div
+      {/* Bottom CTA / Hint — always single-line, crisp on mobile & desktop */}
+      <button
+        type="button"
         ref={hintRef}
         onClick={handleScrollToContent}
-        style={{
-          position: "absolute",
-          left: "50%",
-          bottom: "clamp(25px, 6vh, 48px)",
-          transform: "translateX(-50%)",
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          color: heroCompleted ? "#ffffff" : "rgba(240,244,248,0.85)",
-          fontFamily: SANS,
-          fontSize: "12px",
-          fontWeight: 600,
-          letterSpacing: "0.2em",
-          cursor: "pointer",
-          padding: "8px 20px",
-          borderRadius: "9999px",
-          background: heroCompleted ? "rgba(255, 255, 255, 0.12)" : "rgba(5, 7, 13, 0.6)",
-          border: heroCompleted ? "1px solid rgba(255, 255, 255, 0.35)" : "1px solid rgba(255, 255, 255, 0.14)",
-          backdropFilter: "blur(12px)",
-          transition: "all 0.3s ease",
-          zIndex: 10,
-        }}
+        className={`absolute left-1/2 -translate-x-1/2 ${
+          heroCompleted ? "bottom-12 sm:bottom-10" : "bottom-11 sm:bottom-10"
+        } inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-[10px] sm:text-xs font-semibold tracking-[0.16em] sm:tracking-[0.2em] backdrop-blur-md transition-all duration-300 cursor-pointer z-10 ${
+          heroCompleted
+            ? "bg-white/15 border border-white/35 text-white shadow-[0_0_24px_rgba(255,255,255,0.14)] hover:bg-white/20"
+            : "bg-[#05070d]/55 border border-white/15 text-white/85 hover:text-white hover:border-white/30"
+        }`}
+        style={{ fontFamily: SANS }}
       >
         <span>{heroCompleted ? "EXPLORE HACKLAB" : scrollHint}</span>
         <svg
-          width="14"
-          height="14"
+          width="13"
+          height="13"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="animate-bounce"
+          className="animate-bounce shrink-0"
         >
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
-      </div>
+      </button>
 
       {/* Bottom left control: Replay */}
       {heroCompleted && (
         <button
+          type="button"
           onClick={handleReplay}
-          style={{
-            position: "absolute",
-            bottom: "clamp(25px, 6vh, 48px)",
-            left: "clamp(16px, 3vw, 32px)",
-            padding: "8px 16px",
-            borderRadius: "9999px",
-            background: "rgba(10, 10, 14, 0.72)",
-            border: "1px solid rgba(255, 255, 255, 0.2)",
-            color: "rgba(255, 255, 255, 0.8)",
-            fontFamily: SANS,
-            fontSize: "11px",
-            fontWeight: 600,
-            letterSpacing: "0.08em",
-            cursor: "pointer",
-            backdropFilter: "blur(12px)",
-            zIndex: 10,
-            transition: "all 0.2s ease",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = "#ffffff"
-            e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.5)"
-            e.currentTarget.style.transform = "scale(1.04)"
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = "rgba(255, 255, 255, 0.8)"
-            e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.2)"
-            e.currentTarget.style.transform = "scale(1)"
-          }}
+          className="absolute bottom-3 left-4 sm:bottom-10 sm:left-8 inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#0a0a0e]/75 border border-white/20 text-[10px] sm:text-[11px] font-semibold tracking-[0.06em] text-white/80 hover:text-white hover:border-white/45 hover:scale-105 backdrop-blur-md z-10 transition-all cursor-pointer"
+          style={{ fontFamily: SANS }}
         >
           Replay Intro ↺
         </button>
@@ -407,31 +369,12 @@ export default function MetroHero({
 
       {signature && (
         <span
-          style={{
-            position: "absolute",
-            right: "clamp(12px, 2.5vw, 24px)",
-            bottom: "clamp(10px, 2vw, 18px)",
-            fontFamily: SANS,
-            fontWeight: 500,
-            fontSize: "clamp(11px, 1.4vw, 13px)",
-            letterSpacing: "0.01em",
-            color: "rgba(220,224,232,0.6)",
-            zIndex: 2,
-          }}
+          className="absolute bottom-3.5 right-4 sm:bottom-4 sm:right-6 font-medium text-[11px] sm:text-xs tracking-[0.01em] text-white/55 z-[2] whitespace-nowrap"
+          style={{ fontFamily: SANS }}
         >
           <a
             href={signature.url}
-            style={{
-              color: "rgba(220,224,232,0.6)",
-              textDecoration: "none",
-              transition: "color 0.2s ease",
-            }}
-            onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => {
-              e.currentTarget.style.color = "#ffffff"
-            }}
-            onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => {
-              e.currentTarget.style.color = "rgba(220,224,232,0.6)"
-            }}
+            className="text-white/55 hover:text-white transition-colors no-underline"
           >
             {signature.name}
           </a>
