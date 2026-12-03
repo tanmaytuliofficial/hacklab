@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href={cms.contact.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#FFFFFF] hover:border-[#FFFFFF]/40 transition-colors"
+                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#0066FF]/45 transition-colors"
               >
                 <Github className="w-4 h-4" />
               </a>
@@ -44,7 +44,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href={cms.contact.twitterUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#FFFFFF] hover:border-[#FFFFFF]/40 transition-colors"
+                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#0066FF]/45 transition-colors"
               >
                 <Twitter className="w-4 h-4" />
               </a>
@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href={cms.contact.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#FFFFFF] hover:border-[#FFFFFF]/40 transition-colors"
+                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#0066FF]/45 transition-colors"
               >
                 <Linkedin className="w-4 h-4" />
               </a>
@@ -60,15 +60,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 href={cms.contact.telegramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#FFFFFF] hover:border-[#FFFFFF]/40 transition-colors"
+                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#0066FF]/45 transition-colors"
               >
                 <Send className="w-4 h-4" />
               </a>
             </div>
 
             {/* System Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFFFFF]/5 border border-[#FFFFFF]/20 text-[11px] font-mono text-[#FFFFFF]">
-              <span className="w-2 h-2 rounded-full bg-[#FFFFFF] animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0066FF]/10 border border-[#0066FF]/25 text-[11px] font-mono text-[#38BDF8]">
+              <span className="w-2 h-2 rounded-full bg-[#0088FF] animate-pulse" />
               <span>COMMAND CENTER STATUS: OPERATIONAL</span>
             </div>
           </div>

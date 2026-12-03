@@ -1,13 +1,59 @@
 import React from 'react';
 import MetroHero from '@/components/ui/scroll-locked-video-hero';
-import { FluidType } from '@/components/ui/fluid-type';
+import { DataService } from '@/services/dataService';
+import { Target, Compass, Sparkles, ArrowRight } from 'lucide-react';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
   onHeroFinishedChange?: (finished: boolean) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate: _onNavigate, onHeroFinishedChange }) => {
+const MARQUEE_TOPICS = [
+  'AI',
+  'Open Source',
+  'Design',
+  'Systems',
+  'Pitching',
+  'Shipping',
+  'Hackathons',
+  'Startups',
+  'Robotics',
+  'Hardware',
+];
+
+export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedChange }) => {
+  const cms = DataService.getCMS();
+  const hackathons = DataService.getHackathons();
+  const events = DataService.getEvents();
+
+  const metrics = [
+    { value: cms.stats.activeBuilders, label: 'Members' },
+    { value: hackathons.length, label: 'Hackathons Participated' },
+    { value: cms.stats.hackathonWins, label: 'Hackathon Wins' },
+    { value: cms.stats.openSourceProjects, label: 'Projects Built' },
+    { value: cms.stats.prizesWon, label: 'Prize Money Won' },
+    { value: events.length, label: 'Sprints & Events' },
+  ];
+
+  const pillars = [
+    {
+      title: 'Mission',
+      icon: Target,
+      description: cms.about.mission,
+    },
+    {
+      title: 'Vision',
+      icon: Compass,
+      description: cms.about.vision,
+    },
+    {
+      title: 'Values',
+      icon: Sparkles,
+      description:
+        'Ship over talk. Craft over shortcuts. Teach what you learn. Credit generously. Stay ruthlessly curious.',
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[#050507] text-white">
       {/* 1. SCROLL-LOCKED VIDEO HERO SECTION */}
@@ -16,7 +62,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate: _onNavigate, onH
         title="HACKLAB COMMUNITY"
         tagline="Building the Next Generation of Student Builders."
         scrollHint="SCROLL TO EXPLORE"
-        signature={{ name: "hacklab.community", url: "#join" }}
+        signature={{ name: 'hacklab.community', url: '#join' }}
         onComplete={(completed) => {
           onHeroFinishedChange?.(completed);
         }}
@@ -29,36 +75,144 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate: _onNavigate, onH
         }}
       />
 
-      {/* 2. BRAND STATEMENT & LIQUID GLASS WORDMARK */}
-      <section className="min-h-[85vh] bg-[#050507] border-t border-white/[0.04] flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-7 text-xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white/90 text-center">
-          <span>Learn</span>
-          <span className="text-white/25 select-none">•</span>
-          <span>Collaborate</span>
-          <span className="text-white/25 select-none">•</span>
-          <span>Accelerate</span>
-        </div>
-
-        <p className="mt-4 sm:mt-5 text-xs sm:text-sm uppercase tracking-[0.35em] text-zinc-400 font-medium">
-          with
-        </p>
-
+      {/* Post-hero content with subtle architectural grid & logo-blue radial glow */}
+      <div className="relative bg-[#050507] bg-hacklab-grid">
         <div
-          className="mt-2 sm:mt-4 h-32 sm:h-48 md:h-64 lg:h-72 w-full max-w-6xl overflow-hidden select-none"
-          style={{ fontFamily: "'Host Grotesk', 'Plus Jakarta Sans', sans-serif" }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(0,102,255,0.12),transparent)]"
+        />
+
+        {/* 2. THE LAB, IN NUMBERS */}
+        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20">
+          <div className="space-y-3 mb-10 sm:mb-12">
+            <span className="inline-block font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#38BDF8]">
+              LIVE STATS
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+              The lab, in numbers.
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-400">
+              Every metric updates as the community ships.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {metrics.map((item) => (
+              <div
+                key={item.label}
+                className="group rounded-2xl border border-white/[0.07] bg-[#090B10]/90 p-6 sm:p-7 hover:border-[#0066FF]/45 hover:bg-[#0D1018] transition-all duration-300 shadow-[0_8px_30px_-15px_rgba(0,0,0,0.7)]"
+              >
+                <div className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white tabular-nums group-hover:text-[#38BDF8] transition-colors">
+                  {item.value}
+                </div>
+                <p className="mt-2 text-xs sm:text-sm text-zinc-400 font-medium">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. WHAT IS HACKLAB? */}
+        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="max-w-3xl space-y-4 mb-10 sm:mb-12">
+            <span className="inline-block font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#38BDF8]">
+              ABOUT
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+              What is HackLab?
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+              {cms.about.description}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {pillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="group rounded-2xl border border-white/[0.07] bg-[#090B10]/90 p-6 sm:p-7 hover:border-[#0066FF]/45 hover:bg-[#0D1018] transition-all duration-300 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="w-11 h-11 rounded-full bg-[#0066FF]/12 border border-[#0066FF]/35 flex items-center justify-center text-[#38BDF8] mb-6 group-hover:scale-105 group-hover:bg-[#0066FF]/20 transition-all">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-lg font-bold text-white tracking-tight">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2.5 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. CONTINUOUS MARQUEE TICKER STRIP */}
+        <section
+          aria-label="HackLab Core Disciplines"
+          className="relative border-y border-white/[0.07] bg-[#07080D]/90 py-5 sm:py-6 overflow-hidden select-none my-8"
         >
-          <FluidType
-            lines={['HACKLAB']}
-            colors={['#0044ff', '#00a6ff', '#1e3a8a', '#38bdf8']}
-            spill={0.16}
-            linger={1.1}
-            swirl={1}
-            aberration={50}
-            outline="rgba(255,255,255,0.22)"
-            className="font-extrabold tracking-[-0.04em]"
-          />
-        </div>
-      </section>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#050507] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#050507] to-transparent z-10" />
+
+          <div className="animate-hacklab-marquee">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex items-center shrink-0">
+                {MARQUEE_TOPICS.map((topic) => (
+                  <span
+                    key={`${dup}-${topic}`}
+                    className="inline-flex items-center text-lg sm:text-2xl font-medium tracking-tight text-zinc-400 hover:text-white transition-colors"
+                  >
+                    <span className="px-4 sm:px-6">{topic}</span>
+                    <span className="text-[#0088FF] font-semibold">/</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. INVITE / APPLICATION CTA CARD */}
+        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+          <div className="relative rounded-3xl border border-white/[0.08] bg-[#090B10]/90 bg-hacklab-grid p-8 sm:p-14 text-center overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(0,102,255,0.14),transparent)]"
+            />
+            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0066FF]/10 border border-[#0066FF]/30 text-[10px] sm:text-xs font-mono tracking-[0.2em] uppercase text-[#38BDF8]">
+                APPLICATIONS ARE INVITE-ONLY
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                Build with people who ship.
+              </h2>
+              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                Join focused squads working on AI agents, open-source infrastructure, robotics, and venture-grade hackathon builds.
+              </p>
+              <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  onClick={() => onNavigate('join')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs sm:text-sm font-semibold shadow-[0_0_25px_-4px_rgba(0,102,255,0.55)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <span>Apply for Membership</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => onNavigate('projects')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-white/15 bg-white/[0.03] text-white text-xs sm:text-sm font-semibold hover:border-[#0088FF]/45 hover:bg-white/[0.06] transition-all cursor-pointer"
+                >
+                  <span>Explore Shipped Projects</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };
