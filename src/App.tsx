@@ -91,7 +91,7 @@ function MainApp() {
     <div className="min-h-screen bg-[#050507] text-white flex flex-col font-sans selection:bg-white/25 selection:text-white">
       <Navbar currentPage={currentPage} onNavigate={navigateTo} visible={isNavbarVisible} />
 
-      <main className={`flex-1 ${currentPage !== 'home' ? 'pt-24' : ''}`}>
+      <main className={`flex-1 ${currentPage !== 'home' ? 'pt-16' : ''}`}>
         {currentPage === 'home' && (
           <HomePage
             onNavigate={navigateTo}

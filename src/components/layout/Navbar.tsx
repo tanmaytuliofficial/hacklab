@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
 import { Logo } from '../common/Logo';
 import { useAuth } from '../../context/AuthContext';
-import { DataService } from '../../services/dataService';
 import {
   Menu,
   X,
   Shield,
-  User,
   ArrowRight,
-  ExternalLink,
-  ChevronRight,
-  Sparkles,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -21,8 +16,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible = true }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { currentUser, isAuthenticated } = useAuth();
-  const cms = DataService.getCMS();
+  const { isAuthenticated } = useAuth();
 
   const navLinks = [
     { id: 'home', label: 'Home' },
@@ -49,20 +43,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
           : '-translate-y-full opacity-0 pointer-events-none'
       }`}
     >
-      {/* Top Announcement Banner (CMS Configured) */}
-      {cms.banner?.enabled && (
-        <div className="bg-gradient-to-r from-white/[0.04] via-white/[0.08] to-white/[0.04] border-b border-white/10 py-1.5 px-4 text-center text-xs text-zinc-300 flex items-center justify-center gap-2 backdrop-blur-md">
-          <Sparkles className="w-3.5 h-3.5 shrink-0 text-white" />
-          <span className="font-medium text-white/90">{cms.banner.text}</span>
-          <button
-            onClick={() => handleNav('join')}
-            className="underline underline-offset-2 font-semibold text-white hover:text-zinc-300 transition-colors cursor-pointer ml-1"
-          >
-            {cms.banner.linkText || 'Apply Now →'}
-          </button>
-        </div>
-      )}
-
       {/* Main Navigation Bar */}
       <nav className="border-b border-white/[0.07] bg-[#050507]/90 backdrop-blur-xl transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
