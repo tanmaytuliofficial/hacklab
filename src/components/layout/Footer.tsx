@@ -2,6 +2,7 @@ import React from 'react';
 import { Logo } from '../common/Logo';
 import { DataService } from '../../services/dataService';
 import { Github, Twitter, Linkedin } from '../common/Icons';
+import { FluidType } from '../ui/fluid-type';
 import {
   Send,
   Shield,
@@ -20,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="border-t border-white/[0.08] bg-[#08080A] text-white">
       {/* Top Banner section inside footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand info */}
           <div className="lg:col-span-2 space-y-4">
@@ -169,6 +170,25 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             >
               Command Center Portal
             </button>
+          </div>
+        </div>
+
+        {/* Interactive Liquid-Glass Brand Wordmark */}
+        <div className="mt-10 pt-6 border-t border-white/[0.06]">
+          <div
+            className="h-28 sm:h-44 md:h-56 lg:h-64 w-full overflow-hidden select-none"
+            style={{ fontFamily: "'Host Grotesk', 'Plus Jakarta Sans', sans-serif" }}
+          >
+            <FluidType
+              lines={['HACKLAB']}
+              colors={['#0044ff', '#00a6ff', '#1e3a8a', '#38bdf8']}
+              spill={0.14}
+              linger={1.1}
+              swirl={1}
+              aberration={50}
+              outline="rgba(255,255,255,0.22)"
+              className="font-extrabold tracking-[-0.04em]"
+            />
           </div>
         </div>
       </div>
