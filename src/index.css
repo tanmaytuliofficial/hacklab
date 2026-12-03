@@ -40,14 +40,6 @@ body {
   background: rgba(0, 102, 255, 0.45);
 }
 
-/* Subtle architectural grid matching HackLab OS aesthetic */
-.bg-hacklab-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
 /* Continuous infinite marquee ticker */
 @keyframes hacklab-marquee {
   0% {

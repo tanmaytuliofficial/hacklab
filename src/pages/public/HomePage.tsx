@@ -75,8 +75,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
         }}
       />
 
-      {/* Post-hero content with subtle architectural grid & logo-blue radial glow */}
-      <div className="relative bg-[#050507] bg-hacklab-grid">
+      {/* Post-hero content with clean obsidian background & logo-blue radial glow */}
+      <div className="relative bg-[#050507]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(0,102,255,0.12),transparent)]"
@@ -179,7 +179,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
 
         {/* 5. INVITE / APPLICATION CTA CARD */}
         <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
-          <div className="relative rounded-3xl border border-white/[0.08] bg-[#090B10]/90 bg-hacklab-grid p-8 sm:p-14 text-center overflow-hidden">
+          <div className="relative rounded-3xl border border-white/[0.08] bg-[#090B10]/90 p-8 sm:p-14 text-center overflow-hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,rgba(0,102,255,0.14),transparent)]"
