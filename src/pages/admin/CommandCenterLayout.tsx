@@ -62,14 +62,11 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     canManageContent,
     canManageDivision,
     logout,
-    switchPersona,
-    availablePersonas,
   } = useAuth();
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   if (!currentUser) return null;
@@ -102,22 +99,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     setMobileSidebarOpen(false);
   };
 
-  const getRoleBadgeStyle = (r: string) => {
-    switch (r) {
-      case 'PRESIDENT':
-      case 'SUPER_ADMIN':
-        return 'bg-[#FFFFFF]/15 text-[#FFFFFF] border-[#FFFFFF]/30';
-      case 'VICE_PRESIDENT':
-        return 'bg-blue-500/15 text-blue-400 border-blue-500/30';
-      case 'CORE_COUNCIL':
-        return 'bg-purple-500/15 text-purple-400 border-purple-500/30';
-      case 'DIVISION_LEAD':
-        return 'bg-white/15 text-zinc-200 border-white/30';
-      default:
-        return 'bg-white/10 text-white/80 border-white/20';
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[#050507] text-white flex flex-col antialiased">
       {/* Top Header */}
@@ -142,63 +123,13 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
           </div>
         </div>
 
-        {/* Global Controls & Persona Switcher */}
+        {/* Global Controls */}
         <div className="flex items-center gap-3">
-          {/* Quick Persona Switcher for demonstration */}
-          <div className="relative">
-            <button
-              onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-mono transition-colors"
-            >
-              <Shield className="w-3.5 h-3.5 text-[#FFFFFF]" />
-              <span className="hidden md:inline text-[#9CA3AF]">Role:</span>
-              <span className="font-bold text-white">{role}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#9CA3AF]" />
-            </button>
-
-            {roleSwitcherOpen && (
-              <div
-                onClick={() => setRoleSwitcherOpen(false)}
-                className="fixed inset-0 z-40"
-              />
-            )}
-
-            {roleSwitcherOpen && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-white/15 bg-[#141418] p-3 shadow-2xl z-50 space-y-1.5 animate-in slide-in-from-top-2">
-                <div className="px-3 py-2 border-b border-white/10 text-[10px] font-mono uppercase text-[#FFFFFF] tracking-wider font-bold">
-                  Switch Active Role Persona
-                </div>
-                {availablePersonas.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => {
-                      switchPersona(p.id);
-                      setRoleSwitcherOpen(false);
-                    }}
-                    className={`w-full p-2.5 rounded-xl flex items-center justify-between text-left transition-colors ${
-                      p.id === currentUser.id
-                        ? 'bg-[#FFFFFF]/10 border border-[#FFFFFF]/30'
-                        : 'hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <img
-                        src={p.avatarUrl}
-                        alt={p.fullName}
-                        className="w-7 h-7 rounded-full object-cover"
-                      />
-                      <div>
-                        <p className="text-xs font-bold text-white">{p.fullName}</p>
-                        <p className="text-[10px] text-[#9CA3AF]">{p.designation}</p>
-                      </div>
-                    </div>
-                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${getRoleBadgeStyle(p.role)}`}>
-                      {p.role}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
+          {/* Active Role Badge */}
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-mono">
+            <Shield className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <span className="hidden md:inline text-[#9CA3AF]">Role:</span>
+            <span className="font-bold text-white">{role}</span>
           </div>
 
           {/* User profile dropdown button */}

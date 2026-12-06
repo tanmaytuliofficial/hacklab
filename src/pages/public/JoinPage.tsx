@@ -121,10 +121,10 @@ export const JoinPage: React.FC<JoinPageProps> = ({ onNavigate }) => {
                 Return to Home
               </button>
               <button
-                onClick={() => onNavigate('command-center')}
+                onClick={() => onNavigate('projects')}
                 className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#FFFFFF] text-black text-xs font-bold hover:brightness-105 transition-all shadow-md shadow-[#FFFFFF]/20"
               >
-                View Command Center (Demo/Review)
+                Explore Shipped Projects
               </button>
             </div>
           </div>

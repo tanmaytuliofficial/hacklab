@@ -19,11 +19,18 @@ import { ContactPage } from './pages/public/ContactPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { CommandCenterLayout } from './pages/admin/CommandCenterLayout';
 
-function MainApp() {
-  const { isAuthenticated } = useAuth();
+function isCommandCenterRoute(): boolean {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  const hash = window.location.hash;
+  return cleanPath === '/team' || hash === '#/team' || hash === '#command-center';
+}
 
-  // State / Hash router
+function MainApp() {
+  const { isAuthenticated, authLoading } = useAuth();
+
+  // State / Path + Hash router
   const [currentPage, setCurrentPage] = useState<string>(() => {
+    if (isCommandCenterRoute()) return 'command-center';
     const hash = window.location.hash.replace('#', '');
     if (!hash || hash === 'divisions') return 'home';
     return hash;
@@ -56,25 +63,60 @@ function MainApp() {
   const isNavbarVisible = currentPage !== 'home' || heroFinished || scrolledPastHero;
 
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncRoute = () => {
+      if (isCommandCenterRoute()) {
+        setCurrentPage('command-center');
+        return;
+      }
       const hash = window.location.hash.replace('#', '');
       if (hash) {
         setCurrentPage(hash === 'divisions' ? 'home' : hash);
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
+  }, []);
+
+  // Hidden team shortcut: Ctrl+Shift+H (or Cmd+Shift+H) / Alt+Shift+H opens /team Command Center
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if ((e.shiftKey && (e.ctrlKey || e.metaKey) && key === 'h') || (e.shiftKey && e.altKey && key === 'h')) {
+        e.preventDefault();
+        window.history.pushState(null, '', '/team');
+        setCurrentPage('command-center');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const navigateTo = (page: string) => {
     setCurrentPage(page);
-    window.location.hash = page;
+    if (page === 'command-center') {
+      window.history.pushState(null, '', '/team');
+    } else {
+      const nextUrl = page === 'home' ? '/' : `/#${page}`;
+      window.history.pushState(null, '', nextUrl);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // If on Command Center view
+  // If on Command Center (/team) view
   if (currentPage === 'command-center') {
+    if (authLoading) {
+      return (
+        <div className="min-h-screen bg-[#050507] text-white flex items-center justify-center">
+          <div className="text-xs font-mono text-zinc-400">Verifying team session...</div>
+        </div>
+      );
+    }
     if (!isAuthenticated) {
       return (
         <LoginPage
