@@ -36,22 +36,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
       }`}
     >
       {/* Floating Pill Navigation Bar aligned with HackLab Logo */}
-      <nav className="max-w-5xl w-full mx-auto rounded-2xl md:rounded-full border border-white/[0.09] bg-[#08090E]/85 backdrop-blur-xl shadow-[0_12px_40px_-10px_rgba(0,0,0,0.85),0_0_24px_-10px_rgba(0,102,255,0.22)] transition-all">
-        <div className="px-5 sm:px-7 h-16 flex items-center justify-between gap-6">
+      <nav className="max-w-6xl w-full mx-auto rounded-2xl md:rounded-full border border-white/[0.09] bg-[#08090E]/85 backdrop-blur-xl shadow-[0_12px_40px_-10px_rgba(0,0,0,0.85),0_0_24px_-10px_rgba(0,102,255,0.22)] transition-all">
+        <div className="px-5 sm:px-7 h-16 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <div onClick={() => handleNav('home')} className="shrink-0">
             <Logo size="md" />
           </div>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-2">
+          {/* Desktop Nav Links + Team Login */}
+          <div className="hidden md:flex items-center gap-0.5 lg:gap-1.5">
             {navLinks.map((link) => {
               const isActive = currentPage === link.id;
               return (
                 <button
                   key={link.id}
                   onClick={() => handleNav(link.id)}
-                  className={`px-3.5 py-2 text-sm font-medium rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 lg:px-3.5 py-2 text-xs lg:text-sm font-medium rounded-full transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-white bg-[#0066FF]/15 border border-[#0066FF]/35 font-semibold'
                       : 'text-zinc-300 hover:text-white hover:bg-white/[0.06]'
@@ -61,6 +61,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
                 </button>
               );
             })}
+
+            <button
+              onClick={() => handleNav('command-center')}
+              className="ml-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs lg:text-sm font-semibold shadow-[0_0_20px_-4px_rgba(0,102,255,0.55)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            >
+              Team Login
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -77,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#08090E]/95 backdrop-blur-2xl rounded-b-2xl px-4 py-4 animate-in slide-in-from-top-2">
+          <div className="md:hidden border-t border-white/10 bg-[#08090E]/95 backdrop-blur-2xl rounded-b-2xl px-4 py-4 space-y-3 animate-in slide-in-from-top-2">
             <div className="grid grid-cols-2 gap-2">
               {navLinks.map((link) => (
                 <button
@@ -93,6 +100,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
                 </button>
               ))}
             </div>
+            <button
+              onClick={() => handleNav('command-center')}
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-sm font-semibold shadow-[0_0_20px_-4px_rgba(0,102,255,0.45)] hover:brightness-110 transition-all cursor-pointer"
+            >
+              Team Login
+            </button>
           </div>
         )}
       </nav>
