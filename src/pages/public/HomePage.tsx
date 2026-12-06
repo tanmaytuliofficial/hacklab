@@ -23,6 +23,17 @@ const MARQUEE_TOPICS = [
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedChange }) => {
   const cms = DataService.getCMS();
+  const hackathons = DataService.getHackathons();
+  const events = DataService.getEvents();
+
+  const metrics = [
+    { value: cms.stats.activeBuilders, label: 'Members' },
+    { value: hackathons.length, label: 'Hackathons Participated' },
+    { value: cms.stats.hackathonWins, label: 'Hackathon Wins' },
+    { value: cms.stats.openSourceProjects, label: 'Projects Built' },
+    { value: cms.stats.prizesWon, label: 'Prize Money Won' },
+    { value: events.length, label: 'Sprints & Events' },
+  ];
 
   const pillars = [
     {
@@ -107,6 +118,37 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* 3. LIVE STATS (THE LAB, IN NUMBERS) */}
+        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="space-y-3 mb-10 sm:mb-12">
+            <span className="inline-block font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#38BDF8]">
+              LIVE STATS
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+              The lab, in numbers.
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-400">
+              Every metric updates as the community ships.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {metrics.map((item) => (
+              <div
+                key={item.label}
+                className="group rounded-2xl border border-white/[0.07] bg-[#090B10]/90 p-6 sm:p-7 hover:border-[#0066FF]/45 hover:bg-[#0D1018] transition-all duration-300 shadow-[0_8px_30px_-15px_rgba(0,0,0,0.7)]"
+              >
+                <div className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white tabular-nums group-hover:text-[#38BDF8] transition-colors">
+                  {item.value}
+                </div>
+                <p className="mt-2 text-xs sm:text-sm text-zinc-400 font-medium">
+                  {item.label}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 

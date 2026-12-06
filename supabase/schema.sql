@@ -78,10 +78,11 @@ CREATE TABLE IF NOT EXISTS public.divisions (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 4. PROFILES TABLE (Linked with auth.users)
+-- 4. PROFILES TABLE (Linked with auth.users — single unified identity table)
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT UNIQUE NOT NULL,
+  username TEXT UNIQUE,
   full_name TEXT NOT NULL,
   avatar_url TEXT,
   role user_role DEFAULT 'TEAM_MEMBER' NOT NULL,
@@ -105,6 +106,34 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Unified identifier lookup (email, phone, username, or member_id -> auth email)
+CREATE OR REPLACE FUNCTION public.resolve_login_email(p_identifier TEXT)
+RETURNS TEXT AS $$
+DECLARE
+  clean TEXT := trim(p_identifier);
+  clean_handle TEXT := ltrim(trim(p_identifier), '@');
+  clean_digits TEXT := regexp_replace(trim(p_identifier), '[^0-9]', '', 'g');
+  found_email TEXT;
+BEGIN
+  SELECT email INTO found_email
+  FROM public.profiles
+  WHERE lower(email) = lower(clean)
+     OR lower(member_id) = lower(clean)
+     OR (username IS NOT NULL AND lower(username) = lower(clean_handle))
+     OR (
+       phone IS NOT NULL
+       AND clean_digits <> ''
+       AND (
+         regexp_replace(phone, '[^0-9]', '', 'g') = clean_digits
+         OR right(regexp_replace(phone, '[^0-9]', '', 'g'), 10) = right(clean_digits, 10)
+       )
+     )
+  LIMIT 1;
+
+  RETURN found_email;
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
 
 -- 5. MEMBERSHIP APPLICATIONS
 CREATE TABLE IF NOT EXISTS public.applications (

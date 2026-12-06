@@ -11,6 +11,7 @@ export type MembershipStatus = 'active' | 'inactive' | 'suspended' | 'pending';
 export interface UserProfile {
   id: string;
   email: string;
+  username?: string;
   fullName: string;
   avatarUrl: string;
   role: UserRole;

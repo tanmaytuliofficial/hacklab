@@ -84,27 +84,31 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
             <p className="text-[11px] text-white/50 font-mono mt-0.5">{member.divisionName}</p>
           )}
 
-          <p className="text-xs text-[#9CA3AF] mt-3 line-clamp-2 leading-relaxed">
-            {member.bio}
-          </p>
+          {member.bio && (
+            <p className="text-xs text-[#9CA3AF] mt-3 line-clamp-2 leading-relaxed">
+              {member.bio}
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="mt-5 pt-3 border-t border-white/[0.06] flex flex-wrap gap-1.5">
-        {member.skills.slice(0, 3).map((skill) => (
-          <span
-            key={skill}
-            className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#9CA3AF] border border-white/[0.06]"
-          >
-            {skill}
-          </span>
-        ))}
-        {member.skills.length > 3 && (
-          <span className="text-[10px] font-mono text-[#9CA3AF] self-center">
-            +{member.skills.length - 3}
-          </span>
-        )}
-      </div>
+      {member.skills.length > 0 && (
+        <div className="mt-5 pt-3 border-t border-white/[0.06] flex flex-wrap gap-1.5">
+          {member.skills.slice(0, 3).map((skill) => (
+            <span
+              key={skill}
+              className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#9CA3AF] border border-white/[0.06]"
+            >
+              {skill}
+            </span>
+          ))}
+          {member.skills.length > 3 && (
+            <span className="text-[10px] font-mono text-[#9CA3AF] self-center">
+              +{member.skills.length - 3}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 
@@ -227,34 +231,46 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="space-y-3 text-xs text-[#9CA3AF]">
-              <p className="text-white/90 leading-relaxed">{selectedMember.bio}</p>
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[11px]">
-                <div>
-                  <span className="text-white/40 block">COLLEGE</span>
-                  <span className="text-white">{selectedMember.college}</span>
+              {selectedMember.bio && (
+                <p className="text-white/90 leading-relaxed">{selectedMember.bio}</p>
+              )}
+              {(selectedMember.college || selectedMember.course || selectedMember.year) && (
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[11px]">
+                  {selectedMember.college && (
+                    <div>
+                      <span className="text-white/40 block">COLLEGE</span>
+                      <span className="text-white">{selectedMember.college}</span>
+                    </div>
+                  )}
+                  {(selectedMember.course || selectedMember.year) && (
+                    <div>
+                      <span className="text-white/40 block">COURSE &amp; YEAR</span>
+                      <span className="text-white">
+                        {[selectedMember.course, selectedMember.year].filter(Boolean).join(' • ')}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <span className="text-white/40 block">COURSE & YEAR</span>
-                  <span className="text-white">{selectedMember.course} ({selectedMember.year})</span>
-                </div>
-              </div>
+              )}
             </div>
 
-            <div>
-              <h4 className="text-[10px] font-mono text-white/50 uppercase tracking-widest mb-2">
-                Technical Skills & Tools
-              </h4>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedMember.skills.map((s) => (
-                  <span
-                    key={s}
-                    className="text-xs font-mono px-2.5 py-1 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] border border-[#FFFFFF]/20"
-                  >
-                    {s}
-                  </span>
-                ))}
+            {selectedMember.skills.length > 0 && (
+              <div>
+                <h4 className="text-[10px] font-mono text-white/50 uppercase tracking-widest mb-2">
+                  Technical Skills &amp; Tools
+                </h4>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedMember.skills.map((s) => (
+                    <span
+                      key={s}
+                      className="text-xs font-mono px-2.5 py-1 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] border border-[#FFFFFF]/20"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="pt-4 border-t border-white/10 flex items-center justify-between">
               <span className="text-xs font-mono text-[#9CA3AF]">

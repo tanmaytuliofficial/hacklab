@@ -19,6 +19,13 @@ export const MemberProfileTab: React.FC = () => {
 
   if (!currentUser) return null;
 
+  const [fullName, setFullName] = useState(currentUser.fullName || '');
+  const [username, setUsername] = useState(currentUser.username || '');
+  const [email, setEmail] = useState(currentUser.email || '');
+  const [college, setCollege] = useState(currentUser.college || '');
+  const [course, setCourse] = useState(currentUser.course || '');
+  const [year, setYear] = useState(currentUser.year || '');
+  const [avatarUrl, setAvatarUrl] = useState(currentUser.avatarUrl || '');
   const [bio, setBio] = useState(currentUser.bio || '');
   const [skillsText, setSkillsText] = useState(currentUser.skills.join(', '));
   const [phone, setPhone] = useState(currentUser.phone || '');
@@ -31,6 +38,13 @@ export const MemberProfileTab: React.FC = () => {
     const skills = skillsText.split(',').map((s) => s.trim()).filter(Boolean);
 
     const ok = updateCurrentUserProfile({
+      fullName: fullName.trim() || currentUser.fullName,
+      username: username.trim() || currentUser.username,
+      email: email.trim() || currentUser.email,
+      college: college.trim(),
+      course: course.trim(),
+      year: year.trim(),
+      avatarUrl: avatarUrl.trim() || currentUser.avatarUrl,
       bio,
       skills,
       phone,
@@ -88,25 +102,86 @@ export const MemberProfileTab: React.FC = () => {
             {/* Read-only system fields */}
             <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-xs">
               <div>
-                <span className="text-white/40 block text-[10px] font-mono uppercase">Full Name</span>
-                <span className="text-white font-bold">{currentUser.fullName}</span>
-              </div>
-              <div>
-                <span className="text-white/40 block text-[10px] font-mono uppercase">Email</span>
-                <span className="text-white font-mono">{currentUser.email}</span>
+                <span className="text-white/40 block text-[10px] font-mono uppercase">Member ID</span>
+                <span className="text-white font-mono font-bold">{currentUser.memberId}</span>
               </div>
               <div>
                 <span className="text-white/40 block text-[10px] font-mono uppercase">Designation</span>
                 <span className="text-[#FFFFFF] font-semibold">{currentUser.designation}</span>
               </div>
-              <div>
-                <span className="text-white/40 block text-[10px] font-mono uppercase">Assigned Division</span>
-                <span className="text-white">{currentUser.divisionName || 'Unassigned'}</span>
-              </div>
             </div>
 
             {/* Editable Fields */}
             <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">Username</label>
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white font-mono focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">College / University</label>
+                  <input
+                    type="text"
+                    value={college}
+                    onChange={(e) => setCollege(e.target.value)}
+                    placeholder="e.g. IIT / NIT / University"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">Course / Branch</label>
+                  <input
+                    type="text"
+                    value={course}
+                    onChange={(e) => setCourse(e.target.value)}
+                    placeholder="e.g. B.Tech CSE"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">Year</label>
+                  <input
+                    type="text"
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                    placeholder="e.g. 2nd Year"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Avatar Image URL</label>
+                <input
+                  type="url"
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
               <div>
                 <label className="text-xs text-white/80 block mb-1">Builder Bio / Focus</label>
                 <textarea

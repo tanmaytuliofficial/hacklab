@@ -18,9 +18,8 @@ interface AuthContextValue {
   canManageSystem: boolean; // President or VP
   canManageContent: boolean; // President, VP, Core Council
   canManageDivision: boolean; // President, VP, or Division Lead
-  login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
-  loginWithGoogle: () => Promise<{ success: boolean; message: string }>;
-  resetPassword: (email: string) => Promise<{ success: boolean; message: string }>;
+  login: (identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
+  resetPassword: (identifier: string) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
   updateCurrentUserProfile: (updates: Partial<UserProfile>) => boolean;
   refreshUserData: () => void;
@@ -30,10 +29,121 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const AUTH_USER_KEY = 'hacklab_auth_user_id';
 
-function buildProfileFromSupabaseUser(supaUser: User): UserProfile {
+function normalizeDigits(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
+async function resolveIdentifierToEmail(rawIdentifier: string): Promise<{ email?: string; phone?: string }> {
+  const clean = rawIdentifier.trim();
+  if (!clean) return {};
+
+  // Direct email
+  if (clean.includes('@') && clean.includes('.')) {
+    return { email: clean.toLowerCase() };
+  }
+
+  const cleanHandle = clean.replace(/^@/, '');
+  const digits = normalizeDigits(clean);
+
+  // Single unified Supabase database lookup (`public.profiles`)
+  if (isSupabaseConfigured && supabase) {
+    // 1. Prefer SECURITY DEFINER RPC when deployed in Supabase
+    const { data: rpcEmail, error: rpcError } = await supabase.rpc('resolve_login_email', {
+      p_identifier: clean,
+    });
+    if (!rpcError && typeof rpcEmail === 'string' && rpcEmail.includes('@')) {
+      return { email: rpcEmail };
+    }
+
+    // 2. Fallback query against public.profiles
+    const orFilters = [
+      `member_id.ilike.${clean}`,
+      `username.ilike.${cleanHandle}`,
+      `email.ilike.${clean}`,
+    ];
+    if (digits.length >= 7) {
+      orFilters.push(`phone.ilike.%${digits.slice(-10)}%`);
+    }
+
+    const { data: rows } = await supabase
+      .from('profiles')
+      .select('email, phone')
+      .or(orFilters.join(','))
+      .limit(1);
+
+    if (rows && rows.length > 0 && rows[0]?.email) {
+      return { email: rows[0].email, phone: rows[0].phone ?? undefined };
+    }
+  }
+
+  // Fallback against cached registry profiles (if already synced locally)
+  const localMatch = DataService.getUsers().find((u) => {
+    const memberMatch = u.memberId.toLowerCase() === clean.toLowerCase();
+    const userHandleMatch =
+      (u.username && u.username.toLowerCase() === cleanHandle.toLowerCase()) ||
+      u.email.split('@')[0].toLowerCase() === cleanHandle.toLowerCase();
+    const userDigits = u.phone ? normalizeDigits(u.phone) : '';
+    const phoneMatch =
+      digits.length >= 7 &&
+      userDigits.length >= 7 &&
+      userDigits.slice(-10) === digits.slice(-10);
+    return memberMatch || userHandleMatch || phoneMatch;
+  });
+
+  if (localMatch) {
+    return { email: localMatch.email, phone: localMatch.phone };
+  }
+
+  if (digits.length >= 10) {
+    return { phone: clean.startsWith('+') ? clean : `+${digits}` };
+  }
+
+  return {};
+}
+
+async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
   const email = supaUser.email || '';
+
+  if (isSupabaseConfigured && supabase) {
+    const { data: row } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', supaUser.id)
+      .maybeSingle();
+
+    if (row) {
+      return {
+        id: row.id,
+        email: row.email || email,
+        username: row.username || undefined,
+        fullName: row.full_name,
+        avatarUrl:
+          row.avatar_url ||
+          `https://ui-avatars.com/api/?name=${encodeURIComponent(row.full_name || 'Member')}&background=0055FF&color=FFFFFF`,
+        role: row.role,
+        designation: row.designation || 'Member',
+        divisionId: row.division_id || undefined,
+        memberId: row.member_id,
+        college: row.college || 'HackLab Community',
+        course: row.course || 'Engineering',
+        year: row.year || 'Active',
+        phone: row.phone || undefined,
+        skills: row.skills || [],
+        bio: row.bio || '',
+        githubUrl: row.github_url || undefined,
+        linkedinUrl: row.linkedin_url || undefined,
+        twitterUrl: row.twitter_url || undefined,
+        portfolioUrl: row.portfolio_url || undefined,
+        status: row.status,
+        points: row.points ?? 0,
+        joinedAt: row.joined_at || supaUser.created_at || new Date().toISOString(),
+        qrCodeData: row.qr_code_data || undefined,
+      };
+    }
+  }
+
   const registryMatch = DataService.getUsers().find(
-    (u) => u.email.toLowerCase() === email.toLowerCase()
+    (u) => email && u.email.toLowerCase() === email.toLowerCase()
   );
   if (registryMatch) {
     return registryMatch;
@@ -46,6 +156,7 @@ function buildProfileFromSupabaseUser(supaUser: User): UserProfile {
   return {
     id: supaUser.id,
     email,
+    username: meta.username || undefined,
     fullName,
     avatarUrl:
       meta.avatar_url ||
@@ -57,6 +168,7 @@ function buildProfileFromSupabaseUser(supaUser: User): UserProfile {
     college: 'HackLab Community',
     course: 'Engineering',
     year: 'Active',
+    phone: supaUser.phone || undefined,
     skills: [],
     bio: '',
     status: 'active',
@@ -93,10 +205,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!mounted) return;
       if (session?.user) {
-        const profile = buildProfileFromSupabaseUser(session.user);
+        const profile = await fetchOrBuildProfile(session.user);
+        if (!mounted) return;
         if (profile.status !== 'suspended') {
           setCurrentUserId(profile.id);
           setCurrentUser(profile);
@@ -112,10 +225,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!mounted) return;
       if (session?.user) {
-        const profile = buildProfileFromSupabaseUser(session.user);
+        const profile = await fetchOrBuildProfile(session.user);
+        if (!mounted) return;
         if (profile.status === 'suspended') {
           setCurrentUserId('');
           setCurrentUser(null);
@@ -147,77 +261,129 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [refreshUserData]);
 
   const login = async (
-    email: string,
+    identifier: string,
     password: string
+  ): Promise<{ success: boolean; message: string }> => {
+    // 1. Primary path when Supabase Auth is configured
+    if (isSupabaseConfigured && supabase) {
+      const resolved = await resolveIdentifierToEmail(identifier);
+      if (!resolved.email && !resolved.phone) {
+        return {
+          success: false,
+          message: 'No account found matching that email, phone, username, or Member ID.',
+        };
+      }
+
+      const authResult = resolved.email
+        ? await supabase.auth.signInWithPassword({ email: resolved.email, password })
+        : await supabase.auth.signInWithPassword({ phone: resolved.phone!, password });
+
+      if (authResult.error || !authResult.data.user) {
+        return {
+          success: false,
+          message: authResult.error?.message || 'Invalid credentials.',
+        };
+      }
+
+      const profile = await fetchOrBuildProfile(authResult.data.user);
+      if (profile.status === 'suspended') {
+        await supabase.auth.signOut();
+        return {
+          success: false,
+          message: 'Your HackLab builder account has been suspended by administration.',
+        };
+      }
+
+      setCurrentUserId(profile.id);
+      setCurrentUser(profile);
+      localStorage.setItem(AUTH_USER_KEY, profile.id);
+      success(`Welcome back, ${profile.fullName}`, `Logged in as ${profile.designation}`);
+      return { success: true, message: 'Authenticated successfully' };
+    }
+
+    // 2. Server-side edge / local verification via /api/auth/login (no secrets shipped to client)
+    const clean = identifier.trim();
+    const cleanHandle = clean.replace(/^@/, '');
+    const digits = normalizeDigits(clean);
+
+    const presidentProfile = DataService.getUser('usr-001');
+    let serverIdentifier = clean;
+    if (presidentProfile) {
+      const matchesUpdatedEmail =
+        presidentProfile.email && presidentProfile.email.toLowerCase() === clean.toLowerCase();
+      const matchesUpdatedUsername =
+        presidentProfile.username &&
+        presidentProfile.username.toLowerCase() === cleanHandle.toLowerCase();
+      const profDigits = presidentProfile.phone ? normalizeDigits(presidentProfile.phone) : '';
+      const matchesUpdatedPhone =
+        digits.length >= 7 &&
+        profDigits.length >= 7 &&
+        digits.slice(-10) === profDigits.slice(-10);
+
+      if (matchesUpdatedEmail || matchesUpdatedUsername || matchesUpdatedPhone) {
+        serverIdentifier = presidentProfile.memberId || 'HL-0001';
+      }
+    }
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: serverIdentifier, password }),
+      });
+
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        userId?: string;
+        unconfigured?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !payload.ok) {
+        return {
+          success: false,
+          message: payload.error || 'Invalid credentials.',
+        };
+      }
+
+      const targetId = payload.userId || 'usr-001';
+      const profile = DataService.getUser(targetId) || presidentProfile;
+      if (!profile) {
+        return { success: false, message: 'Account profile not found.' };
+      }
+
+      setCurrentUserId(profile.id);
+      setCurrentUser(profile);
+      localStorage.setItem(AUTH_USER_KEY, profile.id);
+      success(`Welcome back, ${profile.fullName}`, `Logged in as ${profile.designation}`);
+      return { success: true, message: 'Authenticated successfully' };
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach authentication service.',
+      };
+    }
+  };
+
+  const resetPassword = async (
+    identifier: string
   ): Promise<{ success: boolean; message: string }> => {
     if (!isSupabaseConfigured || !supabase) {
       return {
         success: false,
-        message:
-          'Authentication service is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable Email/Password login.',
+        message: 'Authentication database is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).',
       };
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    if (error || !data.user) {
+    const resolved = await resolveIdentifierToEmail(identifier);
+    if (!resolved.email) {
       return {
         success: false,
-        message: error?.message || 'Invalid email or password.',
+        message: 'Enter a valid email or a registered username / Member ID / phone linked to an email.',
       };
     }
 
-    const profile = buildProfileFromSupabaseUser(data.user);
-    if (profile.status === 'suspended') {
-      await supabase.auth.signOut();
-      return {
-        success: false,
-        message: 'Your HackLab builder account has been suspended by administration.',
-      };
-    }
-
-    setCurrentUserId(profile.id);
-    setCurrentUser(profile);
-    localStorage.setItem(AUTH_USER_KEY, profile.id);
-    success(`Welcome back, ${profile.fullName}`, `Logged in as ${profile.designation}`);
-    return { success: true, message: 'Authenticated successfully' };
-  };
-
-  const loginWithGoogle = async (): Promise<{ success: boolean; message: string }> => {
-    if (!isSupabaseConfigured || !supabase) {
-      return {
-        success: false,
-        message:
-          'Google Sign-In requires Supabase Auth configuration (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY).',
-      };
-    }
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/team`,
-      },
-    });
-
-    if (error) {
-      return { success: false, message: error.message };
-    }
-
-    return { success: true, message: 'Redirecting to Google...' };
-  };
-
-  const resetPassword = async (email: string): Promise<{ success: boolean; message: string }> => {
-    if (!isSupabaseConfigured || !supabase) {
-      return {
-        success: false,
-        message: 'Authentication service is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).',
-      };
-    }
-
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await supabase.auth.resetPasswordForEmail(resolved.email, {
       redirectTo: `${window.location.origin}/team`,
     });
 
@@ -227,7 +393,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return {
       success: true,
-      message: `Password reset link sent to ${email.trim()}.`,
+      message: `Password reset link sent to ${resolved.email}.`,
     };
   };
 
@@ -279,7 +445,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         canManageContent,
         canManageDivision,
         login,
-        loginWithGoogle,
         resetPassword,
         logout,
         updateCurrentUserProfile,
