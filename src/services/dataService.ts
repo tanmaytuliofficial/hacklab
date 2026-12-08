@@ -697,7 +697,7 @@ export const DataService = {
 
     map[userId] = [...existing, lectureId];
     setStored(STORAGE_KEYS.COMPLETED_LECTURES, map);
-    this.addPoints(userId, 10, `Completed lecture: ${lectureTitle}`);
+    this.addPoints(userId, 10, `Completed lecture: ${lectureTitle}`, userId);
     return true;
   },
 
