@@ -5,11 +5,7 @@ import {
   Compass,
 } from 'lucide-react';
 
-interface AboutPageProps {
-  onNavigate: (page: string) => void;
-}
-
-export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+export const AboutPage: React.FC = () => {
   const cms = DataService.getCMS();
 
   return (
@@ -54,17 +50,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </p>
             <div className="absolute top-0 right-0 w-32 h-32 bg-[#D4D4D8]/5 rounded-bl-full pointer-events-none" />
           </div>
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="text-center pt-8 border-t border-white/10 space-y-4">
-          <h3 className="text-xl font-bold text-white">Ready to join our builder network?</h3>
-          <button
-            onClick={() => onNavigate('join')}
-            className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#D4D4D8] text-black font-bold text-sm shadow-lg shadow-[#FFFFFF]/20 hover:brightness-105 transition-all cursor-pointer"
-          >
-            Submit Builder Application
-          </button>
         </div>
       </div>
     </div>

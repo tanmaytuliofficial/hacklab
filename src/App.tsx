@@ -140,7 +140,7 @@ function MainApp() {
             onHeroFinishedChange={(finished) => setHeroFinished(finished)}
           />
         )}
-        {currentPage === 'about' && <AboutPage onNavigate={navigateTo} />}
+        {currentPage === 'about' && <AboutPage />}
         {currentPage === 'team' && <TeamPage onNavigate={navigateTo} />}
         {currentPage === 'projects' && <ProjectsPage onNavigate={navigateTo} />}
         {currentPage === 'achievements' && <AchievementsPage onNavigate={navigateTo} />}
