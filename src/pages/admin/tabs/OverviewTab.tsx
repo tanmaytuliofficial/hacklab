@@ -144,7 +144,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
           </p>
         </div>
       </div>
-      </div>
     </div>
   );
 };

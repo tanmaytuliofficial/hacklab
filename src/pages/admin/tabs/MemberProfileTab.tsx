@@ -231,6 +231,5 @@ export const MemberProfileTab: React.FC = () => {
           </form>
         </div>
       </div>
-    </div>
   );
 };
