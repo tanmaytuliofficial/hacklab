@@ -38,22 +38,22 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { generateMemberId } from '../lib/utils';
 
 const STORAGE_KEYS = {
-  USERS: 'hacklab_users_v2',
-  DIVISIONS: 'hacklab_divisions_v2',
-  PROJECTS: 'hacklab_projects_v2',
-  HACKATHONS: 'hacklab_hackathons_v2',
-  EVENTS: 'hacklab_events_v2',
-  ACHIEVEMENTS: 'hacklab_achievements_v2',
-  ANNOUNCEMENTS: 'hacklab_announcements_v2',
-  TASKS: 'hacklab_tasks_v2',
-  REWARDS: 'hacklab_rewards_v2',
-  TRANSACTIONS: 'hacklab_wallet_tx_v2',
-  REDEMPTIONS: 'hacklab_redemptions_v2',
-  APPLICATIONS: 'hacklab_applications_v2',
-  GALLERY: 'hacklab_gallery_v2',
-  LOGS: 'hacklab_activity_logs_v2',
-  CMS: 'hacklab_cms_content_v2',
-  SETTINGS: 'hacklab_settings_v2',
+  USERS: 'hacklab_users_v3',
+  DIVISIONS: 'hacklab_divisions_v3',
+  PROJECTS: 'hacklab_projects_v3',
+  HACKATHONS: 'hacklab_hackathons_v3',
+  EVENTS: 'hacklab_events_v3',
+  ACHIEVEMENTS: 'hacklab_achievements_v3',
+  ANNOUNCEMENTS: 'hacklab_announcements_v3',
+  TASKS: 'hacklab_tasks_v3',
+  REWARDS: 'hacklab_rewards_v3',
+  TRANSACTIONS: 'hacklab_wallet_tx_v3',
+  REDEMPTIONS: 'hacklab_redemptions_v3',
+  APPLICATIONS: 'hacklab_applications_v3',
+  GALLERY: 'hacklab_gallery_v3',
+  LOGS: 'hacklab_activity_logs_v3',
+  CMS: 'hacklab_cms_content_v3',
+  SETTINGS: 'hacklab_settings_v3',
 };
 
 // Safe local storage helper
