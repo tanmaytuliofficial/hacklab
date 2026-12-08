@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { DataService } from './services/dataService';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 
@@ -53,6 +54,10 @@ function MainApp() {
 
   const [heroFinished, setHeroFinished] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
+
+  useEffect(() => {
+    DataService.syncFromSupabase();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {

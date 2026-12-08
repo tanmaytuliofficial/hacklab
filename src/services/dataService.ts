@@ -701,6 +701,51 @@ export const DataService = {
     return true;
   },
 
+  // --- CROSS-DEVICE SUPABASE SYNC ---
+  async syncFromSupabase(): Promise<void> {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    try {
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('joined_at', { ascending: true });
+
+      if (profiles && profiles.length > 0) {
+        const mapped: UserProfile[] = profiles.map((row) => ({
+          id: row.id,
+          email: row.email || '',
+          username: row.username || undefined,
+          fullName: row.full_name || 'Member',
+          avatarUrl:
+            row.avatar_url ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(row.full_name || 'Member')}&background=0055FF&color=FFFFFF`,
+          role: row.role,
+          designation: row.designation || 'Member',
+          divisionId: row.division_id || undefined,
+          memberId: row.member_id,
+          college: row.college || '',
+          course: row.course || '',
+          year: row.year || '',
+          phone: row.phone || undefined,
+          skills: row.skills || [],
+          bio: row.bio || '',
+          githubUrl: row.github_url || undefined,
+          linkedinUrl: row.linkedin_url || undefined,
+          twitterUrl: row.twitter_url || undefined,
+          portfolioUrl: row.portfolio_url || undefined,
+          status: row.status,
+          points: row.points ?? 0,
+          joinedAt: row.joined_at || row.created_at || new Date().toISOString(),
+          qrCodeData: row.qr_code_data || undefined,
+        }));
+        setStored(STORAGE_KEYS.USERS, mapped);
+      }
+    } catch (err) {
+      console.error('Supabase sync error:', err);
+    }
+  },
+
   // Reset demo data to defaults
   resetToDefaults(): void {
     Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
