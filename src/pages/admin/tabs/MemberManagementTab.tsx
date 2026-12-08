@@ -33,6 +33,7 @@ export const MemberManagementTab: React.FC = () => {
 
   // Modal states
   const [editingMember, setEditingMember] = useState<UserProfile | null>(null);
+  const [editPassword, setEditPassword] = useState('');
   const [inspectingMember, setInspectingMember] = useState<UserProfile | null>(null);
   const [adjustingPointsMember, setAdjustingPointsMember] = useState<UserProfile | null>(null);
   const [pointsAmount, setPointsAmount] = useState<number>(100);
@@ -111,7 +112,7 @@ export const MemberManagementTab: React.FC = () => {
     refreshList();
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingMember) return;
 
@@ -120,6 +121,28 @@ export const MemberManagementTab: React.FC = () => {
       ...editingMember,
       divisionName: div?.name,
     });
+
+    if (isPresident && editPassword.trim()) {
+      try {
+        const res = await fetch('/api/admin/update-member-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: editingMember.id,
+            email: editingMember.email,
+            newPassword: editPassword.trim(),
+          }),
+        });
+        const data = (await res.json()) as { ok?: boolean; error?: string };
+        if (!res.ok || !data.ok) {
+          error('Password Update Failed', data.error || 'Could not update Supabase password.');
+        } else {
+          success('Password Updated', `New password set for ${editingMember.fullName}.`);
+        }
+      } catch {
+        error('Password Update Failed', 'Unable to reach password update endpoint.');
+      }
+    }
 
     DataService.logActivity(
       currentUser?.id || 'ADMIN',
@@ -132,6 +155,7 @@ export const MemberManagementTab: React.FC = () => {
 
     success('Member Updated', `Profile settings for ${editingMember.fullName} saved.`);
     setEditingMember(null);
+    setEditPassword('');
     refreshList();
   };
 
@@ -445,6 +469,22 @@ export const MemberManagementTab: React.FC = () => {
               </select>
             </div>
 
+            {isPresident && (
+              <div>
+                <label className="text-xs text-white/80 block mb-1">
+                  Set New Password (optional)
+                </label>
+                <input
+                  type="password"
+                  value={editPassword}
+                  onChange={(e) => setEditPassword(e.target.value)}
+                  placeholder="Leave blank to keep current password"
+                  minLength={6}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFFFFF]/50"
+                />
+              </div>
+            )}
+
             <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
               <button
                 type="button"
@@ -512,6 +552,22 @@ export const MemberManagementTab: React.FC = () => {
                 className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFFFFF]/50"
               />
             </div>
+
+            {isPresident && (
+              <div>
+                <label className="text-xs text-white/80 block mb-1">
+                  Set New Password (optional)
+                </label>
+                <input
+                  type="password"
+                  value={editPassword}
+                  onChange={(e) => setEditPassword(e.target.value)}
+                  placeholder="Leave blank to keep current password"
+                  minLength={6}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFFFFF]/50"
+                />
+              </div>
+            )}
 
             <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
               <button
