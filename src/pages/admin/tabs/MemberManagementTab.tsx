@@ -639,6 +639,17 @@ export const MemberManagementTab: React.FC = () => {
                 />
               </div>
 
+              <div className="sm:col-span-2">
+                <label className="text-xs text-white/80 block mb-1">Username (Constant Login Handle)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. ansh@hacklab"
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-[#FFFFFF]/50"
+                />
+              </div>
+
               <div>
                 <label className="text-xs text-white/80 block mb-1">Role</label>
                 <select
