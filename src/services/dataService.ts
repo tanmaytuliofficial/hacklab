@@ -644,6 +644,12 @@ export const DataService = {
   },
 
   _persistCoursesToSupabase(courses: Course[]): void {
+    fetch('/api/courses/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courses }),
+    }).catch(() => {});
+
     if (!isSupabaseConfigured || !supabase) return;
     supabase
       .from('website_content')

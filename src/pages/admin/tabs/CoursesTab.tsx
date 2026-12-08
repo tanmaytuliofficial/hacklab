@@ -59,6 +59,7 @@ export const CoursesTab: React.FC = () => {
   };
 
   useEffect(() => {
+    DataService.syncFromSupabase();
     const onDataChange = () => refresh();
     window.addEventListener('hacklab:data-changed', onDataChange);
     return () => window.removeEventListener('hacklab:data-changed', onDataChange);
