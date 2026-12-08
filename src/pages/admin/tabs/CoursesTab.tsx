@@ -59,6 +59,9 @@ export const CoursesTab: React.FC = () => {
   };
 
   useEffect(() => {
+    if (canManageContent && courses.length > 0) {
+      DataService._persistCoursesToSupabase(courses);
+    }
     DataService.syncFromSupabase();
     const onDataChange = () => refresh();
     window.addEventListener('hacklab:data-changed', onDataChange);
