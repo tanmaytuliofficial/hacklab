@@ -105,11 +105,20 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
   const email = supaUser.email || '';
 
   if (isSupabaseConfigured && supabase) {
-    const { data: row } = await supabase
+    let { data: row } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', supaUser.id)
       .maybeSingle();
+
+    if (!row && email) {
+      const { data: byEmail } = await supabase
+        .from('profiles')
+        .select('*')
+        .ilike('email', email)
+        .maybeSingle();
+      row = byEmail;
+    }
 
     if (row) {
       const isPres = row.role === 'PRESIDENT' || row.role === 'SUPER_ADMIN';
@@ -170,7 +179,9 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
       `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0055FF&color=FFFFFF`,
     role: (meta.role as UserRole) || 'TEAM_MEMBER',
     designation: meta.designation || 'Verified Builder',
-    memberId: meta.member_id || 'HL-0001',
+    memberId:
+      meta.member_id ||
+      (meta.role === 'PRESIDENT' ? 'HL-0001' : `HL-${supaUser.id.slice(0, 4).toUpperCase()}`),
     college: 'HackLab Community',
     course: 'Engineering',
     year: 'Active',
