@@ -49,11 +49,8 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2.5">
                   <HackLabMark className="w-6 h-6 shrink-0" />
-                  <div className="space-y-1">
+                  <div>
                     <HackLabWordmark className="h-2.5 w-auto" />
-                    <span className="text-[9px] font-mono text-[#9CA3AF] block uppercase tracking-wider">
-                      BUILDER CREDENTIAL
-                    </span>
                   </div>
                 </div>
 
@@ -61,7 +58,6 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
                   <span className="text-sm font-mono font-black text-[#FFFFFF] tracking-wider block">
                     {member.memberId}
                   </span>
-                  <span className="text-[9px] font-mono text-white/50 block">STATUS: {member.status.toUpperCase()}</span>
                 </div>
               </div>
 
@@ -85,21 +81,24 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
                   <p className="text-xs font-semibold text-[#FFFFFF] truncate">
                     {member.designation}
                   </p>
-                  <p className="text-[11px] text-[#9CA3AF] font-mono truncate">
-                    {member.divisionName || 'Unassigned Track'}
-                  </p>
-                  <p className="text-[10px] text-white/60 truncate">
-                    {member.college}
-                  </p>
+                  {member.divisionName && (
+                    <p className="text-[11px] text-[#9CA3AF] font-mono truncate">
+                      {member.divisionName}
+                    </p>
+                  )}
+                  {member.college && (
+                    <p className="text-[10px] text-white/60 truncate">
+                      {member.college}
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Bottom Data Grid & Micro QR */}
               <div className="pt-3 border-t border-white/10 flex items-center justify-between">
                 <div className="space-y-0.5 text-[10px] font-mono text-[#9CA3AF]">
-                  <p>JOINED: {new Date(member.joinedAt).toLocaleDateString()}</p>
+                  <p>JOINED: {new Date(member.joinedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
                   <p>ROLE: {member.role}</p>
-                  <p>KARMA: <span className="text-white font-bold">{member.points} PTS</span></p>
                 </div>
 
                 <div className="p-1.5 rounded-lg bg-white border border-white/20">
