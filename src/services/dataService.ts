@@ -766,6 +766,19 @@ export const DataService = {
         setStored(STORAGE_KEYS.USERS, mapped);
       }
 
+      try {
+        const res = await fetch('/api/courses/sync');
+        if (res.ok) {
+          const payload = (await res.json()) as { ok?: boolean; courses?: Course[] };
+          if (payload.ok && Array.isArray(payload.courses) && payload.courses.length > 0) {
+            setStored(STORAGE_KEYS.COURSES, payload.courses);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to direct Supabase client below
+      }
+
       const { data: coursesRow } = await supabase
         .from('website_content')
         .select('content')
