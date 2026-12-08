@@ -111,28 +111,12 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
                   />
                 </div>
               </div>
-
-              <div className="text-center pt-1">
-                <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest block">
-                  Click card to flip for cryptographic proof ↻
-                </span>
-              </div>
             </div>
           ) : (
             /* BACK OF CARD */
             <div className="relative z-10 space-y-4 py-2">
-              <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                <span className="text-[10px] font-mono text-[#FFFFFF] uppercase font-bold">
-                  CRYPTOGRAPHIC PROOF & VERIFICATION
-                </span>
+              <div className="flex items-center justify-end border-b border-white/10 pb-2">
                 <span className="text-[10px] font-mono text-white/40">ID CARD ↻</span>
-              </div>
-
-              {/* Magnetic Stripe representation */}
-              <div className="w-full h-8 bg-black/80 rounded-md border border-white/10 flex items-center justify-end px-3">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest">
-                  /// HACKLAB-OS-HASH-{member.id.slice(-8)} ///
-                </span>
               </div>
 
               <div className="flex items-center justify-center p-3">
@@ -170,13 +154,6 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
         {showDownload && (
           <div className="mt-3 flex items-center justify-between px-2 text-xs font-mono text-[#9CA3AF]">
             <span className="text-[10px]">TAP CARD TO FLIP</span>
-            <button
-              onClick={() => setShowVerifyModal(true)}
-              className="text-[#FFFFFF] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Verify Online</span>
-            </button>
           </div>
         )}
       </div>
