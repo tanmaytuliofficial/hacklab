@@ -112,18 +112,19 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
       .maybeSingle();
 
     if (row) {
+      const isPres = row.role === 'PRESIDENT' || row.role === 'SUPER_ADMIN';
       return {
         id: row.id,
         email: row.email || email,
-        username: row.username || undefined,
+        username: row.username || (isPres ? 'tanmay@hacklab' : undefined),
         fullName: row.full_name,
         avatarUrl:
           row.avatar_url ||
           `https://ui-avatars.com/api/?name=${encodeURIComponent(row.full_name || 'Member')}&background=0055FF&color=FFFFFF`,
         role: row.role,
-        designation: row.designation || 'Member',
+        designation: row.designation || (isPres ? 'President & Founder' : 'Member'),
         divisionId: row.division_id || undefined,
-        memberId: row.member_id,
+        memberId: isPres ? 'HL-0001' : row.member_id,
         college: row.college || 'HackLab Community',
         course: row.course || 'Engineering',
         year: row.year || 'Active',
