@@ -18,6 +18,7 @@ import { ContactPage } from './pages/public/ContactPage';
 
 // Auth & Admin
 import { LoginPage } from './pages/auth/LoginPage';
+import { SsoPage } from './pages/auth/SsoPage';
 import { CommandCenterLayout } from './pages/admin/CommandCenterLayout';
 
 function isCommandCenterRoute(): boolean {
@@ -26,12 +27,25 @@ function isCommandCenterRoute(): boolean {
   return cleanPath === '/team' || hash === '#/team' || hash === '#command-center';
 }
 
+function isSsoRoute(): boolean {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  const hash = window.location.hash;
+  return cleanPath === '/sso' || hash.startsWith('#/sso');
+}
+
+function isAppsRoute(): boolean {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  return cleanPath === '/apps';
+}
+
 function MainApp() {
   const { isAuthenticated, authLoading } = useAuth();
 
   // State / Path + Hash router
   const [currentPage, setCurrentPage] = useState<string>(() => {
+    if (isSsoRoute()) return 'sso';
     if (isCommandCenterRoute()) return 'command-center';
+    if (isAppsRoute()) return 'apps';
     const hash = window.location.hash.replace('#', '');
     if (!hash || hash === 'divisions') return 'home';
     return hash;
@@ -108,6 +122,11 @@ function MainApp() {
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // If on SSO (/sso) view
+  if (currentPage === 'sso') {
+    return <SsoPage onBackToHome={() => navigateTo('home')} />;
+  }
 
   // If on Command Center (/team) view
   if (currentPage === 'command-center') {

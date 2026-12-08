@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Terminal, Cpu, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import { Wallet, Layers, Terminal, Cpu, ShieldCheck, ArrowUpRight } from 'lucide-react';
 
 interface AppEntry {
   id: string;
@@ -9,9 +9,22 @@ interface AppEntry {
   status: 'Live' | 'Beta' | 'In Development';
   icon: React.ComponentType<{ className?: string }>;
   href?: string;
+  external?: boolean;
 }
 
+const SETTLR_URL = import.meta.env.VITE_SETTLR_URL || 'https://settlr.vercel.app';
+
 const HACKLAB_APPS: AppEntry[] = [
+  {
+    id: 'settlr',
+    name: 'SETTLR',
+    tagline: 'Spend together. Settle smarter.',
+    category: 'FINTECH • GROUP EXPENSES',
+    status: 'Live',
+    icon: Wallet,
+    href: SETTLR_URL,
+    external: true,
+  },
   {
     id: 'command-center',
     name: 'HackLab Command Center',
@@ -60,7 +73,7 @@ export const AppsPage: React.FC = () => {
             Tools &amp; Apps Built at HackLab.
           </h1>
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-            Internal platforms, developer utilities, and community-built products shipped by HackLab squads.
+            Connected ecosystem apps, internal platforms, and developer tools powered by HackLab SSO.
           </p>
         </div>
 
@@ -97,12 +110,14 @@ export const AppsPage: React.FC = () => {
                 </div>
 
                 {app.href && (
-                  <div className="pt-2 border-t border-white/[0.06]">
+                  <div className="pt-3 border-t border-white/[0.06]">
                     <a
                       href={app.href}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#38BDF8] hover:text-white transition-colors"
+                      target={app.external ? '_blank' : undefined}
+                      rel={app.external ? 'noreferrer' : undefined}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs font-semibold shadow-[0_0_20px_-4px_rgba(0,102,255,0.45)] hover:brightness-110 transition-all"
                     >
-                      <span>Open App</span>
+                      <span>{app.external ? `Launch ${app.name}` : 'Open App'}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   </div>
