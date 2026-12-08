@@ -33,7 +33,7 @@ function normalizeDigits(value: string): string {
   return value.replace(/\D/g, '');
 }
 
-async function resolveIdentifierToEmail(rawIdentifier: string): Promise<{ email?: string; phone?: string }> {
+export async function resolveIdentifierToEmail(rawIdentifier: string): Promise<{ email?: string; phone?: string }> {
   const clean = rawIdentifier.trim();
   if (!clean) return {};
 

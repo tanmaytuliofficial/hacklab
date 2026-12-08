@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { resolveIdentifierToEmail } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Logo } from '../../components/common/Logo';
 import { ArrowLeft, Eye, EyeOff, ShieldAlert } from 'lucide-react';
@@ -130,10 +131,13 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
     setIsSubmitting(true);
     try {
       if (mode === 'login') {
-        const { data, error: authError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
+        const resolved = await resolveIdentifierToEmail(email);
+        const loginEmail = resolved.email || email.trim();
+        const { data, error: authError } = await supabase.auth.signInWithPassword(
+          resolved.email || !resolved.phone
+            ? { email: loginEmail, password }
+            : { phone: resolved.phone, password }
+        );
 
         if (authError || !data.session) {
           error('Sign In Failed', authError?.message || 'Invalid email or password.');
@@ -288,12 +292,12 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
             )}
 
             <input
-              type="email"
+              type={mode === 'login' ? 'text' : 'email'}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email address"
-              autoComplete="email"
+              placeholder={mode === 'login' ? 'Email, phone, username, or Member ID' : 'Email address'}
+              autoComplete={mode === 'login' ? 'username' : 'email'}
               className="w-full px-4 py-3 rounded-xl bg-[#0B0E16] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#0088FF] transition-colors"
             />
 
