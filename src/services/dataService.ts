@@ -643,6 +643,19 @@ export const DataService = {
     return getStored<Course[]>(STORAGE_KEYS.COURSES, []);
   },
 
+  _persistCoursesToSupabase(courses: Course[]): void {
+    if (!isSupabaseConfigured || !supabase) return;
+    supabase
+      .from('website_content')
+      .upsert(
+        { key: 'courses_catalog', content: courses, updated_at: new Date().toISOString() },
+        { onConflict: 'key' }
+      )
+      .then(({ error }) => {
+        if (error) console.error('Failed to sync courses to Supabase:', error);
+      });
+  },
+
   createCourse(data: Omit<Course, 'id' | 'lectures' | 'createdAt'>): Course {
     const courses = this.getCourses();
     const newCourse: Course = {
@@ -651,13 +664,16 @@ export const DataService = {
       lectures: [],
       createdAt: new Date().toISOString(),
     };
-    setStored(STORAGE_KEYS.COURSES, [newCourse, ...courses]);
+    const updated = [newCourse, ...courses];
+    setStored(STORAGE_KEYS.COURSES, updated);
+    this._persistCoursesToSupabase(updated);
     return newCourse;
   },
 
   deleteCourse(courseId: string): void {
     const filtered = this.getCourses().filter((c) => c.id !== courseId);
     setStored(STORAGE_KEYS.COURSES, filtered);
+    this._persistCoursesToSupabase(filtered);
   },
 
   addLecture(courseId: string, lecture: Omit<Lecture, 'id'>): Course | null {
@@ -673,6 +689,7 @@ export const DataService = {
       lectures: [...courses[idx].lectures, newLecture],
     };
     setStored(STORAGE_KEYS.COURSES, courses);
+    this._persistCoursesToSupabase(courses);
     return courses[idx];
   },
 
@@ -683,6 +700,7 @@ export const DataService = {
         : c
     );
     setStored(STORAGE_KEYS.COURSES, courses);
+    this._persistCoursesToSupabase(courses);
   },
 
   getCompletedLectures(userId: string): string[] {
@@ -740,6 +758,16 @@ export const DataService = {
           qrCodeData: row.qr_code_data || undefined,
         }));
         setStored(STORAGE_KEYS.USERS, mapped);
+      }
+
+      const { data: coursesRow } = await supabase
+        .from('website_content')
+        .select('content')
+        .eq('key', 'courses_catalog')
+        .maybeSingle();
+
+      if (coursesRow && Array.isArray(coursesRow.content)) {
+        setStored(STORAGE_KEYS.COURSES, coursesRow.content as Course[]);
       }
     } catch (err) {
       console.error('Supabase sync error:', err);

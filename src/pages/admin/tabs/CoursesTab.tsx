@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DataService } from '../../../services/dataService';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -57,6 +57,12 @@ export const CoursesTab: React.FC = () => {
       setCompletedIds(DataService.getCompletedLectures(currentUser.id));
     }
   };
+
+  useEffect(() => {
+    const onDataChange = () => refresh();
+    window.addEventListener('hacklab:data-changed', onDataChange);
+    return () => window.removeEventListener('hacklab:data-changed', onDataChange);
+  }, [currentUser?.id]);
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId) || null;
   const activeLecture: Lecture | null =
