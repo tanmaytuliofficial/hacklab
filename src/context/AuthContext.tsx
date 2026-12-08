@@ -74,6 +74,17 @@ export async function resolveIdentifierToEmail(rawIdentifier: string): Promise<{
     if (rows && rows.length > 0 && rows[0]?.email) {
       return { email: rows[0].email, phone: rows[0].phone ?? undefined };
     }
+
+    if (clean.toLowerCase() === 'tanmay@hacklab' || clean.toLowerCase() === 'hl-0001') {
+      const { data: presRows } = await supabase
+        .from('profiles')
+        .select('email, phone')
+        .eq('role', 'PRESIDENT')
+        .limit(1);
+      if (presRows && presRows.length > 0 && presRows[0]?.email) {
+        return { email: presRows[0].email, phone: presRows[0].phone ?? undefined };
+      }
+    }
   }
 
   // Fallback against cached registry profiles (if already synced locally)
