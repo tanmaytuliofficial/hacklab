@@ -43,6 +43,7 @@ export const MemberManagementTab: React.FC = () => {
   // New Member Form State
   const [newFullName, setNewFullName] = useState('');
   const [newEmail, setNewEmail] = useState('');
+  const [newUsername, setNewUsername] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('TEAM_MEMBER');
   const [newDesignation, setNewDesignation] = useState('Software Engineer');
   const [newDivisionId, setNewDivisionId] = useState('beta');
@@ -66,6 +67,7 @@ export const MemberManagementTab: React.FC = () => {
     const created = DataService.createUser({
       fullName: newFullName,
       email: newEmail,
+      username: newUsername.trim() || undefined,
       avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(newFullName)}&background=0055FF&color=FFFFFF`,
       role: newRole,
       designation: newDesignation,
@@ -87,6 +89,7 @@ export const MemberManagementTab: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: newEmail,
+          username: newUsername.trim() || undefined,
           fullName: newFullName,
           role: newRole,
           designation: newDesignation,
@@ -109,6 +112,7 @@ export const MemberManagementTab: React.FC = () => {
     setShowAddModal(false);
     setNewFullName('');
     setNewEmail('');
+    setNewUsername('');
     refreshList();
   };
 

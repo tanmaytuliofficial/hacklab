@@ -70,8 +70,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
             </button>
           )}
           <button
-            onClick={() => onNavigateTab('profile')}
-            className="px-4 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-white font-medium text-xs hover:bg-white/10 transition-colors"
+            onClick={() => onNavigateTab('id-card')}
+            className="px-4 py-2 rounded-xl bg-white/[0.04] border border-white/15 text-white font-medium text-xs hover:bg-white/10 transition-colors cursor-pointer"
           >
             Digital ID Card
           </button>
@@ -144,81 +144,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
           </p>
         </div>
       </div>
-
-      {/* Two Column Layout: Active Sprints & Recent Activities */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        {/* Active Sprints / Projects (3 Cols) */}
-        <div className="lg:col-span-3 p-6 rounded-2xl border border-white/10 bg-[#0B0B0E] space-y-4">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <div>
-              <h3 className="text-base font-bold text-white">Active Division Sprints</h3>
-              <p className="text-xs text-[#9CA3AF]">Live high-priority projects across Alpha, Beta, and Gamma.</p>
-            </div>
-            <button
-              onClick={() => onNavigateTab('projects')}
-              className="text-xs font-mono text-[#FFFFFF] hover:underline"
-            >
-              All Projects →
-            </button>
-          </div>
-
-          <div className="space-y-3 pt-1">
-            {projects.slice(0, 4).map((p) => (
-              <div
-                key={p.id}
-                className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between gap-4"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white truncate">{p.title}</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#FFFFFF]/10 text-[#FFFFFF]">
-                      {p.divisionName}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#9CA3AF] truncate">{p.tagline}</p>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/[0.05] text-white/70">
-                    {p.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Live Audit Log Feed (2 Cols) */}
-        <div className="lg:col-span-2 p-6 rounded-2xl border border-white/10 bg-[#0B0B0E] space-y-4">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <div>
-              <h3 className="text-base font-bold text-white">System Activity Trail</h3>
-              <p className="text-xs text-[#9CA3AF]">Real-time administrative audit logs.</p>
-            </div>
-            {isPresident && (
-              <button
-                onClick={() => onNavigateTab('logs')}
-                className="text-xs font-mono text-[#FFFFFF] hover:underline"
-              >
-                Full Log →
-              </button>
-            )}
-          </div>
-
-          <div className="space-y-3 pt-1">
-            {logs.map((log) => (
-              <div key={log.id} className="text-xs space-y-1 pb-2 border-b border-white/[0.04]">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white/90">{log.userName}</span>
-                  <span className="text-[10px] font-mono text-[#9CA3AF]">
-                    {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">{log.details}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

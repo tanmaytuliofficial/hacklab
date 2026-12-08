@@ -45,6 +45,7 @@ import { AnnouncementsTab } from './tabs/AnnouncementsTab';
 import { ActivityLogsTab } from './tabs/ActivityLogsTab';
 import { AdminSettingsTab } from './tabs/AdminSettingsTab';
 import { MemberProfileTab } from './tabs/MemberProfileTab';
+import { MemberIdCardTab } from './tabs/MemberIdCardTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -74,7 +75,8 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   // Workspace Nav items (visible to all members)
   const workspaceItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'profile', label: 'My Profile & ID', icon: User },
+    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'id-card', label: 'ID Card', icon: CreditCard },
     { id: 'tasks', label: 'Tasks & Calendar', icon: CheckSquare },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'announcements', label: 'Announcements', icon: Bell },
@@ -113,13 +115,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
 
           <div onClick={onBackToHome} className="cursor-pointer">
             <Logo size="md" />
-          </div>
-
-          <div className="hidden sm:flex items-center gap-2 pl-4 border-l border-white/10">
-            <span className="text-xs font-mono font-bold text-white/90">COMMAND CENTER</span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-[#9CA3AF]">
-              OS v2.4.0
-            </span>
           </div>
         </div>
 
@@ -280,7 +275,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
                 <p className="text-sm font-bold text-[#FFFFFF]">{currentUser.points} PTS</p>
               </div>
               <button
-                onClick={() => handleSelectTab('profile')}
+                onClick={() => handleSelectTab('id-card')}
                 className="text-[10px] font-mono text-white/70 hover:text-white underline cursor-pointer"
               >
                 View ID
@@ -294,6 +289,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
           <div className="max-w-6xl mx-auto">
             {activeTab === 'overview' && <OverviewTab onNavigateTab={handleSelectTab} />}
             {activeTab === 'profile' && <MemberProfileTab />}
+            {activeTab === 'id-card' && <MemberIdCardTab />}
             {activeTab === 'tasks' && <CalendarTasksTab />}
             {activeTab === 'projects' && <ProjectManagementTab />}
             {activeTab === 'announcements' && <AnnouncementsTab />}
