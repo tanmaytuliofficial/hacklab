@@ -7,6 +7,7 @@ import { Footer } from './components/layout/Footer';
 // Public Pages
 import { HomePage } from './pages/public/HomePage';
 import { AboutPage } from './pages/public/AboutPage';
+import { AppsPage } from './pages/public/AppsPage';
 import { TeamPage } from './pages/public/TeamPage';
 import { ProjectsPage } from './pages/public/ProjectsPage';
 import { AchievementsPage } from './pages/public/AchievementsPage';
@@ -141,6 +142,7 @@ function MainApp() {
           />
         )}
         {currentPage === 'about' && <AboutPage />}
+        {currentPage === 'apps' && <AppsPage />}
         {currentPage === 'team' && <TeamPage onNavigate={navigateTo} />}
         {currentPage === 'projects' && <ProjectsPage onNavigate={navigateTo} />}
         {currentPage === 'achievements' && <AchievementsPage onNavigate={navigateTo} />}

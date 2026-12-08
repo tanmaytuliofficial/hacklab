@@ -14,6 +14,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
+    { id: 'apps', label: 'Apps' },
     { id: 'projects', label: 'Projects' },
     { id: 'achievements', label: 'Achievements' },
     { id: 'team', label: 'Team' },
