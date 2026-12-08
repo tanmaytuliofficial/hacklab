@@ -53,7 +53,7 @@ export const MemberManagementTab: React.FC = () => {
     setUsers(DataService.getUsers());
   };
 
-  const handleCreateMember = (e: React.FormEvent) => {
+  const handleCreateMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFullName || !newEmail) {
       error('Error', 'Full name and email are required.');
@@ -65,7 +65,7 @@ export const MemberManagementTab: React.FC = () => {
     const created = DataService.createUser({
       fullName: newFullName,
       email: newEmail,
-      avatarUrl: `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200`,
+      avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(newFullName)}&background=0055FF&color=FFFFFF`,
       role: newRole,
       designation: newDesignation,
       divisionId: newDivisionId,
@@ -79,7 +79,32 @@ export const MemberManagementTab: React.FC = () => {
       points: 250,
     });
 
-    success('Member Registered', `${created.fullName} has been added with ID ${created.memberId}.`);
+    // Also provision in centralized Supabase Auth + profiles when configured
+    try {
+      const res = await fetch('/api/admin/create-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newEmail,
+          fullName: newFullName,
+          role: newRole,
+          designation: newDesignation,
+          divisionId: newDivisionId,
+          memberId: created.memberId,
+          college: newCollege,
+          course: newCourse,
+          year: newYear,
+        }),
+      });
+      if (res.ok) {
+        success('Member Registered', `${created.fullName} (${created.memberId}) added to centralized HackLab Auth.`);
+      } else {
+        success('Member Registered Locally', `${created.fullName} added with ID ${created.memberId}.`);
+      }
+    } catch {
+      success('Member Registered Locally', `${created.fullName} added with ID ${created.memberId}.`);
+    }
+
     setShowAddModal(false);
     setNewFullName('');
     setNewEmail('');
