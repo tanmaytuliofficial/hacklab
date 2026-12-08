@@ -15,6 +15,8 @@ import {
   Application,
   WebsiteContent,
   AdminSettings,
+  Course,
+  Lecture,
 } from '../types';
 import {
   INITIAL_USERS,
@@ -54,6 +56,8 @@ const STORAGE_KEYS = {
   LOGS: 'hacklab_activity_logs_v3',
   CMS: 'hacklab_cms_content_v3',
   SETTINGS: 'hacklab_settings_v3',
+  COURSES: 'hacklab_courses_v1',
+  COMPLETED_LECTURES: 'hacklab_completed_lectures_v1',
 };
 
 // Safe local storage helper
@@ -632,6 +636,69 @@ export const DataService = {
     setStored(STORAGE_KEYS.SETTINGS, updated);
     this.logActivity('CURRENT_USER', 'Admin', 'PRESIDENT', 'UPDATED_SETTINGS', 'SETTINGS', `Updated global community settings`);
     return updated;
+  },
+
+  // --- COURSES & LECTURES ---
+  getCourses(): Course[] {
+    return getStored<Course[]>(STORAGE_KEYS.COURSES, []);
+  },
+
+  createCourse(data: Omit<Course, 'id' | 'lectures' | 'createdAt'>): Course {
+    const courses = this.getCourses();
+    const newCourse: Course = {
+      ...data,
+      id: `crs-${Date.now()}`,
+      lectures: [],
+      createdAt: new Date().toISOString(),
+    };
+    setStored(STORAGE_KEYS.COURSES, [newCourse, ...courses]);
+    return newCourse;
+  },
+
+  deleteCourse(courseId: string): void {
+    const filtered = this.getCourses().filter((c) => c.id !== courseId);
+    setStored(STORAGE_KEYS.COURSES, filtered);
+  },
+
+  addLecture(courseId: string, lecture: Omit<Lecture, 'id'>): Course | null {
+    const courses = this.getCourses();
+    const idx = courses.findIndex((c) => c.id === courseId);
+    if (idx === -1) return null;
+    const newLecture: Lecture = {
+      ...lecture,
+      id: `lec-${Date.now()}`,
+    };
+    courses[idx] = {
+      ...courses[idx],
+      lectures: [...courses[idx].lectures, newLecture],
+    };
+    setStored(STORAGE_KEYS.COURSES, courses);
+    return courses[idx];
+  },
+
+  deleteLecture(courseId: string, lectureId: string): void {
+    const courses = this.getCourses().map((c) =>
+      c.id === courseId
+        ? { ...c, lectures: c.lectures.filter((l) => l.id !== lectureId) }
+        : c
+    );
+    setStored(STORAGE_KEYS.COURSES, courses);
+  },
+
+  getCompletedLectures(userId: string): string[] {
+    const map = getStored<Record<string, string[]>>(STORAGE_KEYS.COMPLETED_LECTURES, {});
+    return map[userId] || [];
+  },
+
+  completeLecture(userId: string, lectureId: string, lectureTitle: string): boolean {
+    const map = getStored<Record<string, string[]>>(STORAGE_KEYS.COMPLETED_LECTURES, {});
+    const existing = map[userId] || [];
+    if (existing.includes(lectureId)) return false;
+
+    map[userId] = [...existing, lectureId];
+    setStored(STORAGE_KEYS.COMPLETED_LECTURES, map);
+    this.awardPoints(userId, 10, `Completed lecture: ${lectureTitle}`);
+    return true;
   },
 
   // Reset demo data to defaults

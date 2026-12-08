@@ -295,6 +295,23 @@ export interface WebsiteContent {
   };
 }
 
+export interface Lecture {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  youtubeId: string;
+  duration?: string;
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  lectures: Lecture[];
+  createdAt: string;
+}
+
 export interface AdminSettings {
   communityName: string;
   brandTagline: string;

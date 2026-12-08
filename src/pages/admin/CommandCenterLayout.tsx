@@ -27,6 +27,7 @@ import {
   CreditCard,
   Menu,
   X,
+  PlayCircle,
 } from 'lucide-react';
 
 // Modules
@@ -46,6 +47,7 @@ import { ActivityLogsTab } from './tabs/ActivityLogsTab';
 import { AdminSettingsTab } from './tabs/AdminSettingsTab';
 import { MemberProfileTab } from './tabs/MemberProfileTab';
 import { MemberIdCardTab } from './tabs/MemberIdCardTab';
+import { CoursesTab } from './tabs/CoursesTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -75,6 +77,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   // Workspace Nav items (visible to all members)
   const workspaceItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'courses', label: 'Courses & Lectures', icon: PlayCircle },
     { id: 'id-card', label: 'ID Card', icon: CreditCard },
     { id: 'tasks', label: 'Tasks & Calendar', icon: CheckSquare },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
@@ -287,6 +290,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
         <main className="flex-1 bg-[#050507] overflow-y-auto p-4 sm:p-8">
           <div className="max-w-6xl mx-auto">
             {activeTab === 'overview' && <OverviewTab onNavigateTab={handleSelectTab} />}
+            {activeTab === 'courses' && <CoursesTab />}
             {activeTab === 'profile' && <MemberProfileTab />}
             {activeTab === 'id-card' && <MemberIdCardTab />}
             {activeTab === 'tasks' && <CalendarTasksTab />}
