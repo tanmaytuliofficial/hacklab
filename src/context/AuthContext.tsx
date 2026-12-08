@@ -143,10 +143,15 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
   }
 
   const registryMatch = DataService.getUsers().find(
-    (u) => email && u.email.toLowerCase() === email.toLowerCase()
+    (u) =>
+      (email && u.email.toLowerCase() === email.toLowerCase()) ||
+      (u.role === 'PRESIDENT' && supaUser.user_metadata?.role === 'PRESIDENT')
   );
   if (registryMatch) {
-    return registryMatch;
+    return {
+      ...registryMatch,
+      email: email || registryMatch.email,
+    };
   }
 
   const meta = supaUser.user_metadata || {};
@@ -162,9 +167,9 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
       meta.avatar_url ||
       meta.picture ||
       `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0055FF&color=FFFFFF`,
-    role: 'TEAM_MEMBER',
-    designation: 'Verified Builder',
-    memberId: `HL-${supaUser.id.slice(0, 4).toUpperCase()}`,
+    role: (meta.role as UserRole) || 'TEAM_MEMBER',
+    designation: meta.designation || 'Verified Builder',
+    memberId: meta.member_id || 'HL-0001',
     college: 'HackLab Community',
     course: 'Engineering',
     year: 'Active',

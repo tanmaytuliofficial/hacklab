@@ -75,7 +75,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   // Workspace Nav items (visible to all members)
   const workspaceItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'profile', label: 'My Profile', icon: User },
     { id: 'id-card', label: 'ID Card', icon: CreditCard },
     { id: 'tasks', label: 'Tasks & Calendar', icon: CheckSquare },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
@@ -169,10 +168,10 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
                     handleSelectTab('profile');
                     setUserMenuOpen(false);
                   }}
-                  className="w-full px-3 py-2 rounded-xl text-left text-xs text-white hover:bg-white/[0.06] flex items-center gap-2"
+                  className="w-full px-3 py-2 rounded-xl text-left text-xs text-white hover:bg-white/[0.06] flex items-center gap-2 cursor-pointer"
                 >
                   <User className="w-3.5 h-3.5 text-[#FFFFFF]" />
-                  <span>View Member ID & Profile</span>
+                  <span>Edit Profile</span>
                 </button>
 
                 <button
