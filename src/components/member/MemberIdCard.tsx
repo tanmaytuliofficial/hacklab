@@ -153,7 +153,13 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
         {/* Card Action Bar */}
         {showDownload && (
           <div className="mt-3 flex items-center justify-between px-2 text-xs font-mono text-[#9CA3AF]">
-            <span className="text-[10px]">TAP CARD TO FLIP</span>
+            <button
+              type="button"
+              onClick={() => setFlipped(!flipped)}
+              className="text-[10px] hover:text-white transition-colors cursor-pointer"
+            >
+              TAP CARD TO FLIP
+            </button>
           </div>
         )}
       </div>
