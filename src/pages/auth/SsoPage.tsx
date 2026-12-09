@@ -100,13 +100,19 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
     }
 
     let mounted = true;
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const client = supabase;
+    client.auth.getSession().then(async ({ data: { session } }) => {
       if (!mounted) return;
       if (session?.access_token && session?.refresh_token) {
-        window.location.replace(
-          buildCallbackUrl(validRedirect, session.access_token, session.refresh_token)
-        );
-        return;
+        const { data } = await client.auth.refreshSession();
+        if (!mounted) return;
+        const freshSession = data.session;
+        if (freshSession?.access_token && freshSession?.refresh_token) {
+          window.location.replace(
+            buildCallbackUrl(validRedirect, freshSession.access_token, freshSession.refresh_token)
+          );
+          return;
+        }
       }
       setCheckingSession(false);
     });
