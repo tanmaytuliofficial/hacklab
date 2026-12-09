@@ -155,7 +155,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
           <div className="mt-3 flex items-center justify-between px-2 text-xs font-mono text-[#9CA3AF]">
             <button
               type="button"
-              onClick={() => setFlipped(!flipped)}
+              onClick={() => setIsFlipped(!isFlipped)}
               className="text-[10px] hover:text-white transition-colors cursor-pointer"
             >
               TAP CARD TO FLIP
