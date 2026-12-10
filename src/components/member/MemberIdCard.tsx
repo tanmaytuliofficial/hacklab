@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { UserProfile } from '../../types';
 import { QRCodeSVG } from 'qrcode.react';
 import { HackLabMark } from '../common/Logo';
-import { Github, Linkedin } from '../common/Icons';
-import { ArrowRight, Globe, Instagram, RotateCw } from 'lucide-react';
+import { Github, Linkedin, Instagram } from '../common/Icons';
+import { ArrowRight, Globe, RotateCw } from 'lucide-react';
 
 interface MemberIdCardProps {
   member: UserProfile;

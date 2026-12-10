@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { DataService } from '../../services/dataService';
 import { UserProfile } from '../../types';
-import { Github, Linkedin, Twitter } from '../../components/common/Icons';
-import {
-  Instagram,
-} from 'lucide-react';
+import { Github, Linkedin, Instagram } from '../../components/common/Icons';
 
 interface TeamPageProps {
   onNavigate: (page: string) => void;
