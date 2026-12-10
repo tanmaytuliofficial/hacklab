@@ -45,8 +45,8 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
 
         {!isFlipped ? (
           /* FRONT OF HANGING BADGE */
-          <div className="flex flex-col justify-between min-h-[420px]">
-            <div className="px-6 pt-3 pb-5 space-y-5">
+          <div className="flex flex-col justify-between">
+            <div className="px-6 pt-3 pb-6 space-y-4">
               {/* Header: HACKLAB + Member ID */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -81,19 +81,30 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                 )}
               </div>
 
-              {/* Skill Chips */}
-              {displaySkills.length > 0 && (
-                <div className="flex flex-col items-start gap-1.5">
-                  {displaySkills.map((skill) => (
+              {/* Skill Chips or Community / College Info */}
+              <div className="flex flex-col items-start gap-1.5">
+                {displaySkills.length > 0 ? (
+                  displaySkills.map((skill) => (
                     <span
                       key={skill}
                       className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight"
                     >
                       {skill}
                     </span>
-                  ))}
-                </div>
-              )}
+                  ))
+                ) : (
+                  <>
+                    <span className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight">
+                      {member.divisionName || 'HackLab Community'}
+                    </span>
+                    {member.college && (
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight">
+                        {member.college}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
 
               {/* Social Links (GitHub, LinkedIn, Instagram, Portfolio) */}
               {(member.githubUrl || member.linkedinUrl || member.instagramUrl || member.portfolioUrl) && (
@@ -162,7 +173,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
           </div>
         ) : (
           /* BACK OF HANGING BADGE */
-          <div className="flex flex-col justify-between min-h-[420px]">
+          <div className="flex flex-col justify-between">
             <div className="px-6 pt-4 pb-6 flex-1 flex flex-col items-center justify-center space-y-5">
               <div className="w-full flex items-center justify-between text-[11px] font-mono text-zinc-500">
                 <span>{member.memberId}</span>
