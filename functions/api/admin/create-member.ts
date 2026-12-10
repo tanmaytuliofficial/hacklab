@@ -139,6 +139,48 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       );
     }
 
+    // 3. Remove from removed_members blocklist if this email/id was previously deleted
+    try {
+      const remRes = await fetch(
+        `${supabaseUrl}/rest/v1/website_content?key=eq.removed_members&select=content`,
+        {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }
+      );
+      if (remRes.ok) {
+        const rows = (await remRes.json()) as Array<{ content?: Array<{ id?: string; email?: string }> }>;
+        const list = rows[0]?.content;
+        if (Array.isArray(list) && list.length > 0) {
+          const filtered = list.filter(
+            (item) =>
+              (item.email || '').trim().toLowerCase() !== email &&
+              (item.id || '').trim().toLowerCase() !== userId!.toLowerCase()
+          );
+          if (filtered.length !== list.length) {
+            await fetch(`${supabaseUrl}/rest/v1/website_content`, {
+              method: 'POST',
+              headers: {
+                apikey: serviceKey,
+                Authorization: `Bearer ${serviceKey}`,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates',
+              },
+              body: JSON.stringify({
+                key: 'removed_members',
+                content: filtered,
+                updated_at: new Date().toISOString(),
+              }),
+            });
+          }
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+
     return new Response(
       JSON.stringify({ ok: true, id: userId }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
