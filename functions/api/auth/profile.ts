@@ -50,7 +50,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       listUrl.searchParams.set('select', '*');
       listUrl.searchParams.set('order', 'joined_at.asc');
 
-      const [profilesRes, authRes] = await Promise.all([
+      const [profilesRes, authRes, removedRes] = await Promise.all([
         fetch(listUrl.toString(), {
           headers: {
             apikey: serviceKey,
@@ -63,11 +63,38 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
             Authorization: `Bearer ${serviceKey}`,
           },
         }),
+        fetch(`${supabaseUrl}/rest/v1/website_content?key=eq.removed_members&select=content`, {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }),
       ]);
 
-      const profiles: Array<Record<string, any>> = profilesRes.ok ? await profilesRes.json() : [];
+      const rawProfiles: Array<Record<string, any>> = profilesRes.ok ? await profilesRes.json() : [];
       const authPayload: { users?: AuthUserRow[] } = authRes.ok ? await authRes.json() : { users: [] };
       const authUsers = authPayload.users || [];
+
+      const removedIds = new Set<string>();
+      const removedEmails = new Set<string>();
+      if (removedRes.ok) {
+        const removedRows = (await removedRes.json()) as Array<{
+          content?: Array<{ id?: string; email?: string }>;
+        }>;
+        const list = removedRows[0]?.content;
+        if (Array.isArray(list)) {
+          for (const item of list) {
+            if (item.id) removedIds.add(String(item.id).toLowerCase());
+            if (item.email) removedEmails.add(String(item.email).trim().toLowerCase());
+          }
+        }
+      }
+
+      const profiles = rawProfiles.filter((p) => {
+        const pid = String(p.id || '').toLowerCase();
+        const pemail = String(p.email || '').trim().toLowerCase();
+        return !removedIds.has(pid) && !(pemail && removedEmails.has(pemail));
+      });
 
       const existingIds = new Set(profiles.map((p) => String(p.id || '').toLowerCase()));
       const existingEmails = new Set(
@@ -93,7 +120,12 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       for (const au of authUsers) {
         const auId = (au.id || '').toLowerCase();
         const auEmail = (au.email || '').trim().toLowerCase();
-        if (existingIds.has(auId) || (auEmail && existingEmails.has(auEmail))) {
+        if (
+          removedIds.has(auId) ||
+          (auEmail && removedEmails.has(auEmail)) ||
+          existingIds.has(auId) ||
+          (auEmail && existingEmails.has(auEmail))
+        ) {
           continue;
         }
         const meta = au.user_metadata || {};

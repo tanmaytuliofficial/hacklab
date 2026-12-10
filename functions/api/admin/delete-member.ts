@@ -9,6 +9,65 @@ interface PagesContext {
   env: AdminEnv;
 }
 
+async function recordRemovedMember(
+  supabaseUrl: string,
+  serviceKey: string,
+  id?: string,
+  email?: string
+): Promise<void> {
+  try {
+    const getRes = await fetch(
+      `${supabaseUrl}/rest/v1/website_content?key=eq.removed_members&select=content`,
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }
+    );
+
+    let list: Array<{ id?: string; email?: string }> = [];
+    if (getRes.ok) {
+      const rows = (await getRes.json()) as Array<{ content?: Array<{ id?: string; email?: string }> }>;
+      if (rows[0] && Array.isArray(rows[0].content)) {
+        list = rows[0].content;
+      }
+    }
+
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanId = (id || '').trim().toLowerCase();
+    const exists = list.some(
+      (item) =>
+        (cleanEmail && (item.email || '').toLowerCase() === cleanEmail) ||
+        (cleanId && (item.id || '').toLowerCase() === cleanId)
+    );
+
+    if (!exists) {
+      list.push({
+        ...(cleanId ? { id: cleanId } : {}),
+        ...(cleanEmail ? { email: cleanEmail } : {}),
+      });
+
+      await fetch(`${supabaseUrl}/rest/v1/website_content`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates',
+        },
+        body: JSON.stringify({
+          key: 'removed_members',
+          content: list,
+          updated_at: new Date().toISOString(),
+        }),
+      });
+    }
+  } catch {
+    // Best-effort blocklist persistence
+  }
+}
+
 export const onRequestPost = async (context: PagesContext): Promise<Response> => {
   const supabaseUrl = (context.env.SUPABASE_URL || context.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
   const serviceKey = context.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -33,8 +92,8 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       );
     }
 
-    // Resolve Auth UUID by email if needed
-    if (!resolvedId && cleanEmail) {
+    // Always resolve matching Auth UUID by email if we have email
+    if (cleanEmail) {
       const usersRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?per_page=200`, {
         headers: {
           apikey: serviceKey,
@@ -52,30 +111,32 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       }
     }
 
-    // 1. Delete from public.profiles
-    const profileFilter = resolvedId
-      ? `id=eq.${encodeURIComponent(resolvedId)}`
-      : `email=ilike.${encodeURIComponent(cleanEmail)}`;
-
-    const profileDelRes = await fetch(`${supabaseUrl}/rest/v1/profiles?${profileFilter}`, {
-      method: 'DELETE',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
-    });
-
-    if (!profileDelRes.ok) {
-      const errText = await profileDelRes.text();
-      return new Response(
-        JSON.stringify({ ok: false, error: `Failed to delete profile: ${errText}` }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+    // 1. Delete from public.profiles by id and/or email
+    if (resolvedId) {
+      await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(resolvedId)}`, {
+        method: 'DELETE',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      });
+    }
+    if (cleanEmail) {
+      await fetch(`${supabaseUrl}/rest/v1/profiles?email=ilike.${encodeURIComponent(cleanEmail)}`, {
+        method: 'DELETE',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      });
     }
 
-    // 2. Delete from Supabase Auth (auth.users) so auto-sync never re-adds them
+    // 2. Record in removed_members so shared auth users (e.g. Settlr) are never re-imported
+    await recordRemovedMember(supabaseUrl, serviceKey, resolvedId || body.id, cleanEmail);
+
+    // 3. Best-effort delete from Supabase Auth (auth.users)
     if (resolvedId) {
-      const authDelRes = await fetch(
+      await fetch(
         `${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(resolvedId)}`,
         {
           method: 'DELETE',
@@ -84,15 +145,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
             Authorization: `Bearer ${serviceKey}`,
           },
         }
-      );
-
-      if (!authDelRes.ok && authDelRes.status !== 404) {
-        const errText = await authDelRes.text();
-        return new Response(
-          JSON.stringify({ ok: false, error: `Profile deleted, but auth user delete failed: ${errText}` }),
-          { status: 400, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
+      ).catch(() => {});
     }
 
     return new Response(JSON.stringify({ ok: true }), {
