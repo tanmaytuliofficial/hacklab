@@ -45,6 +45,23 @@ export async function resolveIdentifierToEmail(rawIdentifier: string): Promise<{
   const cleanHandle = clean.replace(/^@/, '');
   const digits = normalizeDigits(clean);
 
+  // 0. Server-side lookup via Cloudflare Pages Function (bypasses anon RLS on public.profiles)
+  try {
+    const res = await fetch('/api/auth/resolve-identifier', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: clean }),
+    });
+    if (res.ok) {
+      const payload = (await res.json()) as { ok?: boolean; email?: string; phone?: string };
+      if (payload.ok && (payload.email || payload.phone)) {
+        return { email: payload.email, phone: payload.phone };
+      }
+    }
+  } catch {
+    // Fall back to direct Supabase client lookup below
+  }
+
   // Single unified Supabase database lookup (`public.profiles`)
   if (isSupabaseConfigured && supabase) {
     // 1. Prefer SECURITY DEFINER RPC when deployed in Supabase
