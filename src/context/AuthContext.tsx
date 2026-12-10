@@ -148,6 +148,24 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
       row = byEmail;
     }
 
+    if (!row) {
+      try {
+        const res = await fetch('/api/auth/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: supaUser.id, email }),
+        });
+        if (res.ok) {
+          const payload = (await res.json()) as { ok?: boolean; profile?: Record<string, any> };
+          if (payload.ok && payload.profile) {
+            row = payload.profile;
+          }
+        }
+      } catch {
+        // Ignore network errors and fall back below
+      }
+    }
+
     if (row) {
       const isPres = row.role === 'PRESIDENT' || row.role === 'SUPER_ADMIN';
       return {

@@ -730,10 +730,28 @@ export const DataService = {
     if (!isSupabaseConfigured || !supabase) return;
 
     try {
-      const { data: profiles } = await supabase
+      let { data: profiles } = await supabase
         .from('profiles')
         .select('*')
         .order('joined_at', { ascending: true });
+
+      if (!profiles || profiles.length === 0) {
+        try {
+          const res = await fetch('/api/auth/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ list: true }),
+          });
+          if (res.ok) {
+            const payload = (await res.json()) as { ok?: boolean; profiles?: typeof profiles };
+            if (payload.ok && Array.isArray(payload.profiles)) {
+              profiles = payload.profiles;
+            }
+          }
+        } catch {
+          // Ignore fallback errors
+        }
+      }
 
       if (profiles && profiles.length > 0) {
         const mapped: UserProfile[] = profiles.map((row) => ({
@@ -805,11 +823,29 @@ export const DataService = {
     if (!isSupabaseConfigured || !supabase) return null;
 
     try {
-      const { data: row } = await supabase
+      let { data: row } = await supabase
         .from('profiles')
         .select('*')
         .ilike('member_id', cleanId)
         .maybeSingle();
+
+      if (!row) {
+        try {
+          const res = await fetch('/api/auth/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ memberId: cleanId }),
+          });
+          if (res.ok) {
+            const payload = (await res.json()) as { ok?: boolean; profile?: typeof row };
+            if (payload.ok && payload.profile) {
+              row = payload.profile;
+            }
+          }
+        } catch {
+          // Ignore fallback errors
+        }
+      }
 
       if (!row) return null;
 

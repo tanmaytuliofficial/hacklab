@@ -154,13 +154,17 @@ export const MemberManagementTab: React.FC = () => {
     DataService.updateUser(editingMember.id, updatedPayload);
 
     try {
-      await fetch('/api/admin/update-member', {
+      const updateRes = await fetch('/api/admin/update-member', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedPayload),
       });
+      if (!updateRes.ok) {
+        const errData = (await updateRes.json().catch(() => ({}))) as { error?: string };
+        error('Cloud Sync Failed', errData.error || 'Could not save member changes to database.');
+      }
     } catch {
-      // Non-fatal if offline/local
+      error('Cloud Sync Failed', 'Unable to reach member update endpoint.');
     }
 
     if (isPresident && editPassword.trim()) {

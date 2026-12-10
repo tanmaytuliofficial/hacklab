@@ -43,6 +43,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       twitterUrl?: string;
       portfolioUrl?: string;
       status?: string;
+      points?: number;
     };
 
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -84,6 +85,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     if (body.twitterUrl !== undefined) patch.twitter_url = body.twitterUrl || null;
     if (body.portfolioUrl !== undefined) patch.portfolio_url = body.portfolioUrl || null;
     if (body.status !== undefined) patch.status = body.status;
+    if (body.points !== undefined) patch.points = body.points;
 
     const res = await fetch(`${supabaseUrl}/rest/v1/profiles?${filter}`, {
       method: 'PATCH',
@@ -102,6 +104,53 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    const updatedRows = (await res.json()) as Array<Record<string, unknown>>;
+    if (!updatedRows || updatedRows.length === 0) {
+      let resolvedId = body.id && uuidRegex.test(body.id) ? body.id : undefined;
+
+      if (!resolvedId && body.email) {
+        const usersRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?per_page=200`, {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        });
+        if (usersRes.ok) {
+          const usersData = (await usersRes.json()) as {
+            users?: Array<{ id: string; email?: string }>;
+          };
+          const cleanEmail = body.email.trim().toLowerCase();
+          const found = (usersData.users || []).find(
+            (u) => u.email && u.email.toLowerCase() === cleanEmail
+          );
+          if (found) resolvedId = found.id;
+        }
+      }
+
+      if (resolvedId) {
+        const upsertRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=representation',
+          },
+          body: JSON.stringify({
+            id: resolvedId,
+            ...patch,
+          }),
+        });
+        if (!upsertRes.ok) {
+          const errText = await upsertRes.text();
+          return new Response(JSON.stringify({ ok: false, error: errText }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      }
     }
 
     return new Response(JSON.stringify({ ok: true }), {
