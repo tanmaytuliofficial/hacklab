@@ -730,27 +730,33 @@ export const DataService = {
     if (!isSupabaseConfigured || !supabase) return;
 
     try {
-      let { data: profiles } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('joined_at', { ascending: true });
+      let profiles: Array<Record<string, any>> | null = null;
+
+      try {
+        const res = await fetch('/api/auth/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ list: true }),
+        });
+        if (res.ok) {
+          const payload = (await res.json()) as {
+            ok?: boolean;
+            profiles?: Array<Record<string, any>>;
+          };
+          if (payload.ok && Array.isArray(payload.profiles)) {
+            profiles = payload.profiles;
+          }
+        }
+      } catch {
+        // Fallback to direct Supabase client below
+      }
 
       if (!profiles || profiles.length === 0) {
-        try {
-          const res = await fetch('/api/auth/profile', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ list: true }),
-          });
-          if (res.ok) {
-            const payload = (await res.json()) as { ok?: boolean; profiles?: typeof profiles };
-            if (payload.ok && Array.isArray(payload.profiles)) {
-              profiles = payload.profiles;
-            }
-          }
-        } catch {
-          // Ignore fallback errors
-        }
+        const { data } = await supabase
+          .from('profiles')
+          .select('*')
+          .order('joined_at', { ascending: true });
+        profiles = data;
       }
 
       if (profiles && profiles.length > 0) {

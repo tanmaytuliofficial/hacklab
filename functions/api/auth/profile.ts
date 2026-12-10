@@ -9,6 +9,23 @@ interface PagesContext {
   env: ProfileEnv;
 }
 
+interface AuthUserRow {
+  id: string;
+  email?: string;
+  phone?: string;
+  created_at?: string;
+  user_metadata?: {
+    full_name?: string;
+    name?: string;
+    username?: string;
+    avatar_url?: string;
+    picture?: string;
+    role?: string;
+    designation?: string;
+    member_id?: string;
+  };
+}
+
 export const onRequestPost = async (context: PagesContext): Promise<Response> => {
   const supabaseUrl = (context.env.SUPABASE_URL || context.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
   const serviceKey = context.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -33,21 +50,68 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       listUrl.searchParams.set('select', '*');
       listUrl.searchParams.set('order', 'joined_at.asc');
 
-      const res = await fetch(listUrl.toString(), {
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-        },
-      });
+      const [profilesRes, authRes] = await Promise.all([
+        fetch(listUrl.toString(), {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }),
+        fetch(`${supabaseUrl}/auth/v1/admin/users?per_page=200`, {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }),
+      ]);
 
-      if (!res.ok) {
-        return new Response(JSON.stringify({ ok: false }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
+      const profiles: Array<Record<string, any>> = profilesRes.ok ? await profilesRes.json() : [];
+      const authPayload: { users?: AuthUserRow[] } = authRes.ok ? await authRes.json() : { users: [] };
+      const authUsers = authPayload.users || [];
+
+      const existingIds = new Set(profiles.map((p) => String(p.id || '').toLowerCase()));
+      const existingEmails = new Set(
+        profiles.map((p) => String(p.email || '').trim().toLowerCase()).filter(Boolean)
+      );
+
+      // Include any Supabase Auth user missing from public.profiles and backfill them
+      for (const au of authUsers) {
+        const auId = (au.id || '').toLowerCase();
+        const auEmail = (au.email || '').trim().toLowerCase();
+        if (existingIds.has(auId) || (auEmail && existingEmails.has(auEmail))) {
+          continue;
+        }
+        const meta = au.user_metadata || {};
+        const isPres = meta.role === 'PRESIDENT' || auEmail === 'career.tanmaytuli@gmail.com';
+        const fallbackRow = {
+          id: au.id,
+          email: auEmail,
+          username: meta.username || null,
+          full_name: meta.full_name || meta.name || (auEmail ? auEmail.split('@')[0] : 'Member'),
+          avatar_url: meta.avatar_url || meta.picture || null,
+          role: meta.role || (isPres ? 'PRESIDENT' : 'TEAM_MEMBER'),
+          designation: meta.designation || (isPres ? 'President & Founder' : 'Member'),
+          member_id: meta.member_id || (isPres ? 'HL-0001' : `HL-${au.id.slice(0, 4).toUpperCase()}`),
+          status: 'active',
+          points: 100,
+          joined_at: au.created_at || new Date().toISOString(),
+        };
+
+        profiles.push(fallbackRow);
+
+        // Best-effort backfill into public.profiles so future queries find it directly
+        fetch(`${supabaseUrl}/rest/v1/profiles`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates',
+          },
+          body: JSON.stringify(fallbackRow),
+        }).catch(() => {});
       }
 
-      const profiles = await res.json();
       return new Response(JSON.stringify({ ok: true, profiles }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -85,22 +149,17 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       },
     });
 
-    if (!res.ok) {
-      return new Response(JSON.stringify({ ok: false }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    if (res.ok) {
+      const rows = (await res.json()) as Array<Record<string, unknown>>;
+      if (rows && rows.length > 0) {
+        return new Response(JSON.stringify({ ok: true, profile: rows[0] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
     }
 
-    const rows = (await res.json()) as Array<Record<string, unknown>>;
-    if (!rows || rows.length === 0) {
-      return new Response(JSON.stringify({ ok: false }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    return new Response(JSON.stringify({ ok: true, profile: rows[0] }), {
+    return new Response(JSON.stringify({ ok: false }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

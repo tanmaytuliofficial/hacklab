@@ -66,29 +66,55 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
         user_metadata: {
           full_name: fullName,
           username: body.username || undefined,
+          role: body.role || 'TEAM_MEMBER',
+          designation: body.designation || 'Member',
+          member_id: body.memberId || undefined,
         },
       }),
     });
 
     const authData = (await authRes.json()) as { id?: string; msg?: string; message?: string };
-    if (!authRes.ok || !authData.id) {
-      return new Response(
-        JSON.stringify({ ok: false, error: authData.msg || authData.message || 'Failed to create auth user.' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+    let userId = authData.id;
+
+    if (!authRes.ok || !userId) {
+      // If user already exists in auth.users, look them up and upsert their profile
+      const listRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?per_page=200`, {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      });
+      if (listRes.ok) {
+        const listPayload = (await listRes.json()) as {
+          users?: Array<{ id: string; email?: string }>;
+        };
+        const existing = (listPayload.users || []).find(
+          (u) => u.email && u.email.toLowerCase() === email
+        );
+        if (existing) {
+          userId = existing.id;
+        }
+      }
+
+      if (!userId) {
+        return new Response(
+          JSON.stringify({ ok: false, error: authData.msg || authData.message || 'Failed to create auth user.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
-    // 2. Insert into unified public.profiles table
+    // 2. Upsert into unified public.profiles table
     const profileRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
       method: 'POST',
       headers: {
         apikey: serviceKey,
         Authorization: `Bearer ${serviceKey}`,
         'Content-Type': 'application/json',
-        Prefer: 'return=representation',
+        Prefer: 'resolution=merge-duplicates,return=representation',
       },
       body: JSON.stringify({
-        id: authData.id,
+        id: userId,
         email,
         username: body.username || null,
         full_name: fullName,
@@ -114,7 +140,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     }
 
     return new Response(
-      JSON.stringify({ ok: true, id: authData.id }),
+      JSON.stringify({ ok: true, id: userId }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   } catch {

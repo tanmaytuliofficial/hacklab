@@ -125,13 +125,21 @@ export const MemberManagementTab: React.FC = () => {
           year: newYear,
         }),
       });
-      if (res.ok) {
+      const createPayload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        id?: string;
+        error?: string;
+      };
+      if (res.ok && createPayload.ok) {
+        if (createPayload.id && createPayload.id !== created.id) {
+          DataService.updateUser(created.id, { id: createPayload.id });
+        }
         success('Member Registered', `${created.fullName} (${created.memberId}) added to centralized HackLab Auth.`);
       } else {
-        success('Member Registered Locally', `${created.fullName} added with ID ${created.memberId}.`);
+        error('Cloud Registration Failed', createPayload.error || 'Could not create member in Supabase.');
       }
     } catch {
-      success('Member Registered Locally', `${created.fullName} added with ID ${created.memberId}.`);
+      error('Cloud Registration Failed', 'Unable to reach /api/admin/create-member.');
     }
 
     setShowAddModal(false);
