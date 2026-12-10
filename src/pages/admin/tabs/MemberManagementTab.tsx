@@ -882,12 +882,17 @@ export const MemberManagementTab: React.FC = () => {
 
               <div>
                 <label className="text-xs text-white/80 block mb-1">Year</label>
-                <input
-                  type="text"
+                <select
                   value={newYear}
                   onChange={(e) => setNewYear(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFFFFF]/50"
-                />
+                >
+                  <option value="1st Year" className="bg-[#0B0B0E]">1st Year</option>
+                  <option value="2nd Year" className="bg-[#0B0B0E]">2nd Year</option>
+                  <option value="3rd Year" className="bg-[#0B0B0E]">3rd Year</option>
+                  <option value="4th Year" className="bg-[#0B0B0E]">4th Year</option>
+                  <option value="Alumni / Graduate" className="bg-[#0B0B0E]">Alumni / Graduate</option>
+                </select>
               </div>
             </div>
 
