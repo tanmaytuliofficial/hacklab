@@ -13,12 +13,24 @@ interface MemberIdCardProps {
 export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload = true }) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const verificationUrl =
-    member.qrCodeData ||
-    `${window.location.origin}/#verify/${member.memberId}`;
+  const cardPath = `/card/${encodeURIComponent(member.memberId)}`;
+  const verificationUrl = `${window.location.origin}${cardPath}`;
 
   const displayRole = (member.designation || member.role.replace(/_/g, ' ')).toUpperCase();
-  const displaySkills = member.skills.slice(0, 4);
+  const displaySkills = member.skills.slice(0, 3);
+
+  const socials = [
+    { label: 'GitHub', url: member.githubUrl, icon: Github },
+    { label: 'LinkedIn', url: member.linkedinUrl, icon: Linkedin },
+    { label: 'Instagram', url: member.instagramUrl, icon: Instagram },
+    { label: 'Website', url: member.portfolioUrl, icon: Globe },
+  ];
+
+  const handleOpenCardPage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    window.history.pushState(null, '', cardPath);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
 
   return (
     <div className="w-full max-w-[340px] mx-auto select-none">
@@ -81,83 +93,50 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                 )}
               </div>
 
-              {/* Skill Chips or Community / College Info */}
-              <div className="flex flex-col items-start gap-1.5">
-                {displaySkills.length > 0 ? (
-                  displaySkills.map((skill) => (
+              {/* Optional Skill Chips */}
+              {displaySkills.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {displaySkills.map((skill) => (
                     <span
                       key={skill}
                       className="inline-block px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[11px] text-zinc-200 leading-tight"
                     >
                       {skill}
                     </span>
-                  ))
-                ) : (
-                  <>
-                    <span className="inline-block px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[11px] text-zinc-200 leading-tight">
-                      {member.divisionName || 'HackLab Community'}
-                    </span>
-                    {member.college && (
-                      <span className="inline-block px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[11px] text-zinc-200 leading-tight">
-                        {member.college}
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
-
-              {/* Social Links (GitHub, LinkedIn, Instagram, Portfolio) */}
-              {(member.githubUrl || member.linkedinUrl || member.instagramUrl || member.portfolioUrl) && (
-                <div
-                  className="flex items-center gap-2 pt-1"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {member.githubUrl && (
-                    <a
-                      href={member.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
-                      title="GitHub"
-                    >
-                      <Github className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  {member.linkedinUrl && (
-                    <a
-                      href={member.linkedinUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
-                      title="LinkedIn"
-                    >
-                      <Linkedin className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  {member.instagramUrl && (
-                    <a
-                      href={member.instagramUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
-                      title="Instagram"
-                    >
-                      <Instagram className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  {member.portfolioUrl && (
-                    <a
-                      href={member.portfolioUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
-                      title="Portfolio"
-                    >
-                      <Globe className="w-3.5 h-3.5" />
-                    </a>
-                  )}
+                  ))}
                 </div>
               )}
+
+              {/* All Socials */}
+              <div
+                className="grid grid-cols-2 gap-2 pt-0.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {socials.map(({ label, url, icon: Icon }) =>
+                  url ? (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-[#0066FF]/20 border border-white/15 hover:border-[#38BDF8]/50 text-xs font-medium text-white transition-colors"
+                      title={label}
+                    >
+                      <Icon className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </a>
+                  ) : (
+                    <span
+                      key={label}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.07] text-xs font-medium text-zinc-500"
+                      title={`${label} not linked`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                      <span className="truncate">{label}</span>
+                    </span>
+                  )
+                )}
+              </div>
             </div>
 
             {/* Cobalt-Blue Footer Banner */}
@@ -165,10 +144,14 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
               <span className="text-xs font-black tracking-wider uppercase truncate pr-2">
                 {displayRole}
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-bold shrink-0">
+              <button
+                type="button"
+                onClick={handleOpenCardPage}
+                className="inline-flex items-center gap-1 text-xs font-bold shrink-0 hover:underline cursor-pointer"
+              >
                 <span>Profile</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </span>
+              </button>
             </div>
           </div>
         ) : (

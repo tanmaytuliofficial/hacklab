@@ -794,6 +794,58 @@ export const DataService = {
     }
   },
 
+  async getUserByMemberId(memberId: string): Promise<UserProfile | null> {
+    const cleanId = decodeURIComponent(memberId).trim().toLowerCase();
+    if (!cleanId) return null;
+
+    const localUsers = this.getUsers();
+    const localMatch = localUsers.find((u) => u.memberId.toLowerCase() === cleanId);
+    if (localMatch) return localMatch;
+
+    if (!isSupabaseConfigured || !supabase) return null;
+
+    try {
+      const { data: row } = await supabase
+        .from('profiles')
+        .select('*')
+        .ilike('member_id', cleanId)
+        .maybeSingle();
+
+      if (!row) return null;
+
+      return {
+        id: row.id,
+        email: row.email || '',
+        username: row.username || undefined,
+        fullName: row.full_name || 'Member',
+        avatarUrl:
+          row.avatar_url ||
+          `https://ui-avatars.com/api/?name=${encodeURIComponent(row.full_name || 'Member')}&background=0055FF&color=FFFFFF`,
+        role: row.role,
+        designation: row.designation || 'Member',
+        divisionId: row.division_id || undefined,
+        memberId: row.member_id,
+        college: row.college || '',
+        course: row.course || '',
+        year: row.year || '',
+        phone: row.phone || undefined,
+        skills: row.skills || [],
+        bio: row.bio || '',
+        githubUrl: row.github_url || undefined,
+        linkedinUrl: row.linkedin_url || undefined,
+        instagramUrl: row.instagram_url || undefined,
+        twitterUrl: row.twitter_url || undefined,
+        portfolioUrl: row.portfolio_url || undefined,
+        status: row.status,
+        points: row.points ?? 0,
+        joinedAt: row.joined_at || row.created_at || new Date().toISOString(),
+        qrCodeData: row.qr_code_data || undefined,
+      };
+    } catch {
+      return null;
+    }
+  },
+
   // Reset demo data to defaults
   resetToDefaults(): void {
     Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));

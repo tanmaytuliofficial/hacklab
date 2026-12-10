@@ -16,6 +16,7 @@ import { EventsPage } from './pages/public/EventsPage';
 import { GalleryPage } from './pages/public/GalleryPage';
 import { JoinPage } from './pages/public/JoinPage';
 import { ContactPage } from './pages/public/ContactPage';
+import { PublicCardPage } from './pages/public/PublicCardPage';
 
 // Auth & Admin
 import { LoginPage } from './pages/auth/LoginPage';
@@ -34,6 +35,21 @@ function isSsoRoute(): boolean {
   return cleanPath === '/sso' || hash.startsWith('#/sso');
 }
 
+function getCardRouteMemberId(): string | null {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  if (cleanPath.startsWith('/card/') && cleanPath.length > '/card/'.length) {
+    return decodeURIComponent(cleanPath.slice('/card/'.length));
+  }
+  const hash = window.location.hash;
+  const prefixes = ['#verify/', '#/verify/', '#card/', '#/card/'];
+  for (const prefix of prefixes) {
+    if (hash.startsWith(prefix) && hash.length > prefix.length) {
+      return decodeURIComponent(hash.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
 function isAppsRoute(): boolean {
   const cleanPath = window.location.pathname.replace(/\/+$/, '');
   return cleanPath === '/apps';
@@ -41,9 +57,11 @@ function isAppsRoute(): boolean {
 
 function MainApp() {
   const { isAuthenticated, authLoading } = useAuth();
+  const [cardMemberId, setCardMemberId] = useState<string | null>(() => getCardRouteMemberId());
 
   // State / Path + Hash router
   const [currentPage, setCurrentPage] = useState<string>(() => {
+    if (getCardRouteMemberId()) return 'card';
     if (isSsoRoute()) return 'sso';
     if (isCommandCenterRoute()) return 'command-center';
     if (isAppsRoute()) return 'apps';
@@ -84,6 +102,13 @@ function MainApp() {
 
   useEffect(() => {
     const syncRoute = () => {
+      const nextCardId = getCardRouteMemberId();
+      if (nextCardId) {
+        setCardMemberId(nextCardId);
+        setCurrentPage('card');
+        return;
+      }
+      setCardMemberId(null);
       if (isCommandCenterRoute()) {
         setCurrentPage('command-center');
         return;
@@ -91,6 +116,8 @@ function MainApp() {
       const hash = window.location.hash.replace('#', '');
       if (hash) {
         setCurrentPage(hash === 'divisions' ? 'home' : hash);
+      } else if (window.location.pathname.replace(/\/+$/, '') === '') {
+        setCurrentPage('home');
       }
     };
 
@@ -118,6 +145,7 @@ function MainApp() {
   }, []);
 
   const navigateTo = (page: string) => {
+    setCardMemberId(null);
     setCurrentPage(page);
     if (page === 'command-center') {
       window.history.pushState(null, '', '/team');
@@ -127,6 +155,11 @@ function MainApp() {
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // If on Public QR ID Card (/card/:memberId or /#verify/:memberId) view
+  if (currentPage === 'card' && cardMemberId) {
+    return <PublicCardPage memberId={cardMemberId} onBackToHome={() => navigateTo('home')} />;
+  }
 
   // If on SSO (/sso) view
   if (currentPage === 'sso') {
