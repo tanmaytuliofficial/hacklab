@@ -213,8 +213,27 @@ export const MemberManagementTab: React.FC = () => {
     await refreshUserData();
   };
 
-  const handleDeleteMember = (member: UserProfile) => {
-    if (!window.confirm(`Are you sure you want to deactivate and remove ${member.fullName} (${member.memberId})?`)) {
+  const handleDeleteMember = async (member: UserProfile) => {
+    if (!window.confirm(`Are you sure you want to permanently remove ${member.fullName} (${member.memberId})?`)) {
+      return;
+    }
+
+    try {
+      const delRes = await fetch('/api/admin/delete-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: member.id, email: member.email }),
+      });
+      const delPayload = (await delRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!delRes.ok || !delPayload.ok) {
+        error('Cloud Delete Failed', delPayload.error || 'Could not delete member from Supabase.');
+        return;
+      }
+    } catch {
+      error('Cloud Delete Failed', 'Unable to reach /api/admin/delete-member.');
       return;
     }
 
@@ -228,14 +247,16 @@ export const MemberManagementTab: React.FC = () => {
         'MEMBERS',
         `Removed member ${member.fullName} (${member.memberId})`
       );
-      success('Member Removed', `${member.fullName} has been deleted from the active roster.`);
+      success('Member Removed', `${member.fullName} has been permanently deleted.`);
       refreshList();
     }
   };
 
-  const handleAdjustPoints = (e: React.FormEvent) => {
+  const handleAdjustPoints = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adjustingPointsMember) return;
+
+    const newPoints = Math.max(0, (adjustingPointsMember.points ?? 0) + pointsAmount);
 
     DataService.addPoints(
       adjustingPointsMember.id,
@@ -244,9 +265,27 @@ export const MemberManagementTab: React.FC = () => {
       currentUser?.id || 'ADMIN'
     );
 
+    try {
+      const res = await fetch('/api/admin/update-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: adjustingPointsMember.id,
+          email: adjustingPointsMember.email,
+          points: newPoints,
+        }),
+      });
+      if (!res.ok) {
+        error('Cloud Sync Failed', 'Points saved locally, but failed to sync to database.');
+      }
+    } catch {
+      error('Cloud Sync Failed', 'Unable to sync points to database.');
+    }
+
     success('Karma Points Adjusted', `${pointsAmount >= 0 ? '+' : ''}${pointsAmount} pts to ${adjustingPointsMember.fullName}`);
     setAdjustingPointsMember(null);
     refreshList();
+    await refreshUserData();
   };
 
   const filteredUsers = users.filter((u) => {
