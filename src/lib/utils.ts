@@ -38,8 +38,22 @@ export function formatRelativeTime(dateString: string): string {
   }
 }
 
-export function generateMemberId(existingCount: number): string {
-  const nextNum = existingCount + 1;
+export function generateMemberId(existingIdsOrCount: number | string[]): string {
+  if (typeof existingIdsOrCount === 'number') {
+    const nextNum = existingIdsOrCount + 1;
+    return `HL-${String(nextNum).padStart(4, '0')}`;
+  }
+  const used = new Set<number>();
+  for (const id of existingIdsOrCount) {
+    const match = /^HL-(\d+)$/i.exec((id || '').trim());
+    if (match) {
+      used.add(parseInt(match[1], 10));
+    }
+  }
+  let nextNum = 1;
+  while (used.has(nextNum)) {
+    nextNum += 1;
+  }
   return `HL-${String(nextNum).padStart(4, '0')}`;
 }
 

@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const MemberManagementTab: React.FC = () => {
-  const { isPresident, currentUser } = useAuth();
+  const { isPresident, currentUser, refreshUserData } = useAuth();
   const { success, error } = useToast();
 
   const resizeImageFile = (file: File): Promise<string> =>
@@ -210,6 +210,7 @@ export const MemberManagementTab: React.FC = () => {
     setEditingMember(null);
     setEditPassword('');
     refreshList();
+    await refreshUserData();
   };
 
   const handleDeleteMember = (member: UserProfile) => {

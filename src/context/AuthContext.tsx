@@ -179,7 +179,7 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
         role: row.role,
         designation: row.designation || (isPres ? 'President & Founder' : 'Member'),
         divisionId: row.division_id || undefined,
-        memberId: isPres ? 'HL-0001' : row.member_id,
+        memberId: row.member_id || (isPres ? 'HL-0001' : 'HL-0000'),
         college: row.college || 'HackLab Community',
         course: row.course || 'Engineering',
         year: row.year || 'Active',
@@ -228,7 +228,7 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
     designation: meta.designation || 'Verified Builder',
     memberId:
       meta.member_id ||
-      (meta.role === 'PRESIDENT' ? 'HL-0001' : `HL-${supaUser.id.slice(0, 4).toUpperCase()}`),
+      (meta.role === 'PRESIDENT' ? 'HL-0001' : 'HL-0000'),
     college: 'HackLab Community',
     course: 'Engineering',
     year: 'Active',

@@ -96,7 +96,7 @@ export const DataService = {
     const newUser: UserProfile = {
       ...user,
       id: `usr-${Date.now()}`,
-      memberId: generateMemberId(users.length),
+      memberId: generateMemberId(users.map((u) => u.memberId)),
       joinedAt: new Date().toISOString(),
     };
     const updated = [newUser, ...users];

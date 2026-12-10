@@ -73,6 +73,21 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       const existingEmails = new Set(
         profiles.map((p) => String(p.email || '').trim().toLowerCase()).filter(Boolean)
       );
+      const usedHlNums = new Set<number>();
+      for (const p of profiles) {
+        const m = /^HL-(\d+)$/i.exec(String(p.member_id || '').trim());
+        if (m) usedHlNums.add(parseInt(m[1], 10));
+      }
+      const nextSequentialId = (isPres: boolean): string => {
+        if (isPres && !usedHlNums.has(1)) {
+          usedHlNums.add(1);
+          return 'HL-0001';
+        }
+        let n = 1;
+        while (usedHlNums.has(n)) n += 1;
+        usedHlNums.add(n);
+        return `HL-${String(n).padStart(4, '0')}`;
+      };
 
       // Include any Supabase Auth user missing from public.profiles and backfill them
       for (const au of authUsers) {
@@ -91,7 +106,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
           avatar_url: meta.avatar_url || meta.picture || null,
           role: meta.role || (isPres ? 'PRESIDENT' : 'TEAM_MEMBER'),
           designation: meta.designation || (isPres ? 'President & Founder' : 'Member'),
-          member_id: meta.member_id || (isPres ? 'HL-0001' : `HL-${au.id.slice(0, 4).toUpperCase()}`),
+          member_id: meta.member_id || nextSequentialId(isPres),
           status: 'active',
           points: 100,
           joined_at: au.created_at || new Date().toISOString(),

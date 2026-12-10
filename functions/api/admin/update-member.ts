@@ -107,8 +107,15 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     }
 
     const updatedRows = (await res.json()) as Array<Record<string, unknown>>;
+    let authUserId: string | undefined =
+      updatedRows && updatedRows.length > 0 && typeof updatedRows[0]?.id === 'string'
+        ? updatedRows[0].id
+        : body.id && uuidRegex.test(body.id)
+          ? body.id
+          : undefined;
+
     if (!updatedRows || updatedRows.length === 0) {
-      let resolvedId = body.id && uuidRegex.test(body.id) ? body.id : undefined;
+      let resolvedId = authUserId;
 
       if (!resolvedId && body.email) {
         const usersRes = await fetch(`${supabaseUrl}/auth/v1/admin/users?per_page=200`, {
@@ -130,6 +137,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       }
 
       if (resolvedId) {
+        authUserId = resolvedId;
         const upsertRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
           method: 'POST',
           headers: {
@@ -150,6 +158,29 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
             headers: { 'Content-Type': 'application/json' },
           });
         }
+      }
+    }
+
+    // Keep auth.users user_metadata in sync with public.profiles
+    if (authUserId) {
+      const metaUpdate: Record<string, unknown> = {};
+      if (body.fullName !== undefined) metaUpdate.full_name = body.fullName;
+      if (body.username !== undefined) metaUpdate.username = body.username || null;
+      if (body.memberId !== undefined) metaUpdate.member_id = body.memberId;
+      if (body.role !== undefined) metaUpdate.role = body.role;
+      if (body.designation !== undefined) metaUpdate.designation = body.designation;
+      if (body.avatarUrl !== undefined) metaUpdate.avatar_url = body.avatarUrl || null;
+
+      if (Object.keys(metaUpdate).length > 0) {
+        await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
+          method: 'PUT',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ user_metadata: metaUpdate }),
+        }).catch(() => {});
       }
     }
 
