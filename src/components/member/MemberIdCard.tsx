@@ -36,11 +36,11 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
       {/* Vertical Lanyard Card */}
       <div
         onClick={() => setIsFlipped(!isFlipped)}
-        className="relative -mt-1.5 rounded-2xl overflow-hidden bg-white text-[#050507] shadow-[0_28px_60px_-15px_rgba(0,0,0,0.9),0_0_32px_-8px_rgba(0,102,255,0.35)] border border-white/80 transition-transform duration-300 -rotate-1 hover:rotate-0 cursor-pointer"
+        className="relative -mt-1.5 rounded-2xl overflow-hidden bg-[#0B0D14] text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.95),0_0_32px_-8px_rgba(0,102,255,0.35)] border border-white/15 transition-transform duration-300 -rotate-1 hover:rotate-0 cursor-pointer"
       >
         {/* Punch-hole slot at top */}
         <div className="pt-3 flex justify-center">
-          <div className="w-12 h-2.5 rounded-full bg-zinc-200 border border-zinc-300 shadow-inner" />
+          <div className="w-12 h-2.5 rounded-full bg-[#050507] border border-white/15 shadow-inner" />
         </div>
 
         {!isFlipped ? (
@@ -51,11 +51,11 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <HackLabMark className="w-5 h-5 shrink-0" />
-                  <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-500">
+                  <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-400">
                     HACKLAB
                   </span>
                 </div>
-                <span className="font-mono text-xs font-bold text-zinc-500 tracking-wider">
+                <span className="font-mono text-xs font-bold text-[#38BDF8] tracking-wider">
                   {member.memberId}
                 </span>
               </div>
@@ -65,17 +65,17 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                 <img
                   src={member.avatarUrl}
                   alt={member.fullName}
-                  className="w-24 h-24 rounded-2xl object-cover bg-zinc-100 border border-zinc-200 shadow-sm"
+                  className="w-24 h-24 rounded-2xl object-cover bg-[#050507] border border-white/15 shadow-sm"
                 />
               </div>
 
               {/* Bold Uppercase Name */}
               <div>
-                <h3 className="text-2xl sm:text-[26px] font-black uppercase tracking-tight leading-[1.05] text-[#050507] break-words">
+                <h3 className="text-2xl sm:text-[26px] font-black uppercase tracking-tight leading-[1.05] text-white break-words">
                   {member.fullName}
                 </h3>
                 {member.username && (
-                  <p className="text-[11px] font-mono text-zinc-500 mt-1">
+                  <p className="text-[11px] font-mono text-zinc-400 mt-1">
                     {member.username}
                   </p>
                 )}
@@ -87,18 +87,18 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                   displaySkills.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight"
+                      className="inline-block px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[11px] text-zinc-200 leading-tight"
                     >
                       {skill}
                     </span>
                   ))
                 ) : (
                   <>
-                    <span className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight">
+                    <span className="inline-block px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[11px] text-zinc-200 leading-tight">
                       {member.divisionName || 'HackLab Community'}
                     </span>
                     {member.college && (
-                      <span className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight">
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[11px] text-zinc-200 leading-tight">
                         {member.college}
                       </span>
                     )}
@@ -117,7 +117,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                       href={member.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
                       title="GitHub"
                     >
                       <Github className="w-3.5 h-3.5" />
@@ -128,7 +128,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
                       title="LinkedIn"
                     >
                       <Linkedin className="w-3.5 h-3.5" />
@@ -139,7 +139,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                       href={member.instagramUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
                       title="Instagram"
                     >
                       <Instagram className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                       href={member.portfolioUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 text-zinc-200 transition-colors"
                       title="Portfolio"
                     >
                       <Globe className="w-3.5 h-3.5" />
@@ -175,15 +175,15 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
           /* BACK OF HANGING BADGE */
           <div className="flex flex-col justify-between">
             <div className="px-6 pt-4 pb-6 flex-1 flex flex-col items-center justify-center space-y-5">
-              <div className="w-full flex items-center justify-between text-[11px] font-mono text-zinc-500">
-                <span>{member.memberId}</span>
+              <div className="w-full flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                <span className="text-[#38BDF8] font-bold">{member.memberId}</span>
                 <span className="inline-flex items-center gap-1">
                   <span>QR PASS</span>
                   <RotateCw className="w-3 h-3" />
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white border border-zinc-200 shadow-sm">
+              <div className="p-3 rounded-2xl bg-white border border-white/20 shadow-sm">
                 <QRCodeSVG
                   value={verificationUrl}
                   size={150}
@@ -193,10 +193,10 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
                 />
               </div>
 
-              <div className="text-center space-y-1 font-mono text-[11px] text-zinc-600">
-                <p className="font-bold text-[#050507]">{member.fullName}</p>
-                {member.college && <p className="text-[10px] text-zinc-500">{member.college}</p>}
-                <p className="text-[10px] text-zinc-500">
+              <div className="text-center space-y-1 font-mono text-[11px] text-zinc-300">
+                <p className="font-bold text-white">{member.fullName}</p>
+                {member.college && <p className="text-[10px] text-zinc-400">{member.college}</p>}
+                <p className="text-[10px] text-zinc-400">
                   JOINED: {new Date(member.joinedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}
                 </p>
               </div>
