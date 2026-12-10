@@ -756,6 +756,7 @@ export const DataService = {
           bio: row.bio || '',
           githubUrl: row.github_url || undefined,
           linkedinUrl: row.linkedin_url || undefined,
+          instagramUrl: row.instagram_url || undefined,
           twitterUrl: row.twitter_url || undefined,
           portfolioUrl: row.portfolio_url || undefined,
           status: row.status,

@@ -3,12 +3,7 @@ import { DataService } from '../../services/dataService';
 import { UserProfile } from '../../types';
 import { Github, Linkedin, Twitter } from '../../components/common/Icons';
 import {
-  ExternalLink,
-  Shield,
-  Award,
-  Terminal,
-  Sparkles,
-  QrCode,
+  Instagram,
 } from 'lucide-react';
 
 interface TeamPageProps {
@@ -70,6 +65,17 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
                 className="p-1.5 rounded-lg bg-white/[0.04] text-[#9CA3AF] hover:text-white transition-colors"
               >
                 <Linkedin className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {member.instagramUrl && (
+              <a
+                href={member.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="p-1.5 rounded-lg bg-white/[0.04] text-[#9CA3AF] hover:text-white transition-colors"
+              >
+                <Instagram className="w-3.5 h-3.5" />
               </a>
             )}
           </div>

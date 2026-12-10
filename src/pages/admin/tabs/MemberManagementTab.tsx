@@ -22,7 +22,32 @@ import {
 
 export const MemberManagementTab: React.FC = () => {
   const { isPresident, currentUser } = useAuth();
-  const { success, error, info } = useToast();
+  const { success, error } = useToast();
+
+  const resizeImageFile = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 360;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(String(reader.result));
+          const minDim = Math.min(img.width, img.height);
+          const sx = (img.width - minDim) / 2;
+          const sy = (img.height - minDim) / 2;
+          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.onerror = () => reject(new Error('Invalid image'));
+        img.src = String(reader.result);
+      };
+      reader.onerror = () => reject(new Error('Failed to read image'));
+      reader.readAsDataURL(file);
+    });
 
   const [users, setUsers] = useState<UserProfile[]>(() => DataService.getUsers());
   const divisions = DataService.getDivisions();
@@ -121,10 +146,22 @@ export const MemberManagementTab: React.FC = () => {
     if (!editingMember) return;
 
     const div = divisions.find((d) => d.id === editingMember.divisionId);
-    DataService.updateUser(editingMember.id, {
+    const updatedPayload = {
       ...editingMember,
       divisionName: div?.name,
-    });
+    };
+
+    DataService.updateUser(editingMember.id, updatedPayload);
+
+    try {
+      await fetch('/api/admin/update-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedPayload),
+      });
+    } catch {
+      // Non-fatal if offline/local
+    }
 
     if (isPresident && editPassword.trim()) {
       try {
@@ -406,37 +443,112 @@ export const MemberManagementTab: React.FC = () => {
           <form
             onSubmit={handleSaveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-white/15 bg-[#111115] p-6 space-y-4 shadow-2xl relative"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#111115] p-6 space-y-4 shadow-2xl relative"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="text-base font-bold text-white">Edit Member: {editingMember.fullName}</h3>
               <button
                 type="button"
                 onClick={() => setEditingMember(null)}
-                className="text-[#9CA3AF] hover:text-white text-xs font-mono"
+                className="text-[#9CA3AF] hover:text-white text-xs font-mono cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div>
-              <label className="text-xs text-white/80 block mb-1">Designation</label>
-              <input
-                type="text"
-                required
-                value={editingMember.designation}
-                onChange={(e) => setEditingMember({ ...editingMember, designation: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFFFFF]/50"
+            {/* Member Photo Upload / URL (Admin Control) */}
+            <div className="flex items-center gap-4 p-3 rounded-xl bg-white/[0.03] border border-white/10">
+              <img
+                src={editingMember.avatarUrl}
+                alt={editingMember.fullName}
+                className="w-14 h-14 rounded-xl object-cover border border-white/20 shrink-0"
               />
+              <div className="flex-1 space-y-1.5 min-w-0">
+                <label className="inline-block px-3 py-1.5 rounded-lg bg-[#0066FF]/20 border border-[#0066FF]/40 text-[#38BDF8] text-[11px] font-semibold cursor-pointer hover:bg-[#0066FF]/30">
+                  Upload Member Photo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const dataUrl = await resizeImageFile(file);
+                        setEditingMember({ ...editingMember, avatarUrl: dataUrl });
+                      } catch {
+                        error('Invalid Image', 'Please choose a valid image file.');
+                      }
+                    }}
+                  />
+                </label>
+                <input
+                  type="text"
+                  value={editingMember.avatarUrl}
+                  onChange={(e) => setEditingMember({ ...editingMember, avatarUrl: e.target.value })}
+                  placeholder="Or paste photo URL"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-[11px] text-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingMember.fullName}
+                  onChange={(e) => setEditingMember({ ...editingMember, fullName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Member ID</label>
+                <input
+                  type="text"
+                  required
+                  disabled={!isPresident}
+                  value={editingMember.memberId}
+                  onChange={(e) => setEditingMember({ ...editingMember, memberId: e.target.value })}
+                  placeholder="e.g. HL-0001 or #001"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white font-mono focus:outline-none disabled:opacity-50"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Username</label>
+                <input
+                  type="text"
+                  disabled={!isPresident}
+                  value={editingMember.username || ''}
+                  onChange={(e) => setEditingMember({ ...editingMember, username: e.target.value })}
+                  placeholder="e.g. tanmay@hacklab"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white font-mono focus:outline-none disabled:opacity-50"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Designation</label>
+                <input
+                  type="text"
+                  required
+                  value={editingMember.designation}
+                  onChange={(e) => setEditingMember({ ...editingMember, designation: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-white/80 block mb-1">Role Assignment</label>
                 <select
+                  disabled={!isPresident}
                   value={editingMember.role}
                   onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value as UserRole })}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none disabled:opacity-50"
                 >
                   <option value="PRESIDENT" className="bg-[#0B0B0E]">President</option>
                   <option value="VICE_PRESIDENT" className="bg-[#0B0B0E]">Vice President</option>
@@ -453,10 +565,70 @@ export const MemberManagementTab: React.FC = () => {
                   onChange={(e) => setEditingMember({ ...editingMember, divisionId: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
                 >
+                  <option value="" className="bg-[#0B0B0E]">Unassigned</option>
                   {divisions.map((d) => (
                     <option key={d.id} value={d.id} className="bg-[#0B0B0E]">{d.name}</option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs text-white/80 block mb-1">Skills (Comma separated)</label>
+              <input
+                type="text"
+                value={editingMember.skills.join(', ')}
+                onChange={(e) =>
+                  setEditingMember({
+                    ...editingMember,
+                    skills: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                  })
+                }
+                placeholder="Full Stack Development, DevOps, AI"
+                className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-white/80 block mb-1">LinkedIn URL</label>
+                <input
+                  type="url"
+                  value={editingMember.linkedinUrl || ''}
+                  onChange={(e) => setEditingMember({ ...editingMember, linkedinUrl: e.target.value })}
+                  placeholder="https://linkedin.com/in/..."
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-white/80 block mb-1">GitHub URL</label>
+                <input
+                  type="url"
+                  value={editingMember.githubUrl || ''}
+                  onChange={(e) => setEditingMember({ ...editingMember, githubUrl: e.target.value })}
+                  placeholder="https://github.com/..."
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Instagram URL</label>
+                <input
+                  type="url"
+                  value={editingMember.instagramUrl || ''}
+                  onChange={(e) => setEditingMember({ ...editingMember, instagramUrl: e.target.value })}
+                  placeholder="https://instagram.com/..."
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-white/80 block mb-1">Portfolio URL</label>
+                <input
+                  type="url"
+                  value={editingMember.portfolioUrl || ''}
+                  onChange={(e) => setEditingMember({ ...editingMember, portfolioUrl: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
               </div>
             </div>
 

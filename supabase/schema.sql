@@ -97,6 +97,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   bio TEXT,
   github_url TEXT,
   linkedin_url TEXT,
+  instagram_url TEXT,
   twitter_url TEXT,
   portfolio_url TEXT,
   status member_status DEFAULT 'active' NOT NULL,

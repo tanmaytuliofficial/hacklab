@@ -28,6 +28,7 @@ export const MemberProfileTab: React.FC = () => {
   const [phone, setPhone] = useState(currentUser.phone || '');
   const [githubUrl, setGithubUrl] = useState(currentUser.githubUrl || '');
   const [linkedinUrl, setLinkedinUrl] = useState(currentUser.linkedinUrl || '');
+  const [instagramUrl, setInstagramUrl] = useState(currentUser.instagramUrl || '');
   const [portfolioUrl, setPortfolioUrl] = useState(currentUser.portfolioUrl || '');
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -46,6 +47,7 @@ export const MemberProfileTab: React.FC = () => {
       phone,
       githubUrl,
       linkedinUrl,
+      instagramUrl,
       portfolioUrl,
     });
 
@@ -213,6 +215,17 @@ export const MemberProfileTab: React.FC = () => {
                     type="url"
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs text-white/80 block mb-1">Instagram Profile URL</label>
+                  <input
+                    type="url"
+                    value={instagramUrl}
+                    onChange={(e) => setInstagramUrl(e.target.value)}
+                    placeholder="https://instagram.com/..."
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
                   />
                 </div>

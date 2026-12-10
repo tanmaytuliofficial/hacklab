@@ -153,6 +153,7 @@ async function fetchOrBuildProfile(supaUser: User): Promise<UserProfile> {
         bio: row.bio || '',
         githubUrl: row.github_url || undefined,
         linkedinUrl: row.linkedin_url || undefined,
+        instagramUrl: row.instagram_url || undefined,
         twitterUrl: row.twitter_url || undefined,
         portfolioUrl: row.portfolio_url || undefined,
         status: row.status,
@@ -440,6 +441,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updated = DataService.updateUser(currentUser.id, updates);
     if (updated) {
       setCurrentUser(updated);
+      fetch('/api/admin/update-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: updated.id, email: updated.email, ...updates }),
+      }).catch(() => {});
       success('Profile updated', 'Your builder credentials have been saved.');
       return true;
     }

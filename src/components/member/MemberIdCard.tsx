@@ -1,229 +1,220 @@
 import React, { useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
 import { UserProfile } from '../../types';
-import { HackLabMark, HackLabWordmark } from '../common/Logo';
-import {
-  ShieldCheck,
-  Cpu,
-  Sparkles,
-  Download,
-  Share2,
-  CheckCircle2,
-} from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { HackLabMark } from '../common/Logo';
+import { Github, Linkedin } from '../common/Icons';
+import { ArrowRight, Globe, Instagram, RotateCw } from 'lucide-react';
 
 interface MemberIdCardProps {
   member: UserProfile;
-  className?: string;
   showDownload?: boolean;
 }
 
-export const MemberIdCard: React.FC<MemberIdCardProps> = ({
-  member,
-  className = '',
-  showDownload = true,
-}) => {
+export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload = true }) => {
   const [isFlipped, setIsFlipped] = useState(false);
-  const [showVerifyModal, setShowVerifyModal] = useState(false);
 
-  const verificationUrl = `https://hacklab.community/verify/${member.memberId}?hash=${member.id}`;
+  const verificationUrl =
+    member.qrCodeData ||
+    `${window.location.origin}/#verify/${member.memberId}`;
+
+  const displayRole = (member.designation || member.role.replace(/_/g, ' ')).toUpperCase();
+  const displaySkills = member.skills.slice(0, 4);
 
   return (
-    <>
-      <div className={`relative max-w-sm w-full mx-auto select-none ${className}`}>
-        {/* Card Body */}
-        <div
-          onClick={() => setIsFlipped(!isFlipped)}
-          className="relative rounded-2xl border border-[#FFFFFF]/40 bg-gradient-to-br from-[#141418] via-[#0B0B0E] to-[#060608] p-6 shadow-[0_0_40px_-10px_rgba(255,255,255,0.25)] hover:shadow-[0_0_50px_0_rgba(255,255,255,0.35)] transition-all duration-300 cursor-pointer overflow-hidden group"
-        >
-          {/* Subtle circuit lines background overlay */}
-          <div className="absolute inset-0 bg-[radial-gradient(#FFFFFF_1px,transparent_1px)] [background-size:16px_16px] opacity-5 pointer-events-none" />
-
-          {/* Holographic accent shimmer strip */}
-          <div className="absolute top-0 right-0 w-24 h-full bg-gradient-to-l from-white/[0.04] to-transparent pointer-events-none" />
-
-          {/* Front / Back Toggle Content */}
-          {!isFlipped ? (
-            /* FRONT OF CARD */
-            <div className="relative z-10 space-y-5">
-              {/* Card Header */}
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <HackLabMark className="w-6 h-6 shrink-0" />
-                  <div>
-                    <HackLabWordmark className="h-2.5 w-auto" />
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <span className="text-sm font-mono font-black text-[#FFFFFF] tracking-wider block">
-                    {member.memberId}
-                  </span>
-                </div>
-              </div>
-
-              {/* Profile Photo and Details */}
-              <div className="flex items-center gap-4">
-                <div className="relative shrink-0">
-                  <img
-                    src={member.avatarUrl}
-                    alt={member.fullName}
-                    className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#FFFFFF]/50 shadow-md"
-                  />
-                  <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#050507] border border-[#FFFFFF] flex items-center justify-center">
-                    <ShieldCheck className="w-3 h-3 text-[#FFFFFF]" />
-                  </div>
-                </div>
-
-                <div className="min-w-0 space-y-1">
-                  <h3 className="text-base sm:text-lg font-bold text-white truncate">
-                    {member.fullName}
-                  </h3>
-                  <p className="text-xs font-semibold text-[#FFFFFF] truncate">
-                    {member.designation}
-                  </p>
-                  {member.divisionName && (
-                    <p className="text-[11px] text-[#9CA3AF] font-mono truncate">
-                      {member.divisionName}
-                    </p>
-                  )}
-                  {member.college && (
-                    <p className="text-[10px] text-white/60 truncate">
-                      {member.college}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Bottom Data Grid & Micro QR */}
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                <div className="space-y-0.5 text-[10px] font-mono text-[#9CA3AF]">
-                  <p>JOINED: {new Date(member.joinedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
-                  <p>ROLE: {member.role}</p>
-                </div>
-
-                <div className="p-1.5 rounded-lg bg-white border border-white/20">
-                  <QRCodeSVG
-                    value={verificationUrl}
-                    size={48}
-                    level="M"
-                    fgColor="#050507"
-                    bgColor="#ffffff"
-                  />
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* BACK OF CARD */
-            <div className="relative z-10 space-y-4 py-2">
-              <div className="flex items-center justify-end border-b border-white/10 pb-2">
-                <span className="text-[10px] font-mono text-white/40">ID CARD ↻</span>
-              </div>
-
-              <div className="flex items-center justify-center p-3">
-                <div className="p-2 rounded-xl bg-white border border-white/20 shadow-lg">
-                  <QRCodeSVG
-                    value={verificationUrl}
-                    size={110}
-                    level="H"
-                    fgColor="#050507"
-                    bgColor="#ffffff"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1 text-center font-mono text-[10px] text-[#9CA3AF]">
-                <p className="text-white font-semibold">{member.memberId} • VERIFIED ACTIVE</p>
-                <p className="text-[9px]">Scan with any phone camera or tap below to test authentication verification.</p>
-              </div>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowVerifyModal(true);
-                }}
-                className="w-full py-2 rounded-lg bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-[#FFFFFF] border border-[#FFFFFF]/30 text-xs font-mono font-bold transition-colors cursor-pointer"
-              >
-                Inspect Verification Badge
-              </button>
-            </div>
-          )}
+    <div className="w-full max-w-[340px] mx-auto select-none">
+      {/* Hanging Lanyard Strap + Metal Clasp */}
+      <div className="flex flex-col items-center">
+        <div className="w-7 h-12 bg-gradient-to-b from-[#0a0c12] to-[#161b26] border-x border-white/10 relative flex justify-center shadow-inner">
+          <div className="w-1 h-full bg-gradient-to-b from-[#0055FF] to-[#38BDF8] opacity-90" />
         </div>
-
-        {/* Card Action Bar */}
-        {showDownload && (
-          <div className="mt-3 flex items-center justify-between px-2 text-xs font-mono text-[#9CA3AF]">
-            <button
-              type="button"
-              onClick={() => setIsFlipped(!isFlipped)}
-              className="text-[10px] hover:text-white transition-colors cursor-pointer"
-            >
-              TAP CARD TO FLIP
-            </button>
-          </div>
-        )}
+        <div className="w-6 h-3.5 rounded-t-md bg-gradient-to-b from-zinc-300 to-zinc-500 border border-zinc-400 shadow-sm flex items-center justify-center">
+          <div className="w-3 h-1 rounded-full bg-zinc-800" />
+        </div>
+        <div className="w-3.5 h-3 -mt-0.5 rounded-b-sm border-2 border-zinc-400 bg-transparent z-10" />
       </div>
 
-      {/* Verification Dialog */}
-      {showVerifyModal && (
-        <div
-          onClick={() => setShowVerifyModal(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#FFFFFF]/40 bg-[#141418] p-6 space-y-5 shadow-2xl relative"
-          >
-            <div className="flex items-center gap-3 border-b border-white/10 pb-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FFFFFF]/10 border border-[#FFFFFF]/30 flex items-center justify-center text-[#FFFFFF]">
-                <ShieldCheck className="w-6 h-6" />
+      {/* Vertical Lanyard Card */}
+      <div
+        onClick={() => setIsFlipped(!isFlipped)}
+        className="relative -mt-1.5 rounded-2xl overflow-hidden bg-white text-[#050507] shadow-[0_28px_60px_-15px_rgba(0,0,0,0.9),0_0_32px_-8px_rgba(0,102,255,0.35)] border border-white/80 transition-transform duration-300 -rotate-1 hover:rotate-0 cursor-pointer"
+      >
+        {/* Punch-hole slot at top */}
+        <div className="pt-3 flex justify-center">
+          <div className="w-12 h-2.5 rounded-full bg-zinc-200 border border-zinc-300 shadow-inner" />
+        </div>
+
+        {!isFlipped ? (
+          /* FRONT OF HANGING BADGE */
+          <div className="flex flex-col justify-between min-h-[420px]">
+            <div className="px-6 pt-3 pb-5 space-y-5">
+              {/* Header: HACKLAB + Member ID */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <HackLabMark className="w-5 h-5 shrink-0" />
+                  <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-500">
+                    HACKLAB
+                  </span>
+                </div>
+                <span className="font-mono text-xs font-bold text-zinc-500 tracking-wider">
+                  {member.memberId}
+                </span>
               </div>
+
+              {/* Member Photo (set by Admin / President) */}
               <div>
-                <h4 className="text-base font-bold text-white">Cryptographically Verified</h4>
-                <p className="text-[11px] font-mono text-[#FFFFFF]">
-                  HACKLAB REGISTRY: AUTHENTIC BUILDER
+                <img
+                  src={member.avatarUrl}
+                  alt={member.fullName}
+                  className="w-24 h-24 rounded-2xl object-cover bg-zinc-100 border border-zinc-200 shadow-sm"
+                />
+              </div>
+
+              {/* Bold Uppercase Name */}
+              <div>
+                <h3 className="text-2xl sm:text-[26px] font-black uppercase tracking-tight leading-[1.05] text-[#050507] break-words">
+                  {member.fullName}
+                </h3>
+                {member.username && (
+                  <p className="text-[11px] font-mono text-zinc-500 mt-1">
+                    {member.username}
+                  </p>
+                )}
+              </div>
+
+              {/* Skill Chips */}
+              {displaySkills.length > 0 && (
+                <div className="flex flex-col items-start gap-1.5">
+                  {displaySkills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-block px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200/80 font-mono text-[11px] text-zinc-700 leading-tight"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Social Links (GitHub, LinkedIn, Instagram, Portfolio) */}
+              {(member.githubUrl || member.linkedinUrl || member.instagramUrl || member.portfolioUrl) && (
+                <div
+                  className="flex items-center gap-2 pt-1"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {member.githubUrl && (
+                    <a
+                      href={member.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      title="GitHub"
+                    >
+                      <Github className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {member.linkedinUrl && (
+                    <a
+                      href={member.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      title="LinkedIn"
+                    >
+                      <Linkedin className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {member.instagramUrl && (
+                    <a
+                      href={member.instagramUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      title="Instagram"
+                    >
+                      <Instagram className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {member.portfolioUrl && (
+                    <a
+                      href={member.portfolioUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
+                      title="Portfolio"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Cobalt-Blue Footer Banner */}
+            <div className="bg-gradient-to-r from-[#0055FF] to-[#0099FF] px-6 py-3.5 flex items-center justify-between text-white">
+              <span className="text-xs font-black tracking-wider uppercase truncate pr-2">
+                {displayRole}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold shrink-0">
+                <span>Profile</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </div>
+          </div>
+        ) : (
+          /* BACK OF HANGING BADGE */
+          <div className="flex flex-col justify-between min-h-[420px]">
+            <div className="px-6 pt-4 pb-6 flex-1 flex flex-col items-center justify-center space-y-5">
+              <div className="w-full flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                <span>{member.memberId}</span>
+                <span className="inline-flex items-center gap-1">
+                  <span>QR PASS</span>
+                  <RotateCw className="w-3 h-3" />
+                </span>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-white border border-zinc-200 shadow-sm">
+                <QRCodeSVG
+                  value={verificationUrl}
+                  size={150}
+                  level="H"
+                  fgColor="#050507"
+                  bgColor="#ffffff"
+                />
+              </div>
+
+              <div className="text-center space-y-1 font-mono text-[11px] text-zinc-600">
+                <p className="font-bold text-[#050507]">{member.fullName}</p>
+                {member.college && <p className="text-[10px] text-zinc-500">{member.college}</p>}
+                <p className="text-[10px] text-zinc-500">
+                  JOINED: {new Date(member.joinedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 text-xs text-[#9CA3AF]">
-              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-1.5 font-mono">
-                <div className="flex justify-between">
-                  <span className="text-white/40">MEMBER ID:</span>
-                  <span className="text-white font-bold">{member.memberId}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/40">NAME:</span>
-                  <span className="text-white">{member.fullName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/40">DESIGNATION:</span>
-                  <span className="text-[#FFFFFF]">{member.designation}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/40">STATUS:</span>
-                  <span className="text-zinc-200 font-bold uppercase">{member.status}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/40">ISSUED:</span>
-                  <span className="text-white">{new Date(member.joinedAt).toLocaleDateString()}</span>
-                </div>
-              </div>
-
-              <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
-                This digital ID is authentic and issued by HackLab Executive Council. It grants entry to hackathon war rooms, hardware lab benches, and the internal Command Center.
-              </p>
+            <div className="bg-gradient-to-r from-[#0055FF] to-[#0099FF] px-6 py-3.5 flex items-center justify-between text-white">
+              <span className="text-xs font-black tracking-wider uppercase">
+                {member.role.replace(/_/g, ' ')}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold">
+                <span>Front</span>
+                <RotateCw className="w-3.5 h-3.5" />
+              </span>
             </div>
-
-            <button
-              onClick={() => setShowVerifyModal(false)}
-              className="w-full py-2.5 rounded-xl bg-[#FFFFFF] text-black text-xs font-bold hover:brightness-105 transition-all cursor-pointer"
-            >
-              Close Verification
-            </button>
           </div>
+        )}
+      </div>
+
+      {showDownload && (
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={() => setIsFlipped(!isFlipped)}
+            className="text-[11px] font-mono text-[#9CA3AF] hover:text-white transition-colors cursor-pointer"
+          >
+            TAP CARD TO FLIP
+          </button>
         </div>
       )}
-    </>
+    </div>
   );
 };

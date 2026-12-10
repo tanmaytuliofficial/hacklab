@@ -27,6 +27,7 @@ export interface UserProfile {
   bio: string;
   githubUrl?: string;
   linkedinUrl?: string;
+  instagramUrl?: string;
   twitterUrl?: string;
   portfolioUrl?: string;
   status: MembershipStatus;
