@@ -50,7 +50,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       listUrl.searchParams.set('select', '*');
       listUrl.searchParams.set('order', 'joined_at.asc');
 
-      const [profilesRes, authRes, removedRes] = await Promise.all([
+      const [profilesRes, authRes, removedRes, socialsRes] = await Promise.all([
         fetch(listUrl.toString(), {
           headers: {
             apikey: serviceKey,
@@ -69,11 +69,27 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
             Authorization: `Bearer ${serviceKey}`,
           },
         }),
+        fetch(`${supabaseUrl}/rest/v1/website_content?key=eq.member_socials&select=content`, {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }),
       ]);
 
       const rawProfiles: Array<Record<string, any>> = profilesRes.ok ? await profilesRes.json() : [];
       const authPayload: { users?: AuthUserRow[] } = authRes.ok ? await authRes.json() : { users: [] };
       const authUsers = authPayload.users || [];
+
+      let socialsMap: Record<string, Record<string, string | null>> = {};
+      if (socialsRes.ok) {
+        const sRows = (await socialsRes.json()) as Array<{
+          content?: Record<string, Record<string, string | null>>;
+        }>;
+        if (sRows[0]?.content && typeof sRows[0].content === 'object') {
+          socialsMap = sRows[0].content;
+        }
+      }
 
       const removedIds = new Set<string>();
       const removedEmails = new Set<string>();
@@ -159,7 +175,14 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
         }).catch(() => {});
       }
 
-      return new Response(JSON.stringify({ ok: true, profiles }), {
+      const mergedProfiles = profiles.map((p) => {
+        const pid = String(p.id || '').toLowerCase();
+        const pemail = String(p.email || '').trim().toLowerCase();
+        const extra = socialsMap[pid] || (pemail ? socialsMap[pemail] : undefined);
+        return extra ? { ...p, ...extra } : p;
+      });
+
+      return new Response(JSON.stringify({ ok: true, profiles: mergedProfiles }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
@@ -189,17 +212,38 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     url.searchParams.set('or', `(${orFilters.join(',')})`);
     url.searchParams.set('limit', '1');
 
-    const res = await fetch(url.toString(), {
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
-    });
+    const [res, socialsRes] = await Promise.all([
+      fetch(url.toString(), {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }),
+      fetch(`${supabaseUrl}/rest/v1/website_content?key=eq.member_socials&select=content`, {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }),
+    ]);
 
     if (res.ok) {
       const rows = (await res.json()) as Array<Record<string, unknown>>;
       if (rows && rows.length > 0) {
-        return new Response(JSON.stringify({ ok: true, profile: rows[0] }), {
+        let profile = rows[0];
+        if (socialsRes.ok) {
+          const sRows = (await socialsRes.json()) as Array<{
+            content?: Record<string, Record<string, string | null>>;
+          }>;
+          const socialsMap = sRows[0]?.content;
+          if (socialsMap && typeof socialsMap === 'object') {
+            const pid = String(profile.id || '').toLowerCase();
+            const pemail = String(profile.email || '').trim().toLowerCase();
+            const extra = socialsMap[pid] || (pemail ? socialsMap[pemail] : undefined);
+            if (extra) profile = { ...profile, ...extra };
+          }
+        }
+        return new Response(JSON.stringify({ ok: true, profile }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         });

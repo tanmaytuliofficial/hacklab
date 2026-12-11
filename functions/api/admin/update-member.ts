@@ -87,26 +87,54 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     if (body.status !== undefined) patch.status = body.status;
     if (body.points !== undefined) patch.points = body.points;
 
-    const res = await fetch(`${supabaseUrl}/rest/v1/profiles?${filter}`, {
-      method: 'PATCH',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=representation',
-      },
-      body: JSON.stringify(patch),
-    });
+    const sendProfileWrite = async (
+      url: string,
+      method: 'PATCH' | 'POST',
+      payload: Record<string, unknown>,
+      prefer: string
+    ): Promise<{ ok: true; rows: Array<Record<string, unknown>> } | { ok: false; error: string }> => {
+      const working = { ...payload };
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const res = await fetch(url, {
+          method,
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: prefer,
+          },
+          body: JSON.stringify(working),
+        });
+        if (res.ok) {
+          const rows = (await res.json()) as Array<Record<string, unknown>>;
+          return { ok: true, rows };
+        }
+        const errText = await res.text();
+        const match = /Could not find the '([^']+)' column/i.exec(errText);
+        if (match && match[1] && match[1] in working) {
+          delete working[match[1]];
+          continue;
+        }
+        return { ok: false, error: errText };
+      }
+      return { ok: false, error: 'Too many missing columns in profiles table.' };
+    };
 
-    if (!res.ok) {
-      const errText = await res.text();
-      return new Response(JSON.stringify({ ok: false, error: errText }), {
+    const patchResult = await sendProfileWrite(
+      `${supabaseUrl}/rest/v1/profiles?${filter}`,
+      'PATCH',
+      patch,
+      'return=representation'
+    );
+
+    if (!patchResult.ok) {
+      return new Response(JSON.stringify({ ok: false, error: patchResult.error }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const updatedRows = (await res.json()) as Array<Record<string, unknown>>;
+    const updatedRows = patchResult.rows;
     let authUserId: string | undefined =
       updatedRows && updatedRows.length > 0 && typeof updatedRows[0]?.id === 'string'
         ? updatedRows[0].id
@@ -138,26 +166,75 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
 
       if (resolvedId) {
         authUserId = resolvedId;
-        const upsertRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
+        const upsertResult = await sendProfileWrite(
+          `${supabaseUrl}/rest/v1/profiles`,
+          'POST',
+          { id: resolvedId, ...patch },
+          'resolution=merge-duplicates,return=representation'
+        );
+        if (!upsertResult.ok) {
+          return new Response(JSON.stringify({ ok: false, error: upsertResult.error }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      }
+    }
+
+    // Persist social links in website_content (`member_socials`) so fields not in profiles schema (e.g. instagram_url) never get lost
+    const hasSocialUpdate =
+      body.githubUrl !== undefined ||
+      body.linkedinUrl !== undefined ||
+      body.instagramUrl !== undefined ||
+      body.twitterUrl !== undefined ||
+      body.portfolioUrl !== undefined;
+
+    if (hasSocialUpdate && (authUserId || body.email)) {
+      try {
+        const socialsRes = await fetch(
+          `${supabaseUrl}/rest/v1/website_content?key=eq.member_socials&select=content`,
+          {
+            headers: {
+              apikey: serviceKey,
+              Authorization: `Bearer ${serviceKey}`,
+            },
+          }
+        );
+        let socialsMap: Record<string, Record<string, string | null>> = {};
+        if (socialsRes.ok) {
+          const rows = (await socialsRes.json()) as Array<{
+            content?: Record<string, Record<string, string | null>>;
+          }>;
+          if (rows[0]?.content && typeof rows[0].content === 'object') {
+            socialsMap = rows[0].content;
+          }
+        }
+        const keyId = (authUserId || body.email || '').trim().toLowerCase();
+        const existing = socialsMap[keyId] || {};
+        socialsMap[keyId] = {
+          ...existing,
+          ...(body.githubUrl !== undefined ? { github_url: body.githubUrl || null } : {}),
+          ...(body.linkedinUrl !== undefined ? { linkedin_url: body.linkedinUrl || null } : {}),
+          ...(body.instagramUrl !== undefined ? { instagram_url: body.instagramUrl || null } : {}),
+          ...(body.twitterUrl !== undefined ? { twitter_url: body.twitterUrl || null } : {}),
+          ...(body.portfolioUrl !== undefined ? { portfolio_url: body.portfolioUrl || null } : {}),
+        };
+        await fetch(`${supabaseUrl}/rest/v1/website_content`, {
           method: 'POST',
           headers: {
             apikey: serviceKey,
             Authorization: `Bearer ${serviceKey}`,
             'Content-Type': 'application/json',
-            Prefer: 'resolution=merge-duplicates,return=representation',
+            Prefer: 'resolution=merge-duplicates',
           },
           body: JSON.stringify({
-            id: resolvedId,
-            ...patch,
+            key: 'member_socials',
+            content: socialsMap,
+            updated_at: new Date().toISOString(),
           }),
         });
-        if (!upsertRes.ok) {
-          const errText = await upsertRes.text();
-          return new Response(JSON.stringify({ ok: false, error: errText }), {
-            status: 400,
-            headers: { 'Content-Type': 'application/json' },
-          });
-        }
+      } catch {
+        // Non-fatal
       }
     }
 
@@ -170,6 +247,10 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       if (body.role !== undefined) metaUpdate.role = body.role;
       if (body.designation !== undefined) metaUpdate.designation = body.designation;
       if (body.avatarUrl !== undefined) metaUpdate.avatar_url = body.avatarUrl || null;
+      if (body.githubUrl !== undefined) metaUpdate.github_url = body.githubUrl || null;
+      if (body.linkedinUrl !== undefined) metaUpdate.linkedin_url = body.linkedinUrl || null;
+      if (body.instagramUrl !== undefined) metaUpdate.instagram_url = body.instagramUrl || null;
+      if (body.portfolioUrl !== undefined) metaUpdate.portfolio_url = body.portfolioUrl || null;
 
       if (Object.keys(metaUpdate).length > 0) {
         await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
