@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
 import { Logo } from '../../components/common/Logo';
 import {
@@ -28,6 +29,9 @@ import {
   Menu,
   X,
   PlayCircle,
+  Mail,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 // Modules
@@ -48,6 +52,7 @@ import { AdminSettingsTab } from './tabs/AdminSettingsTab';
 import { MemberProfileTab } from './tabs/MemberProfileTab';
 import { MemberIdCardTab } from './tabs/MemberIdCardTab';
 import { CoursesTab } from './tabs/CoursesTab';
+import { MailServiceTab } from './tabs/MailServiceTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -68,6 +73,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   } = useAuth();
 
   const [activeTab, setActiveTab] = useState<string>('overview');
+  const { isDark, toggleTheme } = useTheme();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const mainRef = React.useRef<HTMLElement>(null);
@@ -88,6 +94,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   // Management Nav items (gated by RBAC)
   const managementItems = [
     ...(canManageContent ? [{ id: 'members', label: 'Members', icon: Users }] : []),
+    ...(canManageContent ? [{ id: 'mail', label: 'Mail Service', icon: Mail }] : []),
     ...(canManageContent ? [{ id: 'applications', label: 'Applications', icon: FileText }] : []),
     ...(canManageDivision ? [{ id: 'divisions', label: 'Divisions', icon: Layers }] : []),
     ...(canManageContent ? [{ id: 'hackathons', label: 'Hackathons', icon: Trophy }] : []),
@@ -124,6 +131,17 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
 
         {/* Global Controls */}
         <div className="flex items-center gap-3">
+          {/* Theme Toggle (Dark / Light) */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#0055FF]" />}
+          </button>
+
           {/* Active Role Badge */}
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-mono">
             <Shield className="w-3.5 h-3.5 text-[#38BDF8]" />
@@ -299,6 +317,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'projects' && <ProjectManagementTab />}
             {activeTab === 'announcements' && <AnnouncementsTab />}
             {activeTab === 'members' && canManageContent && <MemberManagementTab />}
+            {activeTab === 'mail' && canManageContent && <MailServiceTab />}
             {activeTab === 'applications' && canManageContent && <ApplicationsTab />}
             {activeTab === 'divisions' && canManageDivision && <DivisionManagementTab />}
             {activeTab === 'hackathons' && canManageContent && <HackathonManagementTab />}

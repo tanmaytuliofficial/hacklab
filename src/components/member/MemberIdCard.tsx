@@ -48,7 +48,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload
       {/* Vertical Lanyard Card */}
       <div
         onClick={() => setIsFlipped(!isFlipped)}
-        className="relative -mt-1.5 rounded-2xl overflow-hidden bg-[#0B0D14] text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.95),0_0_32px_-8px_rgba(0,102,255,0.35)] border border-white/15 transition-transform duration-300 -rotate-1 hover:rotate-0 cursor-pointer"
+        className="keep-dark relative -mt-1.5 rounded-2xl overflow-hidden bg-[#0B0D14] text-white shadow-[0_28px_60px_-15px_rgba(0,0,0,0.95),0_0_32px_-8px_rgba(0,102,255,0.35)] border border-white/15 transition-transform duration-300 -rotate-1 hover:rotate-0 cursor-pointer"
       >
         {/* Punch-hole slot at top */}
         <div className="pt-3 flex justify-center">

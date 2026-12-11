@@ -1,0 +1,233 @@
+interface MailEnv {
+  RESEND_API_KEY?: string;
+  MAIL_FROM?: string;
+  VITE_SUPABASE_URL?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+}
+
+interface PagesContext {
+  request: Request;
+  env: MailEnv;
+}
+
+interface Recipient {
+  email: string;
+  name?: string;
+}
+
+interface MailLogEntry {
+  id: string;
+  subject: string;
+  recipients: string[];
+  sentBy: string;
+  sentAt: string;
+  provider: string;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildHtmlEmail(subject: string, message: string, senderName: string): string {
+  const paragraphs = message
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">${escapeHtml(p).replace(/\n/g, '<br/>')}</p>`)
+    .join('');
+
+  return `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:32px 16px;background:#050507;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#ffffff;">
+  <div style="max-width:560px;margin:0 auto;background:#0b0d14;border:1px solid rgba(255,255,255,0.12);border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(90deg,#0055ff,#0099ff);padding:20px 28px;">
+      <div style="font-family:monospace;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.85);">HACKLAB COMMUNITY</div>
+      <h1 style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">${escapeHtml(subject)}</h1>
+    </div>
+    <div style="padding:28px;">
+      ${paragraphs}
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0 16px;" />
+      <p style="margin:0;font-size:12px;color:#9ca3af;">Sent via HackLab Command Center by <strong style="color:#ffffff;">${escapeHtml(senderName)}</strong></p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+async function getMailLogs(supabaseUrl: string, serviceKey: string): Promise<MailLogEntry[]> {
+  if (!supabaseUrl || !serviceKey) return [];
+  try {
+    const res = await fetch(
+      `${supabaseUrl}/rest/v1/website_content?key=eq.mail_logs&select=content`,
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }
+    );
+    if (!res.ok) return [];
+    const rows = (await res.json()) as Array<{ content?: MailLogEntry[] }>;
+    return Array.isArray(rows[0]?.content) ? rows[0].content : [];
+  } catch {
+    return [];
+  }
+}
+
+async function appendMailLog(
+  supabaseUrl: string,
+  serviceKey: string,
+  entry: MailLogEntry
+): Promise<void> {
+  if (!supabaseUrl || !serviceKey) return;
+  try {
+    const existing = await getMailLogs(supabaseUrl, serviceKey);
+    const next = [entry, ...existing].slice(0, 30);
+    await fetch(`${supabaseUrl}/rest/v1/website_content`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates',
+      },
+      body: JSON.stringify({
+        key: 'mail_logs',
+        content: next,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+  } catch {
+    // Non-fatal
+  }
+}
+
+export const onRequestPost = async (context: PagesContext): Promise<Response> => {
+  const supabaseUrl = (context.env.SUPABASE_URL || context.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+  const serviceKey = context.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const resendKey = context.env.RESEND_API_KEY || '';
+  const mailFrom = context.env.MAIL_FROM || 'HackLab Community <onboarding@resend.dev>';
+
+  try {
+    const body = (await context.request.json()) as {
+      history?: boolean;
+      to?: Recipient[];
+      subject?: string;
+      message?: string;
+      senderName?: string;
+    };
+
+    if (body.history) {
+      const logs = await getMailLogs(supabaseUrl, serviceKey);
+      return new Response(
+        JSON.stringify({ ok: true, configured: Boolean(resendKey), logs }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const recipients = (body.to || []).filter((r) => r.email && r.email.includes('@'));
+    const subject = (body.subject || '').trim();
+    const message = (body.message || '').trim();
+    const senderName = (body.senderName || 'HackLab Team').trim();
+
+    if (recipients.length === 0 || !subject || !message) {
+      return new Response(
+        JSON.stringify({ ok: false, error: 'Recipients, subject, and message are required.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!resendKey) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          unconfigured: true,
+          error: 'RESEND_API_KEY is not configured in Cloudflare Pages environment variables.',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const hasPersonalization = subject.includes('{name}') || message.includes('{name}');
+    let sentCount = 0;
+    const errors: string[] = [];
+
+    if (hasPersonalization) {
+      for (const r of recipients) {
+        const displayName = (r.name || 'Builder').trim();
+        const personalSubject = subject.replace(/\{name\}/g, displayName);
+        const personalMsg = message.replace(/\{name\}/g, displayName);
+
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: mailFrom,
+            to: [r.email],
+            subject: personalSubject,
+            text: personalMsg,
+            html: buildHtmlEmail(personalSubject, personalMsg, senderName),
+          }),
+        });
+        if (res.ok) {
+          sentCount += 1;
+        } else {
+          errors.push(`${r.email}: ${await res.text()}`);
+        }
+      }
+    } else {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: mailFrom,
+          to: recipients.length === 1 ? [recipients[0].email] : [mailFrom],
+          bcc: recipients.length > 1 ? recipients.map((r) => r.email) : undefined,
+          subject,
+          text: message,
+          html: buildHtmlEmail(subject, message, senderName),
+        }),
+      });
+      if (res.ok) {
+        sentCount = recipients.length;
+      } else {
+        errors.push(await res.text());
+      }
+    }
+
+    if (sentCount === 0) {
+      return new Response(
+        JSON.stringify({ ok: false, error: errors[0] || 'Failed to send email via Resend.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    await appendMailLog(supabaseUrl, serviceKey, {
+      id: `mail-${Date.now()}`,
+      subject,
+      recipients: recipients.map((r) => r.email),
+      sentBy: senderName,
+      sentAt: new Date().toISOString(),
+      provider: 'Resend',
+    });
+
+    return new Response(
+      JSON.stringify({ ok: true, sentCount, partialErrors: errors.length > 0 ? errors : undefined }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  } catch {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'Malformed mail request.' }),
+      { status: 400, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+};
