@@ -8,11 +8,12 @@ interface AppEntry {
   category: string;
   status: 'Live' | 'Beta' | 'In Development';
   icon: React.ComponentType<{ className?: string }>;
+  logoSrc?: string;
   href?: string;
   external?: boolean;
 }
 
-const SETTLR_URL = import.meta.env.VITE_SETTLR_URL || 'https://settlr.vercel.app';
+const SETTLR_URL = import.meta.env.VITE_SETTLR_URL || 'https://settlr-b2l.pages.dev/';
 
 const HACKLAB_APPS: AppEntry[] = [
   {
@@ -22,6 +23,7 @@ const HACKLAB_APPS: AppEntry[] = [
     category: 'FINTECH • GROUP EXPENSES',
     status: 'Live',
     icon: Wallet,
+    logoSrc: '/settlr-logo.svg',
     href: SETTLR_URL,
     external: true,
   },
@@ -88,8 +90,12 @@ export const AppsPage: React.FC = () => {
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-[#0066FF]/12 border border-[#0066FF]/35 flex items-center justify-center text-[#38BDF8]">
-                      <Icon className="w-5 h-5" />
+                    <div className="w-11 h-11 rounded-xl bg-[#0066FF]/12 border border-[#0066FF]/35 flex items-center justify-center text-[#38BDF8] overflow-hidden">
+                      {app.logoSrc ? (
+                        <img src={app.logoSrc} alt={app.name} className="w-7 h-7 object-contain" />
+                      ) : (
+                        <Icon className="w-5 h-5" />
+                      )}
                     </div>
                     <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-zinc-300">
                       {app.status}

@@ -32,6 +32,7 @@ import {
   Mail,
   Sun,
   Moon,
+  AppWindow,
 } from 'lucide-react';
 
 // Modules
@@ -53,6 +54,7 @@ import { MemberProfileTab } from './tabs/MemberProfileTab';
 import { MemberIdCardTab } from './tabs/MemberIdCardTab';
 import { CoursesTab } from './tabs/CoursesTab';
 import { MailServiceTab } from './tabs/MailServiceTab';
+import { AppsTab } from './tabs/AppsTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -88,6 +90,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'id-card', label: 'ID Card', icon: CreditCard },
     { id: 'tasks', label: 'Tasks & Calendar', icon: CheckSquare },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
+    { id: 'apps', label: 'Apps', icon: AppWindow },
     { id: 'announcements', label: 'Announcements', icon: Bell },
   ];
 
@@ -318,6 +321,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'id-card' && <MemberIdCardTab />}
             {activeTab === 'tasks' && <CalendarTasksTab />}
             {activeTab === 'projects' && <ProjectManagementTab />}
+            {activeTab === 'apps' && <AppsTab />}
             {activeTab === 'announcements' && <AnnouncementsTab />}
             {activeTab === 'members' && canManageContent && <MemberManagementTab />}
             {activeTab === 'mail' && canManageContent && <MailServiceTab />}
