@@ -81,7 +81,7 @@ export const AppsPage: React.FC = () => {
 
         {/* Apps Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {HACKLAB_APPS.map((app) => {
+          {HACKLAB_APPS.slice(0, 1).map((app) => {
             const Icon = app.icon;
             return (
               <div
@@ -97,7 +97,7 @@ export const AppsPage: React.FC = () => {
                         <Icon className="w-5 h-5" />
                       )}
                     </div>
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-zinc-300">
+                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                       {app.status}
                     </span>
                   </div>
@@ -131,6 +131,31 @@ export const AppsPage: React.FC = () => {
               </div>
             );
           })}
+
+          {[1, 2, 3].map((slot) => (
+            <div
+              key={slot}
+              className="relative rounded-2xl border border-white/[0.08] bg-[#090B10]/90 p-6 sm:p-7 overflow-hidden select-none min-h-[220px] flex items-center justify-center"
+            >
+              <div className="w-full space-y-4 blur-md opacity-30 pointer-events-none" aria-hidden="true">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-xl bg-white/10" />
+                  <div className="w-16 h-5 rounded-full bg-white/10" />
+                </div>
+                <div className="space-y-2">
+                  <div className="w-24 h-3 rounded bg-[#38BDF8]/40" />
+                  <div className="w-44 h-5 rounded bg-white/20" />
+                  <div className="w-full h-3 rounded bg-white/10" />
+                  <div className="w-4/5 h-3 rounded bg-white/10" />
+                </div>
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-[2px]">
+                <span className="px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-mono uppercase tracking-[0.2em] text-white font-semibold">
+                  Coming Soon
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

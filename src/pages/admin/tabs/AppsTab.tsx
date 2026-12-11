@@ -50,7 +50,11 @@ const WORKSPACE_APPS: WorkspaceApp[] = [
   },
 ];
 
+const COMING_SOON_SLOTS = [1, 2, 3];
+
 export const AppsTab: React.FC = () => {
+  const settlr = WORKSPACE_APPS[0];
+
   return (
     <div className="space-y-6">
       <div>
@@ -64,73 +68,77 @@ export const AppsTab: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {WORKSPACE_APPS.map((app) => {
-          const Icon = app.icon;
-          return (
-            <div
-              key={app.id}
-              className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-6 flex flex-col justify-between gap-5 hover:border-[#0066FF]/40 transition-all"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center overflow-hidden">
-                    {app.logoSrc ? (
-                      <img
-                        src={app.logoSrc}
-                        alt={app.name}
-                        className="w-8 h-8 object-contain"
-                      />
-                    ) : Icon ? (
-                      <Icon className="w-5 h-5 text-[#38BDF8]" />
-                    ) : null}
-                  </div>
-                  <span
-                    className={`text-[10px] font-mono px-2.5 py-1 rounded-full border ${
-                      app.status === 'Live'
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                        : 'bg-white/[0.04] border-white/10 text-[#9CA3AF]'
-                    }`}
-                  >
-                    {app.status}
-                  </span>
-                </div>
-
-                <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#38BDF8]">
-                    {app.category}
-                  </span>
-                  <h2 className="text-lg font-bold text-white mt-1">{app.name}</h2>
-                  <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-                    {app.tagline}
-                  </p>
-                </div>
+        {/* Live Featured App: SETTLR */}
+        <div className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-6 flex flex-col justify-between gap-5 hover:border-[#0066FF]/40 transition-all">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center overflow-hidden">
+                <img
+                  src={settlr.logoSrc}
+                  alt={settlr.name}
+                  className="w-8 h-8 object-contain"
+                />
               </div>
-
-              {app.href ? (
-                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
-                  <a
-                    href={app.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs font-bold hover:brightness-110 transition-all"
-                  >
-                    <span>Open {app.name}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                  <span className="text-[10px] font-mono text-[#9CA3AF] truncate">
-                    {app.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-                  </span>
-                </div>
-              ) : (
-                <div className="pt-3 border-t border-white/[0.06]">
-                  <span className="text-[11px] font-mono text-[#9CA3AF]">
-                    {app.status === 'Live' ? 'Active across all apps' : 'Coming soon'}
-                  </span>
-                </div>
-              )}
+              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full border bg-emerald-500/10 border-emerald-500/30 text-emerald-400">
+                {settlr.status}
+              </span>
             </div>
-          );
-        })}
+
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#38BDF8]">
+                {settlr.category}
+              </span>
+              <h2 className="text-lg font-bold text-white mt-1">{settlr.name}</h2>
+              <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+                {settlr.tagline}
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+            <a
+              href={settlr.href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs font-bold hover:brightness-110 transition-all"
+            >
+              <span>Open {settlr.name}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+            <span className="text-[10px] font-mono text-[#9CA3AF] truncate">
+              settlr-b2l.pages.dev
+            </span>
+          </div>
+        </div>
+
+        {/* Blurred Coming Soon Slots */}
+        {COMING_SOON_SLOTS.map((slot) => (
+          <div
+            key={slot}
+            className="relative rounded-2xl border border-white/10 bg-[#0B0B0E] p-6 overflow-hidden select-none min-h-[210px] flex items-center justify-center"
+          >
+            {/* Blurred silhouette content */}
+            <div className="w-full space-y-4 blur-md opacity-30 pointer-events-none" aria-hidden="true">
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-xl bg-white/10" />
+                <div className="w-16 h-5 rounded-full bg-white/10" />
+              </div>
+              <div className="space-y-2">
+                <div className="w-24 h-3 rounded bg-[#38BDF8]/40" />
+                <div className="w-40 h-5 rounded bg-white/20" />
+                <div className="w-full h-3 rounded bg-white/10" />
+                <div className="w-4/5 h-3 rounded bg-white/10" />
+              </div>
+            </div>
+
+            {/* Centered Coming Soon Badge */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/25 backdrop-blur-[2px]">
+              <span className="px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-mono uppercase tracking-[0.2em] text-white font-semibold">
+                Coming Soon
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
