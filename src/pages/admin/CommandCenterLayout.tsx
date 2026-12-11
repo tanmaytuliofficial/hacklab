@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
+import { usePwaInstall } from '../../components/common/PwaInstallBanner';
 import { Logo } from '../../components/common/Logo';
 import {
   LayoutDashboard,
@@ -33,6 +34,7 @@ import {
   Sun,
   Moon,
   AppWindow,
+  Download,
 } from 'lucide-react';
 
 // Modules
@@ -76,6 +78,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const { isDark, toggleTheme } = useTheme();
+  const { canInstall, triggerInstall } = usePwaInstall();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const mainRef = React.useRef<HTMLElement>(null);
@@ -295,7 +298,17 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
           </div>
 
           {/* Sidebar Footer info */}
-          <div className="p-4 border-t border-white/[0.06] bg-[#050507]">
+          <div className="p-4 border-t border-white/[0.06] bg-[#050507] space-y-2.5">
+            {canInstall && (
+              <button
+                type="button"
+                onClick={triggerInstall}
+                className="md:hidden w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Install as App</span>
+              </button>
+            )}
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-mono text-[#9CA3AF] uppercase">Wallet Karma</p>

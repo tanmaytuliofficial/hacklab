@@ -126,9 +126,9 @@ export const PwaInstallBanner: React.FC = () => {
                 <HackLabMark className="w-6 h-6" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-white truncate">HackLab App</p>
+                <p className="text-xs font-bold text-white truncate">HackLab Team</p>
                 <p className="text-[11px] text-zinc-400 truncate">
-                  Quick access to ID Card &amp; Portal
+                  Install Team Portal on your phone
                 </p>
               </div>
             </div>

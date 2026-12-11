@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Logo } from '../common/Logo';
-import { usePwaInstall } from '../common/PwaInstallBanner';
-import { Download, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   currentPage: string;
@@ -11,7 +10,6 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible = true }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { canInstall, triggerInstall } = usePwaInstall();
 
   const navLinks = [
     { id: 'home', label: 'Home' },
@@ -103,27 +101,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
                 </button>
               ))}
             </div>
-            <div className="flex flex-col gap-2">
-              {canInstall && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    triggerInstall();
-                  }}
-                  className="w-full py-2.5 rounded-xl border border-[#0066FF]/40 bg-[#0066FF]/15 text-[#38BDF8] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Install as App</span>
-                </button>
-              )}
-              <button
-                onClick={() => handleNav('command-center')}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-sm font-semibold shadow-[0_0_20px_-4px_rgba(0,102,255,0.45)] hover:brightness-110 transition-all cursor-pointer"
-              >
-                Team Login
-              </button>
-            </div>
+            <button
+              onClick={() => handleNav('command-center')}
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-sm font-semibold shadow-[0_0_20px_-4px_rgba(0,102,255,0.45)] hover:brightness-110 transition-all cursor-pointer"
+            >
+              Team Login
+            </button>
           </div>
         )}
       </nav>

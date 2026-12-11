@@ -179,13 +179,21 @@ function MainApp() {
     }
     if (!isAuthenticated) {
       return (
-        <LoginPage
-          onSuccess={() => navigateTo('command-center')}
-          onBackToHome={() => navigateTo('home')}
-        />
+        <>
+          <LoginPage
+            onSuccess={() => navigateTo('command-center')}
+            onBackToHome={() => navigateTo('home')}
+          />
+          <PwaInstallBanner />
+        </>
       );
     }
-    return <CommandCenterLayout onBackToHome={() => navigateTo('home')} />;
+    return (
+      <>
+        <CommandCenterLayout onBackToHome={() => navigateTo('home')} />
+        <PwaInstallBanner />
+      </>
+    );
   }
 
   // Public Website View
@@ -222,7 +230,6 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <MainApp />
-          <PwaInstallBanner />
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

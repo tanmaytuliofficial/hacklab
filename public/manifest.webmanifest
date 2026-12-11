@@ -1,8 +1,8 @@
 {
-  "name": "HackLab Community",
-  "short_name": "HackLab",
-  "description": "HackLab Community — Learn. Collaborate. Accelerate.",
-  "start_url": "/",
+  "name": "HackLab Team",
+  "short_name": "HackLab Team",
+  "description": "HackLab Team Portal — ID Card, Courses, Apps & Command Center",
+  "start_url": "/team",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
