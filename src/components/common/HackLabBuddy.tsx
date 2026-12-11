@@ -10,40 +10,40 @@ interface TourStep {
 
 const BASE_TOUR_STEPS: TourStep[] = [
   {
-    tabId: 'overview',
-    badge: '1 / 5 • Command Center',
-    title: 'Welcome to HackLab OS',
-    description:
-      'Your central hub for builder stats, quick shortcuts, and everything happening across HackLab Community.',
-  },
-  {
     tabId: 'courses',
-    badge: '2 / 5 • Learn & Earn',
+    badge: '1 / 4 • LEVEL UP',
     title: 'Courses & Lectures',
     description:
-      'Watch curated YouTube lectures inside any course and earn +10 Karma Points for every lecture you complete.',
+      'Binge actual build lectures, skip the fluff, and stack +10 Karma Points per drop.',
   },
   {
     tabId: 'id-card',
-    badge: '3 / 5 • Digital Identity',
-    title: 'Your Lanyard ID Card',
+    badge: '2 / 4 • FLEX PASS',
+    title: 'Your Digital ID Card',
     description:
-      'Tap your card to flip between your HackLab badge, social links, and scannable QR verification pass.',
+      'Tap to flip. All your socials, verified builder ID, and a QR code people actually want to scan.',
   },
   {
     tabId: 'apps',
-    badge: '4 / 5 • Ecosystem',
+    badge: '3 / 4 • ECOSYSTEM',
     title: 'HackLab Apps (SETTLR)',
     description:
-      'Launch connected HackLab apps like SETTLR seamlessly with your unified HackLab identity.',
+      'One HackLab login, zero extra passwords. Launch SETTLR and upcoming drops straight from here.',
   },
   {
     tabId: 'projects',
-    badge: '5 / 5 • Build Together',
+    badge: '4 / 4 • SHIP MODE',
     title: 'Projects & Announcements',
     description:
-      'Explore active division builds, check community announcements, and stay aligned with your squad.',
+      "See what the squad is shipping, catch announcements early, and don't be the last to know.",
   },
+];
+
+const DRAG_REACTIONS = [
+  'Hands off the merch!',
+  'Okay, we flying.',
+  'Zero chill!',
+  'Watch the hair!',
 ];
 
 interface HackLabBuddyProps {
@@ -54,17 +54,17 @@ interface HackLabBuddyProps {
 export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdmin = false }) => {
   const steps: TourStep[] = isAdmin
     ? [
-        ...BASE_TOUR_STEPS.slice(0, 4),
+        ...BASE_TOUR_STEPS.slice(0, 3),
         {
           tabId: 'members',
-          badge: '5 / 6 • Admin',
-          title: 'Members & Mail Service',
+          badge: '4 / 5 • GOD MODE',
+          title: 'Members & Mail Ops',
           description:
-            'Enroll members, customize IDs/photos/socials, and send branded HackLab emails with templates.',
+            'Run the roster, edit IDs & photos, and blast branded HackLab emails in two clicks.',
         },
         {
-          ...BASE_TOUR_STEPS[4],
-          badge: '6 / 6 • Build Together',
+          ...BASE_TOUR_STEPS[3],
+          badge: '5 / 5 • SHIP MODE',
         },
       ]
     : BASE_TOUR_STEPS;
@@ -131,8 +131,10 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
     const dx = e.clientX - dragMeta.current.startX;
     const dy = e.clientY - dragMeta.current.startY;
     if (Math.hypot(dx, dy) > 5) {
+      if (!dragMeta.current.moved) {
+        setReaction(DRAG_REACTIONS[Math.floor(Math.random() * DRAG_REACTIONS.length)]);
+      }
       dragMeta.current.moved = true;
-      setReaction('Wheee!');
     }
     const nextX = Math.min(Math.max(12, dragMeta.current.origX + dx), window.innerWidth - 84);
     const nextY = Math.min(Math.max(72, dragMeta.current.origY + dy), window.innerHeight - 96);
@@ -145,7 +147,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
     setDragging(false);
     setTilt(0);
     if (dragMeta.current.moved) {
-      setReaction('Boing!');
+      setReaction('Smooth landing.');
       setTimeout(() => setReaction(null), 900);
     } else {
       setReaction(null);
@@ -238,7 +240,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
           } whitespace-nowrap px-3 py-1.5 rounded-full bg-[#0B0D14]/95 border border-[#0066FF]/40 text-[11px] font-medium text-white shadow-lg cursor-pointer hover:border-[#38BDF8] transition-all flex items-center gap-1.5`}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
-          <span>Need a quick tour? Tap or drag me!</span>
+          <span>Lost? Tap me. Bored? Throw me.</span>
         </div>
       )}
 
