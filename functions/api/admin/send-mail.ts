@@ -33,22 +33,87 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function buildHtmlEmail(subject: string, message: string, senderName: string): string {
-  const paragraphs = message
-    .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">${escapeHtml(p).replace(/\n/g, '<br/>')}</p>`)
+function formatInlineMarkdown(escaped: string): string {
+  return escaped
+    .replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" style="color:#38bdf8;text-decoration:underline;" target="_blank" rel="noreferrer">$1</a>'
+    )
+    .replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#ffffff;font-weight:700;">$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em style="color:#f4f4f5;">$1</em>');
+}
+
+function normalizeUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+function buildHtmlEmail(
+  subject: string,
+  message: string,
+  senderName: string,
+  origin: string,
+  ctaLabel?: string,
+  ctaUrl?: string
+): string {
+  const blocks = message.split(/\n{2,}/);
+  const bodyHtml = blocks
+    .map((block) => {
+      const lines = block.split('\n');
+      const isBulletList = lines.every((l) => /^\s*[-•]\s+/.test(l));
+      if (isBulletList) {
+        const items = lines
+          .map((l) => l.replace(/^\s*[-•]\s+/, ''))
+          .map(
+            (item) =>
+              `<li style="margin:0 0 6px;line-height:1.6;color:#e4e4e7;font-size:15px;">${formatInlineMarkdown(escapeHtml(item))}</li>`
+          )
+          .join('');
+        return `<ul style="margin:0 0 14px;padding-left:20px;">${items}</ul>`;
+      }
+
+      if (lines.length === 1 && /^##\s+/.test(lines[0])) {
+        const headingText = lines[0].replace(/^##\s+/, '');
+        return `<h2 style="margin:18px 0 10px;font-size:17px;font-weight:700;color:#ffffff;">${formatInlineMarkdown(escapeHtml(headingText))}</h2>`;
+      }
+
+      const rendered = lines
+        .map((l) => formatInlineMarkdown(escapeHtml(l)))
+        .join('<br/>');
+      return `<p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">${rendered}</p>`;
+    })
     .join('');
+
+  const safeCtaUrl = ctaUrl ? normalizeUrl(ctaUrl) : '';
+  const ctaHtml =
+    ctaLabel && safeCtaUrl
+      ? `<div style="margin:22px 0 6px;"><a href="${escapeHtml(safeCtaUrl)}" target="_blank" rel="noreferrer" style="display:inline-block;padding:12px 24px;border-radius:10px;background:linear-gradient(90deg,#0055ff,#0099ff);color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">${escapeHtml(ctaLabel)} &rarr;</a></div>`
+      : '';
+
+  const logoUrl = `${origin.replace(/\/+$/, '')}/hacklab-email-logo.png`;
 
   return `<!DOCTYPE html>
 <html>
 <body style="margin:0;padding:32px 16px;background:#050507;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#ffffff;">
   <div style="max-width:560px;margin:0 auto;background:#0b0d14;border:1px solid rgba(255,255,255,0.12);border-radius:16px;overflow:hidden;">
-    <div style="background:linear-gradient(90deg,#0055ff,#0099ff);padding:20px 28px;">
-      <div style="font-family:monospace;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.85);">HACKLAB COMMUNITY</div>
-      <h1 style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">${escapeHtml(subject)}</h1>
+    <div style="background:linear-gradient(90deg,#0055ff,#0099ff);padding:22px 28px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+          <td style="vertical-align:middle;padding-right:12px;">
+            <img src="${escapeHtml(logoUrl)}" width="40" height="40" alt="HackLab" style="display:block;border-radius:10px;border:1px solid rgba(255,255,255,0.22);" />
+          </td>
+          <td style="vertical-align:middle;">
+            <div style="font-family:monospace;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.88);">HACKLAB COMMUNITY</div>
+            <h1 style="margin:4px 0 0;font-size:19px;font-weight:800;color:#ffffff;line-height:1.25;">${escapeHtml(subject)}</h1>
+          </td>
+        </tr>
+      </table>
     </div>
     <div style="padding:28px;">
-      ${paragraphs}
+      ${bodyHtml}
+      ${ctaHtml}
       <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0 16px;" />
       <p style="margin:0;font-size:12px;color:#9ca3af;">Sent via HackLab Command Center by <strong style="color:#ffffff;">${escapeHtml(senderName)}</strong></p>
     </div>
@@ -118,6 +183,8 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       subject?: string;
       message?: string;
       senderName?: string;
+      ctaLabel?: string;
+      ctaUrl?: string;
     };
 
     if (body.history) {
@@ -132,6 +199,10 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     const subject = (body.subject || '').trim();
     const message = (body.message || '').trim();
     const senderName = (body.senderName || 'HackLab Team').trim();
+    const ctaLabel = (body.ctaLabel || '').trim();
+    const ctaUrl = (body.ctaUrl || '').trim();
+    const origin = new URL(context.request.url).origin;
+    const ctaTextSuffix = ctaLabel && ctaUrl ? `\n\n${ctaLabel}: ${normalizeUrl(ctaUrl)}` : '';
 
     if (recipients.length === 0 || !subject || !message) {
       return new Response(
@@ -171,8 +242,8 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
             from: mailFrom,
             to: [r.email],
             subject: personalSubject,
-            text: personalMsg,
-            html: buildHtmlEmail(personalSubject, personalMsg, senderName),
+            text: personalMsg + ctaTextSuffix,
+            html: buildHtmlEmail(personalSubject, personalMsg, senderName, origin, ctaLabel, ctaUrl),
           }),
         });
         if (res.ok) {
@@ -193,8 +264,8 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
           to: recipients.length === 1 ? [recipients[0].email] : [mailFrom],
           bcc: recipients.length > 1 ? recipients.map((r) => r.email) : undefined,
           subject,
-          text: message,
-          html: buildHtmlEmail(subject, message, senderName),
+          text: message + ctaTextSuffix,
+          html: buildHtmlEmail(subject, message, senderName, origin, ctaLabel, ctaUrl),
         }),
       });
       if (res.ok) {
