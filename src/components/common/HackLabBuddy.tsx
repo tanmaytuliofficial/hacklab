@@ -46,6 +46,17 @@ const DRAG_REACTIONS = [
   'Watch the hair!',
 ];
 
+const IDLE_JOKES = [
+  'Still pushing to main? Brave.',
+  'Works on my machine ¯\\_(ツ)_/¯',
+  'Drink water. Touch grass. Then ship.',
+  '99 bugs in the code... take one down...',
+  'CSS is just dark magic with semicolons.',
+  'Deploying on Friday? Bold move.',
+  'Ctrl+S is free, use it.',
+  'Have you tried turning it off and on?',
+];
+
 interface HackLabBuddyProps {
   onNavigateTab: (tabId: string) => void;
   isAdmin?: boolean;
@@ -72,8 +83,8 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   const [pos, setPos] = useState<{ x: number; y: number }>(() => {
     if (typeof window === 'undefined') return { x: 24, y: 24 };
     return {
-      x: Math.max(16, window.innerWidth - 96),
-      y: Math.max(80, window.innerHeight - 120),
+      x: Math.max(16, window.innerWidth - 124),
+      y: Math.max(80, window.innerHeight - 140),
     };
   });
 
@@ -82,6 +93,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   const [tourOpen, setTourOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [reaction, setReaction] = useState<string | null>(null);
+  const [jokeBubble, setJokeBubble] = useState<string | null>(null);
   const [wink, setWink] = useState(false);
   const [dismissedBubble, setDismissedBubble] = useState(false);
 
@@ -96,8 +108,8 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   useEffect(() => {
     const onResize = () => {
       setPos((prev) => ({
-        x: Math.min(Math.max(12, prev.x), window.innerWidth - 84),
-        y: Math.min(Math.max(72, prev.y), window.innerHeight - 96),
+        x: Math.min(Math.max(12, prev.x), window.innerWidth - 110),
+        y: Math.min(Math.max(72, prev.y), window.innerHeight - 120),
       }));
     };
     window.addEventListener('resize', onResize);
@@ -111,6 +123,19 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
     }, 4200);
     return () => clearInterval(interval);
   }, []);
+
+  // Periodic funny / savage developer quips when idle
+  useEffect(() => {
+    let jokeIdx = Math.floor(Math.random() * IDLE_JOKES.length);
+    const interval = setInterval(() => {
+      if (dragging || tourOpen) return;
+      setDismissedBubble(true);
+      setJokeBubble(IDLE_JOKES[jokeIdx % IDLE_JOKES.length]);
+      jokeIdx += 1;
+      setTimeout(() => setJokeBubble(null), 4500);
+    }, 16000);
+    return () => clearInterval(interval);
+  }, [dragging, tourOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -136,8 +161,8 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
       }
       dragMeta.current.moved = true;
     }
-    const nextX = Math.min(Math.max(12, dragMeta.current.origX + dx), window.innerWidth - 84);
-    const nextY = Math.min(Math.max(72, dragMeta.current.origY + dy), window.innerHeight - 96);
+    const nextX = Math.min(Math.max(12, dragMeta.current.origX + dx), window.innerWidth - 110);
+    const nextY = Math.min(Math.max(72, dragMeta.current.origY + dy), window.innerHeight - 120);
     setTilt(Math.max(-18, Math.min(18, (e.movementX || 0) * 1.4)));
     setPos({ x: nextX, y: nextY });
   };
@@ -169,7 +194,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
         <div
           className={`keep-dark absolute w-72 sm:w-80 rounded-2xl border border-white/15 bg-[#0B0D14]/95 backdrop-blur-xl p-4 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.9),0_0_24px_-6px_rgba(0,102,255,0.4)] text-white space-y-3 ${
             openLeft ? 'right-0' : 'left-0'
-          } ${openAbove ? 'bottom-24' : 'top-24'}`}
+          } ${openAbove ? 'bottom-28' : 'top-28'}`}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#38BDF8]">
@@ -229,18 +254,33 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
       )}
 
       {/* Subtle First-Load Hint Pill */}
-      {!tourOpen && !dismissedBubble && !dragging && (
+      {!tourOpen && !dismissedBubble && !dragging && !jokeBubble && (
         <div
           onClick={() => {
             setDismissedBubble(true);
             setTourOpen(true);
           }}
-          className={`keep-dark absolute bottom-20 ${
+          className={`keep-dark absolute bottom-26 ${
             openLeft ? 'right-0' : 'left-0'
           } whitespace-nowrap px-3 py-1.5 rounded-full bg-[#0B0D14]/95 border border-[#0066FF]/40 text-[11px] font-medium text-white shadow-lg cursor-pointer hover:border-[#38BDF8] transition-all flex items-center gap-1.5`}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
           <span>Lost? Tap me. Bored? Throw me.</span>
+        </div>
+      )}
+
+      {/* Periodic Idle Joke Bubble */}
+      {!tourOpen && !dragging && jokeBubble && !reaction && (
+        <div
+          onClick={() => {
+            setJokeBubble(null);
+            setTourOpen(true);
+          }}
+          className={`keep-dark absolute bottom-26 ${
+            openLeft ? 'right-0' : 'left-0'
+          } whitespace-nowrap px-3.5 py-1.5 rounded-2xl bg-[#0B0D14]/95 border border-[#38BDF8]/40 text-[11px] font-medium text-white shadow-lg cursor-pointer animate-in fade-in duration-200`}
+        >
+          {jokeBubble}
         </div>
       )}
 
@@ -263,9 +303,9 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
           transform: `rotate(${tilt}deg) scale(${dragging ? 1.08 : 1})`,
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className={`w-[72px] h-[72px] touch-none ${
+        className={`w-[96px] h-[96px] touch-none ${
           dragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
-        } drop-shadow-[0_12px_20px_rgba(0,102,255,0.4)]`}
+        } drop-shadow-[0_14px_24px_rgba(0,102,255,0.42)]`}
         title="HackLab Buddy — Drag me around or click for a guided tour!"
       >
         <svg viewBox="0 0 120 120" className="w-full h-full overflow-visible">
