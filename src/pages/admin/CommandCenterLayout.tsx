@@ -113,7 +113,10 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   };
 
   return (
-    <div className="h-dvh overflow-hidden bg-[#050507] text-white flex flex-col antialiased">
+    <div
+      data-theme={isDark ? 'dark' : 'light'}
+      className="h-dvh overflow-hidden bg-[#050507] text-white flex flex-col antialiased"
+    >
       {/* Top Header */}
       <header className="h-16 border-b border-white/[0.08] bg-[#0B0B0E]/95 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-4">

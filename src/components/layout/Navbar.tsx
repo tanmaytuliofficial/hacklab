@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Logo } from '../common/Logo';
-import { useTheme } from '../../context/ThemeContext';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   currentPage: string;
@@ -11,7 +10,6 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible = true }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
 
   const navLinks = [
     { id: 'home', label: 'Home' },
@@ -66,15 +64,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
             })}
 
             <button
-              onClick={toggleTheme}
-              className="ml-1 p-2 rounded-full border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={isDark ? 'Light Mode' : 'Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            <button
               onClick={() => handleNav('command-center')}
               className="ml-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs lg:text-sm font-semibold shadow-[0_0_20px_-4px_rgba(0,102,255,0.55)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
@@ -82,15 +71,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, visible
             </button>
           </div>
 
-          {/* Mobile Theme + Menu Buttons */}
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/5 border border-white/10"
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+          {/* Mobile Menu Button */}
+          <div className="flex md:hidden items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/5 border border-white/10"
