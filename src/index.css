@@ -130,6 +130,34 @@ html[data-theme="light"] .bg-\[\#141418\] {
   background-color: #ffffff !important;
 }
 
+html[data-theme="light"] .from-\[\#141418\] {
+  background-image: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%) !important;
+}
+
+html[data-theme="light"] .hacklab-wordmark {
+  stroke: #0f172a !important;
+}
+
+html[data-theme="light"] .hacklab-pillar-start {
+  stop-color: #0f172a !important;
+}
+
+html[data-theme="light"] .hacklab-pillar-end {
+  stop-color: #1e293b !important;
+}
+
+html[data-theme="light"] .keep-dark .hacklab-wordmark {
+  stroke: #ffffff !important;
+}
+
+html[data-theme="light"] .keep-dark .hacklab-pillar-start {
+  stop-color: #ffffff !important;
+}
+
+html[data-theme="light"] .keep-dark .hacklab-pillar-end {
+  stop-color: #e6eaf2 !important;
+}
+
 html[data-theme="light"] .glass-panel,
 html[data-theme="light"] .glass-card {
   background: rgba(255, 255, 255, 0.92);
@@ -137,20 +165,20 @@ html[data-theme="light"] .glass-card {
   box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
 }
 
-html[data-theme="light"] .text-white:not(.bg-gradient-to-r):not(.bg-\[\#0055FF\]):not(.bg-\[\#0066FF\]):not(.keep-white),
+html[data-theme="light"] .text-white:not(.from-\[\#0055FF\]):not(.bg-\[\#0055FF\]):not(.bg-\[\#0066FF\]):not(.keep-white),
 html[data-theme="light"] .text-\[\#FFFFFF\] {
   color: #0f172a !important;
 }
 
-html[data-theme="light"] .bg-gradient-to-r,
-html[data-theme="light"] .bg-gradient-to-r *,
+html[data-theme="light"] .from-\[\#0055FF\],
+html[data-theme="light"] .from-\[\#0055FF\] *,
 html[data-theme="light"] .bg-\[\#0055FF\],
 html[data-theme="light"] .bg-\[\#0055FF\] *,
 html[data-theme="light"] .bg-\[\#0066FF\],
 html[data-theme="light"] .bg-\[\#0066FF\] *,
-html[data-theme="light"] .keep-dark,
-html[data-theme="light"] .keep-dark * {
-  color: #ffffff;
+html[data-theme="light"] .keep-dark .text-white,
+html[data-theme="light"] .keep-dark .text-\[\#FFFFFF\] {
+  color: #ffffff !important;
 }
 
 html[data-theme="light"] .keep-dark {

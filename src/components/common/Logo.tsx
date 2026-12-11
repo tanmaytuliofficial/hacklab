@@ -25,8 +25,8 @@ export const HackLabMark: React.FC<{ className?: string }> = ({ className = 'w-8
     >
       <defs>
         <linearGradient id={pillarId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#E6EAF2" />
+          <stop offset="0%" className="hacklab-pillar-start" stopColor="#FFFFFF" />
+          <stop offset="100%" className="hacklab-pillar-end" stopColor="#E6EAF2" />
         </linearGradient>
         <linearGradient id={ribbonVId} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#020B38" stopOpacity="0" />
@@ -90,6 +90,7 @@ export const HackLabWordmark: React.FC<{ className?: string }> = ({ className = 
     aria-label="HACKLAB"
   >
     <g
+      className="hacklab-wordmark"
       stroke="#FFFFFF"
       strokeWidth="3.1"
       strokeLinecap="round"
