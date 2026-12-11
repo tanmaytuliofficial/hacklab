@@ -14,6 +14,8 @@ interface PagesContext {
 interface Recipient {
   email: string;
   name?: string;
+  username?: string;
+  memberId?: string;
 }
 
 interface MailLogEntry {
@@ -320,15 +322,34 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       );
     }
 
-    const hasPersonalization = subject.includes('{name}') || message.includes('{name}');
+    const hasPersonalization =
+      subject.includes('{name}') ||
+      message.includes('{name}') ||
+      subject.includes('{username}') ||
+      message.includes('{username}') ||
+      subject.includes('{email}') ||
+      message.includes('{email}') ||
+      subject.includes('{memberId}') ||
+      message.includes('{memberId}');
+
+    const personalizeText = (raw: string, r: Recipient) => {
+      const displayName = (r.name || 'Builder').trim();
+      const displayUsername = (r.username || r.email || '').trim();
+      const displayMemberId = (r.memberId || '').trim();
+      return raw
+        .replace(/\{name\}/g, displayName)
+        .replace(/\{username\}/g, displayUsername)
+        .replace(/\{email\}/g, r.email.trim())
+        .replace(/\{memberId\}/g, displayMemberId);
+    };
+
     let sentCount = 0;
     const errors: string[] = [];
 
     if (hasPersonalization) {
       for (const r of recipients) {
-        const displayName = (r.name || 'Builder').trim();
-        const personalSubject = subject.replace(/\{name\}/g, displayName);
-        const personalMsg = message.replace(/\{name\}/g, displayName);
+        const personalSubject = personalizeText(subject, r);
+        const personalMsg = personalizeText(message, r);
 
         const res = await fetch('https://api.resend.com/emails', {
           method: 'POST',

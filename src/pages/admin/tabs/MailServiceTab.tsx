@@ -42,7 +42,21 @@ interface CustomMailTemplate {
   ctaUrl?: string;
 }
 
-const TEMPLATES = [
+const TEMPLATES: Array<{
+  label: string;
+  subject: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}> = [
+  {
+    label: 'Welcome',
+    subject: 'Welcome to HackLab Community, {name}!',
+    message:
+      'Hey {name},\n\nWelcome to **HackLab Community**! Your official HackLab builder account is now active.\n\n## Your Login Credentials\n- **Member ID:** {memberId}\n- **Username:** {username}\n- **Email:** {email}\n- **Password:** [Enter Password Here]\n\nYou can log in anytime to view your Digital ID Card, courses, tasks, and HackLab apps.\n\nSee you inside,\nHackLab Team',
+    ctaLabel: 'Login to HackLab',
+    ctaUrl: typeof window !== 'undefined' ? `${window.location.origin}/team` : '/team',
+  },
   {
     label: 'Announcement',
     subject: 'HackLab Update: Important Community Announcement',
@@ -238,8 +252,18 @@ export const MailServiceTab: React.FC = () => {
   const selectedRecipients = useMemo(() => {
     const memberRecipients = users
       .filter((u) => selectedIds.includes(u.id) && u.email)
-      .map((u) => ({ email: u.email, name: u.fullName }));
-    const extraRecipients = customEmails.map((email) => ({ email, name: 'Builder' }));
+      .map((u) => ({
+        email: u.email,
+        name: u.fullName,
+        username: u.username || u.email,
+        memberId: u.memberId,
+      }));
+    const extraRecipients = customEmails.map((email) => ({
+      email,
+      name: 'Builder',
+      username: email,
+      memberId: '',
+    }));
     const seen = new Set<string>();
     return [...memberRecipients, ...extraRecipients].filter((r) => {
       const key = r.email.toLowerCase();
@@ -529,6 +553,8 @@ export const MailServiceTab: React.FC = () => {
                   onClick={() => {
                     setSubject(tpl.subject);
                     setMessage(tpl.message);
+                    if (tpl.ctaLabel !== undefined) setCtaLabel(tpl.ctaLabel);
+                    if (tpl.ctaUrl !== undefined) setCtaUrl(tpl.ctaUrl);
                   }}
                   className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-[11px] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                 >
