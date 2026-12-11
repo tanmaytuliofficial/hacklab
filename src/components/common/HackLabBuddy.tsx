@@ -80,16 +80,15 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
       ]
     : BASE_TOUR_STEPS;
 
-  const [pos, setPos] = useState<{ x: number; y: number }>(() => {
-    if (typeof window === 'undefined') return { x: 24, y: 24 };
-    return {
-      x: Math.max(16, window.innerWidth - 124),
-      y: Math.max(80, window.innerHeight - 140),
-    };
+  const hostRef = useRef<HTMLDivElement>(null);
+  const buddyRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef<{ x: number; y: number }>({
+    x: typeof window !== 'undefined' ? Math.max(16, window.innerWidth - 124) : 24,
+    y: typeof window !== 'undefined' ? Math.max(80, window.innerHeight - 140) : 24,
   });
 
+  const [pos, setPos] = useState<{ x: number; y: number }>(() => posRef.current);
   const [dragging, setDragging] = useState(false);
-  const [tilt, setTilt] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [reaction, setReaction] = useState<string | null>(null);
@@ -98,22 +97,54 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   const [dismissedBubble, setDismissedBubble] = useState(false);
 
   const dragMeta = useRef<{
+    active: boolean;
     startX: number;
     startY: number;
     origX: number;
     origY: number;
+    lastX: number;
+    lastY: number;
+    vx: number;
+    vy: number;
     moved: boolean;
-  }>({ startX: 0, startY: 0, origX: 0, origY: 0, moved: false });
+    rafId: number;
+  }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0,
+    lastX: 0,
+    lastY: 0,
+    vx: 0,
+    vy: 0,
+    moved: false,
+    rafId: 0,
+  });
+
+  const applyTransform = (x: number, y: number, tiltDeg = 0, scale = 1) => {
+    posRef.current = { x, y };
+    if (hostRef.current) {
+      hostRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+    if (buddyRef.current) {
+      buddyRef.current.style.transform = `rotate(${tiltDeg}deg) scale(${scale})`;
+    }
+  };
 
   useEffect(() => {
+    applyTransform(posRef.current.x, posRef.current.y, 0, 1);
     const onResize = () => {
-      setPos((prev) => ({
-        x: Math.min(Math.max(12, prev.x), window.innerWidth - 110),
-        y: Math.min(Math.max(72, prev.y), window.innerHeight - 120),
-      }));
+      const cx = Math.min(Math.max(12, posRef.current.x), window.innerWidth - 110);
+      const cy = Math.min(Math.max(72, posRef.current.y), window.innerHeight - 120);
+      applyTransform(cx, cy, 0, 1);
+      setPos({ x: cx, y: cy });
     };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(dragMeta.current.rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -128,56 +159,113 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   useEffect(() => {
     let jokeIdx = Math.floor(Math.random() * IDLE_JOKES.length);
     const interval = setInterval(() => {
-      if (dragging || tourOpen) return;
+      if (dragMeta.current.active || tourOpen) return;
       setDismissedBubble(true);
       setJokeBubble(IDLE_JOKES[jokeIdx % IDLE_JOKES.length]);
       jokeIdx += 1;
       setTimeout(() => setJokeBubble(null), 4500);
     }, 16000);
     return () => clearInterval(interval);
-  }, [dragging, tourOpen]);
+  }, [tourOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
+    cancelAnimationFrame(dragMeta.current.rafId);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragMeta.current = {
+      active: true,
       startX: e.clientX,
       startY: e.clientY,
-      origX: pos.x,
-      origY: pos.y,
+      origX: posRef.current.x,
+      origY: posRef.current.y,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      vx: 0,
+      vy: 0,
       moved: false,
+      rafId: 0,
     };
     setDragging(true);
     setDismissedBubble(true);
+    setJokeBubble(null);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    const dx = e.clientX - dragMeta.current.startX;
-    const dy = e.clientY - dragMeta.current.startY;
-    if (Math.hypot(dx, dy) > 5) {
-      if (!dragMeta.current.moved) {
-        setReaction(DRAG_REACTIONS[Math.floor(Math.random() * DRAG_REACTIONS.length)]);
-      }
-      dragMeta.current.moved = true;
+    const m = dragMeta.current;
+    if (!m.active) return;
+    const dx = e.clientX - m.startX;
+    const dy = e.clientY - m.startY;
+    if (!m.moved && Math.hypot(dx, dy) > 4) {
+      m.moved = true;
+      setReaction(DRAG_REACTIONS[Math.floor(Math.random() * DRAG_REACTIONS.length)]);
     }
-    const nextX = Math.min(Math.max(12, dragMeta.current.origX + dx), window.innerWidth - 110);
-    const nextY = Math.min(Math.max(72, dragMeta.current.origY + dy), window.innerHeight - 120);
-    setTilt(Math.max(-18, Math.min(18, (e.movementX || 0) * 1.4)));
-    setPos({ x: nextX, y: nextY });
+    const stepX = e.clientX - m.lastX;
+    const stepY = e.clientY - m.lastY;
+    m.vx = m.vx * 0.4 + stepX * 0.6;
+    m.vy = m.vy * 0.4 + stepY * 0.6;
+    m.lastX = e.clientX;
+    m.lastY = e.clientY;
+
+    const nextX = Math.min(Math.max(12, m.origX + dx), window.innerWidth - 110);
+    const nextY = Math.min(Math.max(72, m.origY + dy), window.innerHeight - 120);
+    const tiltDeg = Math.max(-22, Math.min(22, stepX * 1.6));
+    applyTransform(nextX, nextY, tiltDeg, 1.07);
   };
 
   const handlePointerUp = () => {
-    if (!dragging) return;
+    const m = dragMeta.current;
+    if (!m.active) return;
+    m.active = false;
     setDragging(false);
-    setTilt(0);
-    if (dragMeta.current.moved) {
-      setReaction('Smooth landing.');
-      setTimeout(() => setReaction(null), 900);
-    } else {
+
+    if (!m.moved) {
+      applyTransform(posRef.current.x, posRef.current.y, 0, 1);
       setReaction(null);
+      setPos({ ...posRef.current });
       setTourOpen((prev) => !prev);
+      return;
     }
+
+    // Smooth zero-friction glide inertia after release
+    let vx = m.vx;
+    let vy = m.vy;
+    const stepInertia = () => {
+      vx *= 0.92;
+      vy *= 0.92;
+      let nx = posRef.current.x + vx;
+      let ny = posRef.current.y + vy;
+      const maxX = window.innerWidth - 110;
+      const maxY = window.innerHeight - 120;
+
+      if (nx <= 12) {
+        nx = 12;
+        vx = -vx * 0.55;
+      } else if (nx >= maxX) {
+        nx = maxX;
+        vx = -vx * 0.55;
+      }
+      if (ny <= 72) {
+        ny = 72;
+        vy = -vy * 0.55;
+      } else if (ny >= maxY) {
+        ny = maxY;
+        vy = -vy * 0.55;
+      }
+
+      const tiltDeg = Math.max(-16, Math.min(16, vx * 1.2));
+      applyTransform(nx, ny, tiltDeg, 1);
+
+      if (Math.hypot(vx, vy) > 0.45) {
+        m.rafId = requestAnimationFrame(stepInertia);
+      } else {
+        applyTransform(nx, ny, 0, 1);
+        setPos({ x: nx, y: ny });
+        setReaction('Smooth landing.');
+        setTimeout(() => setReaction(null), 800);
+      }
+    };
+
+    m.rafId = requestAnimationFrame(stepInertia);
   };
 
   const currentStep = steps[stepIndex] || steps[0];
@@ -186,7 +274,8 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
 
   return (
     <div
-      style={{ left: pos.x, top: pos.y }}
+      ref={hostRef}
+      style={{ left: 0, top: 0, willChange: 'transform' }}
       className="fixed z-50 select-none"
     >
       {/* Speech / Guided Tour Popover */}
@@ -295,12 +384,12 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
 
       {/* Draggable Cute Cloud-Terminal Mascot */}
       <div
+        ref={buddyRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         style={{
-          transform: `rotate(${tilt}deg) scale(${dragging ? 1.08 : 1})`,
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className={`w-[96px] h-[96px] touch-none ${
