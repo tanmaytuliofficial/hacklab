@@ -46,7 +46,7 @@ import { EventManagementTab } from './tabs/EventManagementTab';
 import { AchievementsManagementTab } from './tabs/AchievementsManagementTab';
 import { WebsiteCmsTab } from './tabs/WebsiteCmsTab';
 import { RewardsWalletTab } from './tabs/RewardsWalletTab';
-import { CalendarTasksTab } from './tabs/CalendarTasksTab';
+import { HackLabBuddy } from '../../components/common/HackLabBuddy';
 import { AnnouncementsTab } from './tabs/AnnouncementsTab';
 import { ActivityLogsTab } from './tabs/ActivityLogsTab';
 import { AdminSettingsTab } from './tabs/AdminSettingsTab';
@@ -88,7 +88,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'courses', label: 'Courses & Lectures', icon: PlayCircle },
     { id: 'id-card', label: 'ID Card', icon: CreditCard },
-    { id: 'tasks', label: 'Tasks & Calendar', icon: CheckSquare },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'apps', label: 'Apps', icon: AppWindow },
     { id: 'announcements', label: 'Announcements', icon: Bell },
@@ -319,7 +318,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'courses' && <CoursesTab />}
             {activeTab === 'profile' && <MemberProfileTab />}
             {activeTab === 'id-card' && <MemberIdCardTab />}
-            {activeTab === 'tasks' && <CalendarTasksTab />}
             {activeTab === 'projects' && <ProjectManagementTab />}
             {activeTab === 'apps' && <AppsTab />}
             {activeTab === 'announcements' && <AnnouncementsTab />}
@@ -337,6 +335,9 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
           </div>
         </main>
       </div>
+
+      {/* Interactive Draggable HackLab Buddy */}
+      <HackLabBuddy onNavigateTab={handleSelectTab} isAdmin={canManageContent} />
     </div>
   );
 };
