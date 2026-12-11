@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { PwaInstallBanner } from './components/common/PwaInstallBanner';
 import { DataService } from './services/dataService';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -221,6 +222,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <MainApp />
+          <PwaInstallBanner />
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
