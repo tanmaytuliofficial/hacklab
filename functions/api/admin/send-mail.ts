@@ -25,6 +25,15 @@ interface MailLogEntry {
   provider: string;
 }
 
+interface MailTemplate {
+  id: string;
+  label: string;
+  subject: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -170,6 +179,53 @@ async function appendMailLog(
   }
 }
 
+async function getMailTemplates(supabaseUrl: string, serviceKey: string): Promise<MailTemplate[]> {
+  if (!supabaseUrl || !serviceKey) return [];
+  try {
+    const res = await fetch(
+      `${supabaseUrl}/rest/v1/website_content?key=eq.mail_templates&select=content`,
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      }
+    );
+    if (!res.ok) return [];
+    const rows = (await res.json()) as Array<{ content?: MailTemplate[] }>;
+    return Array.isArray(rows[0]?.content) ? rows[0].content : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveMailTemplates(
+  supabaseUrl: string,
+  serviceKey: string,
+  templates: MailTemplate[]
+): Promise<boolean> {
+  if (!supabaseUrl || !serviceKey) return false;
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/website_content`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates',
+      },
+      body: JSON.stringify({
+        key: 'mail_templates',
+        content: templates,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export const onRequestPost = async (context: PagesContext): Promise<Response> => {
   const supabaseUrl = (context.env.SUPABASE_URL || context.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
   const serviceKey = context.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -179,6 +235,8 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
   try {
     const body = (await context.request.json()) as {
       history?: boolean;
+      saveTemplate?: Omit<MailTemplate, 'id'> & { id?: string };
+      deleteTemplateId?: string;
       to?: Recipient[];
       subject?: string;
       message?: string;
@@ -188,9 +246,49 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     };
 
     if (body.history) {
-      const logs = await getMailLogs(supabaseUrl, serviceKey);
+      const [logs, templates] = await Promise.all([
+        getMailLogs(supabaseUrl, serviceKey),
+        getMailTemplates(supabaseUrl, serviceKey),
+      ]);
       return new Response(
-        JSON.stringify({ ok: true, configured: Boolean(resendKey), logs }),
+        JSON.stringify({ ok: true, configured: Boolean(resendKey), logs, templates }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (body.saveTemplate) {
+      const label = (body.saveTemplate.label || '').trim();
+      const tplSubject = (body.saveTemplate.subject || '').trim();
+      const tplMsg = (body.saveTemplate.message || '').trim();
+      if (!label || !tplSubject || !tplMsg) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Template name, subject, and message are required.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      const existing = await getMailTemplates(supabaseUrl, serviceKey);
+      const newTpl: MailTemplate = {
+        id: body.saveTemplate.id || `tpl-${Date.now()}`,
+        label,
+        subject: tplSubject,
+        message: tplMsg,
+        ctaLabel: body.saveTemplate.ctaLabel?.trim() || undefined,
+        ctaUrl: body.saveTemplate.ctaUrl?.trim() || undefined,
+      };
+      const updated = [newTpl, ...existing.filter((t) => t.id !== newTpl.id)];
+      await saveMailTemplates(supabaseUrl, serviceKey, updated);
+      return new Response(
+        JSON.stringify({ ok: true, template: newTpl, templates: updated }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (body.deleteTemplateId) {
+      const existing = await getMailTemplates(supabaseUrl, serviceKey);
+      const updated = existing.filter((t) => t.id !== body.deleteTemplateId);
+      await saveMailTemplates(supabaseUrl, serviceKey, updated);
+      return new Response(
+        JSON.stringify({ ok: true, templates: updated }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }

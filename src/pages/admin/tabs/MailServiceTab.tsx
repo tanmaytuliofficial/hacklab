@@ -33,6 +33,15 @@ interface MailLogEntry {
   provider: string;
 }
 
+interface CustomMailTemplate {
+  id: string;
+  label: string;
+  subject: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}
+
 const TEMPLATES = [
   {
     label: 'Announcement',
@@ -95,6 +104,9 @@ export const MailServiceTab: React.FC = () => {
   };
   const [resendConfigured, setResendConfigured] = useState<boolean | null>(null);
   const [logs, setLogs] = useState<MailLogEntry[]>([]);
+  const [customTemplates, setCustomTemplates] = useState<CustomMailTemplate[]>([]);
+  const [savingTemplateOpen, setSavingTemplateOpen] = useState(false);
+  const [newTemplateName, setNewTemplateName] = useState('');
 
   useEffect(() => {
     fetch('/api/admin/send-mail', {
@@ -103,12 +115,78 @@ export const MailServiceTab: React.FC = () => {
       body: JSON.stringify({ history: true }),
     })
       .then((res) => res.json())
-      .then((data: { ok?: boolean; configured?: boolean; logs?: MailLogEntry[] }) => {
-        if (typeof data.configured === 'boolean') setResendConfigured(data.configured);
-        if (Array.isArray(data.logs)) setLogs(data.logs);
-      })
+      .then(
+        (data: {
+          ok?: boolean;
+          configured?: boolean;
+          logs?: MailLogEntry[];
+          templates?: CustomMailTemplate[];
+        }) => {
+          if (typeof data.configured === 'boolean') setResendConfigured(data.configured);
+          if (Array.isArray(data.logs)) setLogs(data.logs);
+          if (Array.isArray(data.templates)) setCustomTemplates(data.templates);
+        }
+      )
       .catch(() => {});
   }, []);
+
+  const handleSaveTemplate = async () => {
+    const label = newTemplateName.trim();
+    if (!label) {
+      error('Template Name Needed', 'Enter a short name for this template.');
+      return;
+    }
+    if (!subject.trim() || !message.trim()) {
+      error('Missing Content', 'Fill in Subject and Message before saving as a template.');
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/send-mail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          saveTemplate: {
+            label,
+            subject: subject.trim(),
+            message: message.trim(),
+            ctaLabel: ctaLabel.trim() || undefined,
+            ctaUrl: ctaUrl.trim() || undefined,
+          },
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        templates?: CustomMailTemplate[];
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        error('Save Failed', data.error || 'Could not save template.');
+        return;
+      }
+      if (Array.isArray(data.templates)) setCustomTemplates(data.templates);
+      setNewTemplateName('');
+      setSavingTemplateOpen(false);
+      success('Template Saved', `"${label}" is now ready to reuse.`);
+    } catch {
+      error('Save Failed', 'Unable to reach /api/admin/send-mail.');
+    }
+  };
+
+  const handleDeleteTemplate = async (id: string) => {
+    try {
+      const res = await fetch('/api/admin/send-mail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deleteTemplateId: id }),
+      });
+      const data = (await res.json()) as { ok?: boolean; templates?: CustomMailTemplate[] };
+      if (res.ok && data.ok && Array.isArray(data.templates)) {
+        setCustomTemplates(data.templates);
+      }
+    } catch {
+      // Non-fatal
+    }
+  };
 
   const filteredUsers = users.filter((u) => {
     const q = search.trim().toLowerCase();
@@ -443,7 +521,7 @@ export const MailServiceTab: React.FC = () => {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-white">2. Compose Email</h2>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {TEMPLATES.map((tpl) => (
                 <button
                   key={tpl.label}
@@ -457,8 +535,78 @@ export const MailServiceTab: React.FC = () => {
                   {tpl.label}
                 </button>
               ))}
+              {customTemplates.map((tpl) => (
+                <span
+                  key={tpl.id}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0066FF]/15 border border-[#0066FF]/35 text-[11px] text-white"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubject(tpl.subject);
+                      setMessage(tpl.message);
+                      setCtaLabel(tpl.ctaLabel || '');
+                      setCtaUrl(tpl.ctaUrl || '');
+                    }}
+                    className="hover:underline cursor-pointer"
+                  >
+                    {tpl.label}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteTemplate(tpl.id)}
+                    className="text-zinc-400 hover:text-red-400 cursor-pointer"
+                    title="Delete template"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={() => setSavingTemplateOpen((v) => !v)}
+                className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-dashed border-white/20 text-[11px] text-[#38BDF8] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Save Template</span>
+              </button>
             </div>
           </div>
+
+          {savingTemplateOpen && (
+            <div className="p-3 rounded-xl bg-white/[0.03] border border-[#0066FF]/30 flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={newTemplateName}
+                onChange={(e) => setNewTemplateName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveTemplate();
+                  }
+                }}
+                placeholder="Template name (e.g. Hackathon Reminder)"
+                className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#0066FF]"
+              />
+              <button
+                type="button"
+                onClick={handleSaveTemplate}
+                className="px-3 py-1.5 rounded-lg bg-[#0055FF] text-white text-xs font-semibold cursor-pointer"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSavingTemplateOpen(false);
+                  setNewTemplateName('');
+                }}
+                className="px-2.5 py-1.5 rounded-lg border border-white/10 text-xs text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
 
           <div>
             <label className="text-xs text-white/80 block mb-1">Subject *</label>
