@@ -57,6 +57,7 @@ import { MemberIdCardTab } from './tabs/MemberIdCardTab';
 import { CoursesTab } from './tabs/CoursesTab';
 import { MailServiceTab } from './tabs/MailServiceTab';
 import { AppsTab } from './tabs/AppsTab';
+import { MemberSettingsTab } from './tabs/MemberSettingsTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -94,6 +95,9 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'apps', label: 'Apps', icon: AppWindow },
     { id: 'announcements', label: 'Announcements', icon: Bell },
+    { id: 'wallet', label: 'Wallet', icon: Coins },
+    { id: 'profile', label: 'Edit Profile', icon: User },
+    { id: 'member-settings', label: 'Settings', icon: Settings },
   ];
 
   // Management Nav items (gated by RBAC)
@@ -106,7 +110,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     ...(canManageContent ? [{ id: 'events', label: 'Events', icon: Calendar }] : []),
     ...(canManageSystem ? [{ id: 'achievements', label: 'Achievements', icon: Trophy }] : []),
     ...(canManageSystem ? [{ id: 'cms', label: 'Website CMS', icon: Globe }] : []),
-    ...(canManageSystem ? [{ id: 'wallet', label: 'Rewards & Wallet', icon: Coins }] : []),
     ...(canManageSystem ? [{ id: 'logs', label: 'Activity Logs', icon: Activity }] : []),
     ...(canManageSystem ? [{ id: 'settings', label: 'Admin Settings', icon: Settings }] : []),
   ];
@@ -334,6 +337,8 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'projects' && <ProjectManagementTab />}
             {activeTab === 'apps' && <AppsTab />}
             {activeTab === 'announcements' && <AnnouncementsTab />}
+            {activeTab === 'wallet' && <RewardsWalletTab />}
+            {activeTab === 'member-settings' && <MemberSettingsTab />}
             {activeTab === 'members' && canManageContent && <MemberManagementTab />}
             {activeTab === 'mail' && canManageContent && <MailServiceTab />}
             {activeTab === 'applications' && canManageContent && <ApplicationsTab />}
@@ -342,7 +347,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'events' && canManageContent && <EventManagementTab />}
             {activeTab === 'achievements' && canManageSystem && <AchievementsManagementTab />}
             {activeTab === 'cms' && canManageSystem && <WebsiteCmsTab />}
-            {activeTab === 'wallet' && canManageSystem && <RewardsWalletTab />}
             {activeTab === 'logs' && canManageSystem && <ActivityLogsTab />}
             {activeTab === 'settings' && canManageSystem && <AdminSettingsTab />}
           </div>
