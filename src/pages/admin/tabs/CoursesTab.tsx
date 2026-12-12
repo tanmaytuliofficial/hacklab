@@ -119,7 +119,7 @@ export const CoursesTab: React.FC = () => {
     if (!currentUser) return;
     const awarded = DataService.completeLecture(currentUser.id, lecture.id, lecture.title);
     if (awarded) {
-      success('+10 Karma Points!', `Completed "${lecture.title}".`);
+      success('+10 Hack Points!', `Completed "${lecture.title}".`);
       refreshUserData();
     } else {
       info('Already Completed', 'You already earned points for this lecture.');
@@ -358,7 +358,7 @@ export const CoursesTab: React.FC = () => {
         <div>
           <h2 className="text-2xl font-extrabold text-white">Courses &amp; Lectures</h2>
           <p className="text-xs text-[#9CA3AF] mt-0.5">
-            Watch YouTube lectures and earn <strong className="text-[#38BDF8]">+10 Karma Points</strong> for every lecture completed.
+            Watch YouTube lectures and earn <strong className="text-[#38BDF8]">+10 Hack Points</strong> for every lecture completed.
           </p>
         </div>
 

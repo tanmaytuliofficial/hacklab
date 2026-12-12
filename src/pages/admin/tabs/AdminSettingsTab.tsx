@@ -43,7 +43,7 @@ export const AdminSettingsTab: React.FC = () => {
         <div>
           <h2 className="text-2xl font-extrabold text-white">Platform Settings</h2>
           <p className="text-xs text-[#9CA3AF] mt-0.5">
-            Configure global governance, admission criteria, wallet karma defaults, and notifications.
+            Configure global governance, admission criteria, Hack Points defaults, and notifications.
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export const AdminSettingsTab: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="text-xs text-white/80 block mb-1">Starting Member Karma Points</label>
+                <label className="text-xs text-white/80 block mb-1">Starting Member Hack Points</label>
                 <input
                   type="number"
                   value={settings.defaultMemberPoints}

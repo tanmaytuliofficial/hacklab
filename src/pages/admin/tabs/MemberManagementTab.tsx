@@ -326,7 +326,7 @@ export const MemberManagementTab: React.FC = () => {
       error('Cloud Sync Failed', 'Unable to sync points to database.');
     }
 
-    success('Karma Points Adjusted', `${pointsAmount >= 0 ? '+' : ''}${pointsAmount} pts to ${adjustingPointsMember.fullName}`);
+    success('Hack Points Adjusted', `${pointsAmount >= 0 ? '+' : ''}${pointsAmount} pts to ${adjustingPointsMember.fullName}`);
     setAdjustingPointsMember(null);
     refreshList();
     await refreshUserData();
@@ -418,7 +418,7 @@ export const MemberManagementTab: React.FC = () => {
                 <th className="py-3 px-4">HackLab ID</th>
                 <th className="py-3 px-4">Role & Designation</th>
                 <th className="py-3 px-4">Division</th>
-                <th className="py-3 px-4">Karma Points</th>
+                <th className="py-3 px-4">Hack Points</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -820,7 +820,7 @@ export const MemberManagementTab: React.FC = () => {
             className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#111115] p-6 space-y-4 shadow-2xl relative"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-base font-bold text-white">Adjust Karma Points</h3>
+              <h3 className="text-base font-bold text-white">Adjust Hack Points</h3>
               <button
                 type="button"
                 onClick={() => setAdjustingPointsMember(null)}

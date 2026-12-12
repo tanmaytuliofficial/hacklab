@@ -277,7 +277,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
 
             <div className="pt-4 border-t border-white/10 flex items-center justify-between">
               <span className="text-xs font-mono text-[#9CA3AF]">
-                Wallet Karma: <strong className="text-white">{selectedMember.points} pts</strong>
+                Hack Points: <strong className="text-white">{selectedMember.points} pts</strong>
               </span>
 
               <div className="flex items-center gap-2">

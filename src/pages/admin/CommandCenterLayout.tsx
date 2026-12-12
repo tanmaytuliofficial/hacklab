@@ -311,7 +311,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             )}
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-mono text-[#9CA3AF] uppercase">Wallet Karma</p>
+                <p className="text-[10px] font-mono text-[#9CA3AF] uppercase">Hack Points</p>
                 <p className="text-sm font-bold text-[#FFFFFF]">{currentUser.points} PTS</p>
               </div>
               <button

@@ -14,7 +14,7 @@ const BASE_TOUR_STEPS: TourStep[] = [
     badge: '1 / 4 • LEVEL UP',
     title: 'Courses & Lectures',
     description:
-      'Binge actual build lectures, skip the fluff, and stack +10 Karma Points per drop.',
+      'Binge actual build lectures, skip the fluff, and stack +10 Hack Points per drop.',
   },
   {
     tabId: 'id-card',

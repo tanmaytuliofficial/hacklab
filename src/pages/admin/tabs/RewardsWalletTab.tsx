@@ -96,7 +96,7 @@ export const RewardsWalletTab: React.FC = () => {
         <div>
           <h2 className="text-2xl font-extrabold text-white">Wallet & Rewards System</h2>
           <p className="text-xs text-[#9CA3AF] mt-0.5">
-            Manage student karma points, prize pool disbursements, rewards store catalog, and merchandise fulfillment.
+            Manage student hack points, prize pool disbursements, rewards store catalog, and merchandise fulfillment.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export const RewardsWalletTab: React.FC = () => {
               className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/10 text-white border border-white/10 font-bold text-xs flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Coins className="w-3.5 h-3.5 text-[#FFFFFF]" />
-              <span>Credit / Debit Karma</span>
+              <span>Credit / Debit Hack Points</span>
             </button>
 
             <button
@@ -330,7 +330,7 @@ export const RewardsWalletTab: React.FC = () => {
             className="w-full max-w-md rounded-2xl border border-white/15 bg-[#111115] p-6 space-y-4 shadow-2xl relative"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-base font-bold text-white">Disburse Karma Points</h3>
+              <h3 className="text-base font-bold text-white">Disburse Hack Points</h3>
               <button
                 type="button"
                 onClick={() => setShowDisburseModal(false)}
@@ -356,7 +356,7 @@ export const RewardsWalletTab: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-xs text-white/80 block mb-1">Karma Amount</label>
+              <label className="text-xs text-white/80 block mb-1">Hack Points Amount</label>
               <input
                 type="number"
                 required
@@ -433,7 +433,7 @@ export const RewardsWalletTab: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-white/80 block mb-1">Cost in Karma Points</label>
+                <label className="text-xs text-white/80 block mb-1">Cost in Hack Points</label>
                 <input
                   type="number"
                   required

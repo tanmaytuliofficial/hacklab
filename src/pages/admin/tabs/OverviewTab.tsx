@@ -53,7 +53,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
           </h1>
           <p className="text-xs sm:text-sm text-[#9CA3AF] max-w-xl">
             {isPresident
-              ? 'You have complete operational control over members, applications, divisions, projects, wallet karma, and website CMS.'
+              ? 'You have complete operational control over members, applications, divisions, projects, hack points, and website CMS.'
               : `Your workspace is configured for ${currentUser?.designation}. View your sprint assignments, division tasks, and ID credentials.`}
           </p>
         </div>

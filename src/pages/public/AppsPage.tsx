@@ -38,7 +38,7 @@ const HACKLAB_APPS: AppEntry[] = [
   },
   {
     id: 'builder-id',
-    name: 'Builder ID & Karma',
+    name: 'Builder ID & Hack Points',
     tagline: 'Cryptographic member IDs with QR verification and contribution points tracking.',
     category: 'IDENTITY',
     status: 'Live',
