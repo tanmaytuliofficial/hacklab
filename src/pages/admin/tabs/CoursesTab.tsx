@@ -131,6 +131,22 @@ export const CoursesTab: React.FC = () => {
             points: newPoints,
           }),
         });
+        await fetch('/api/telemetry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'event',
+            userId: currentUser.id,
+            email: currentUser.email,
+            memberId: currentUser.memberId,
+            fullName: currentUser.fullName,
+            role: currentUser.role,
+            module: 'COURSES',
+            eventAction: 'LECTURE_COMPLETED',
+            lectureTitle: lecture.title,
+            details: `${currentUser.fullName} completed "${lecture.title}" (+10 Hack Points)`,
+          }),
+        });
       } catch {
         // Non-fatal if offline
       }

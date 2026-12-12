@@ -321,6 +321,22 @@ export const MemberManagementTab: React.FC = () => {
       });
       if (!res.ok) {
         error('Cloud Sync Failed', 'Points saved locally, but failed to sync to database.');
+      } else {
+        fetch('/api/telemetry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'event',
+            userId: currentUser?.id || 'ADMIN',
+            email: currentUser?.email || adjustingPointsMember.email,
+            memberId: currentUser?.memberId,
+            fullName: currentUser?.fullName || 'President',
+            role: currentUser?.role || 'PRESIDENT',
+            module: 'POINTS',
+            eventAction: 'POINTS_ADJUSTED',
+            details: `${pointsAmount >= 0 ? '+' : ''}${pointsAmount} pts for ${adjustingPointsMember.fullName} (${adjustingPointsMember.memberId}) — ${pointsReason}`,
+          }),
+        }).catch(() => {});
       }
     } catch {
       error('Cloud Sync Failed', 'Unable to sync points to database.');

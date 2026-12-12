@@ -85,6 +85,38 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const mainRef = React.useRef<HTMLElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const activeTabRef = React.useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  React.useEffect(() => {
+    if (!currentUser) return;
+    const sendPing = (isLogin: boolean, deltaSeconds: number) => {
+      fetch('/api/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'ping',
+          userId: currentUser.id,
+          email: currentUser.email,
+          memberId: currentUser.memberId,
+          fullName: currentUser.fullName,
+          role: currentUser.role,
+          isLogin,
+          deltaSeconds,
+          currentTab: activeTabRef.current,
+        }),
+      }).catch(() => {});
+    };
+
+    sendPing(true, 0);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        sendPing(false, 30);
+      }
+    }, 30000);
+
+    return () => window.clearInterval(timer);
+  }, [currentUser?.id, currentUser?.email]);
 
   if (!currentUser) return null;
 
