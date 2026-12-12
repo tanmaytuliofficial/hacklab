@@ -127,7 +127,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
         year: body.year || null,
         phone: body.phone || null,
         status: 'active',
-        points: 250,
+        points: 100,
       }),
     });
 

@@ -58,6 +58,7 @@ import { CoursesTab } from './tabs/CoursesTab';
 import { MailServiceTab } from './tabs/MailServiceTab';
 import { AppsTab } from './tabs/AppsTab';
 import { MemberSettingsTab } from './tabs/MemberSettingsTab';
+import { LeaderboardTab } from './tabs/LeaderboardTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -95,6 +96,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'apps', label: 'Apps', icon: AppWindow },
     { id: 'announcements', label: 'Announcements', icon: Bell },
+    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
     { id: 'wallet', label: 'Wallet', icon: Coins },
     { id: 'profile', label: 'Edit Profile', icon: User },
     { id: 'member-settings', label: 'Settings', icon: Settings },
@@ -337,6 +339,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'projects' && <ProjectManagementTab />}
             {activeTab === 'apps' && <AppsTab />}
             {activeTab === 'announcements' && <AnnouncementsTab />}
+            {activeTab === 'leaderboard' && <LeaderboardTab />}
             {activeTab === 'wallet' && <RewardsWalletTab />}
             {activeTab === 'member-settings' && <MemberSettingsTab />}
             {activeTab === 'members' && canManageContent && <MemberManagementTab />}

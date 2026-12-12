@@ -115,12 +115,27 @@ export const CoursesTab: React.FC = () => {
     refresh();
   };
 
-  const handleCompleteLecture = (lecture: Lecture) => {
+  const handleCompleteLecture = async (lecture: Lecture) => {
     if (!currentUser) return;
     const awarded = DataService.completeLecture(currentUser.id, lecture.id, lecture.title);
     if (awarded) {
+      const updatedUser = DataService.getUser(currentUser.id);
+      const newPoints = updatedUser?.points ?? (currentUser.points || 100) + 10;
+      try {
+        await fetch('/api/admin/update-member', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: currentUser.id,
+            email: currentUser.email,
+            points: newPoints,
+          }),
+        });
+      } catch {
+        // Non-fatal if offline
+      }
       success('+10 Hack Points!', `Completed "${lecture.title}".`);
-      refreshUserData();
+      await refreshUserData();
     } else {
       info('Already Completed', 'You already earned points for this lecture.');
     }

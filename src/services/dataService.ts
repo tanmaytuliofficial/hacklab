@@ -559,7 +559,7 @@ export const DataService = {
           githubUrl: app.github,
           linkedinUrl: app.linkedin,
           status: 'active',
-          points: 250,
+          points: 100,
         });
       }
     }
@@ -784,7 +784,7 @@ export const DataService = {
           twitterUrl: row.twitter_url || undefined,
           portfolioUrl: row.portfolio_url || undefined,
           status: row.status,
-          points: row.points ?? 0,
+          points: row.points && row.points > 0 ? row.points : 100,
           joinedAt: row.joined_at || row.created_at || new Date().toISOString(),
           qrCodeData: row.qr_code_data || undefined,
         }));
@@ -879,7 +879,7 @@ export const DataService = {
         twitterUrl: row.twitter_url || undefined,
         portfolioUrl: row.portfolio_url || undefined,
         status: row.status,
-        points: row.points ?? 0,
+        points: row.points && row.points > 0 ? row.points : 100,
         joinedAt: row.joined_at || row.created_at || new Date().toISOString(),
         qrCodeData: row.qr_code_data || undefined,
       };
