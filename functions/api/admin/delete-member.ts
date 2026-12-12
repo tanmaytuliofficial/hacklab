@@ -80,7 +80,74 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
   }
 
   try {
-    const body = (await context.request.json()) as { id?: string; email?: string };
+    const body = (await context.request.json()) as {
+      id?: string;
+      email?: string;
+      listRemoved?: boolean;
+      restore?: boolean;
+    };
+
+    if (body.listRemoved) {
+      const getRes = await fetch(
+        `${supabaseUrl}/rest/v1/website_content?key=eq.removed_members&select=content`,
+        {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }
+      );
+      const rows = getRes.ok
+        ? ((await getRes.json()) as Array<{ content?: Array<{ id?: string; email?: string }> }>)
+        : [];
+      const removed = Array.isArray(rows[0]?.content) ? rows[0].content : [];
+      return new Response(JSON.stringify({ ok: true, removed }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (body.restore) {
+      const targetEmail = (body.email || '').trim().toLowerCase();
+      const targetId = (body.id || '').trim().toLowerCase();
+      const getRes = await fetch(
+        `${supabaseUrl}/rest/v1/website_content?key=eq.removed_members&select=content`,
+        {
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }
+      );
+      const rows = getRes.ok
+        ? ((await getRes.json()) as Array<{ content?: Array<{ id?: string; email?: string }> }>)
+        : [];
+      const existing = Array.isArray(rows[0]?.content) ? rows[0].content : [];
+      const filtered = existing.filter(
+        (item) =>
+          !(targetEmail && (item.email || '').toLowerCase() === targetEmail) &&
+          !(targetId && (item.id || '').toLowerCase() === targetId)
+      );
+      await fetch(`${supabaseUrl}/rest/v1/website_content`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates',
+        },
+        body: JSON.stringify({
+          key: 'removed_members',
+          content: filtered,
+          updated_at: new Date().toISOString(),
+        }),
+      });
+      return new Response(JSON.stringify({ ok: true, removed: filtered }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     let resolvedId = body.id && uuidRegex.test(body.id) ? body.id : undefined;
     const cleanEmail = (body.email || '').trim().toLowerCase();

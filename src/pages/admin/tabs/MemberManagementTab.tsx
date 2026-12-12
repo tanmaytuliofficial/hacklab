@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DataService } from '../../../services/dataService';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -18,6 +18,7 @@ import {
   XCircle,
   IdCard,
   Lock,
+  RotateCcw,
 } from 'lucide-react';
 
 export const MemberManagementTab: React.FC = () => {
@@ -75,6 +76,48 @@ export const MemberManagementTab: React.FC = () => {
   const [newCollege, setNewCollege] = useState('Imperial Institute of Technology');
   const [newCourse, setNewCourse] = useState('B.Tech Computer Science');
   const [newYear, setNewYear] = useState('2nd Year');
+  const [removedMembers, setRemovedMembers] = useState<Array<{ id?: string; email?: string }>>([]);
+
+  const fetchRemovedMembers = () => {
+    fetch('/api/admin/delete-member', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ listRemoved: true }),
+    })
+      .then((res) => res.json())
+      .then((data: { ok?: boolean; removed?: Array<{ id?: string; email?: string }> }) => {
+        if (data.ok && Array.isArray(data.removed)) {
+          setRemovedMembers(data.removed);
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    if (isPresident) fetchRemovedMembers();
+  }, [isPresident]);
+
+  const handleRestoreMember = async (item: { id?: string; email?: string }) => {
+    try {
+      const res = await fetch('/api/admin/delete-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ restore: true, id: item.id, email: item.email }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        removed?: Array<{ id?: string; email?: string }>;
+      };
+      if (res.ok && data.ok) {
+        if (Array.isArray(data.removed)) setRemovedMembers(data.removed);
+        await DataService.syncFromSupabase();
+        refreshList();
+        success('Member Unblocked', `${item.email || item.id} removed from blocklist and synced.`);
+      }
+    } catch {
+      error('Restore Failed', 'Unable to reach /api/admin/delete-member.');
+    }
+  };
 
   const refreshList = () => {
     setUsers(DataService.getUsers());
@@ -249,6 +292,7 @@ export const MemberManagementTab: React.FC = () => {
       );
       success('Member Removed', `${member.fullName} has been permanently deleted.`);
       refreshList();
+      fetchRemovedMembers();
     }
   };
 
@@ -464,6 +508,38 @@ export const MemberManagementTab: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Removed / Blocklisted Members (1-click Restore) */}
+      {isPresident && removedMembers.length > 0 && (
+        <div className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-white">Removed Members</h3>
+              <p className="text-[11px] text-[#9CA3AF]">
+                Previously removed emails. Click Restore to unblock and re-sync them into the roster.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {removedMembers.map((item, idx) => (
+              <div
+                key={`${item.email || item.id || idx}`}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-xs"
+              >
+                <span className="font-mono text-zinc-200">{item.email || item.id}</span>
+                <button
+                  type="button"
+                  onClick={() => handleRestoreMember(item)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0055FF]/20 hover:bg-[#0055FF]/35 border border-[#0066FF]/40 text-[#38BDF8] text-[11px] font-semibold cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Restore</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Inspect Member ID Modal */}
       {inspectingMember && (
