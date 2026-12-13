@@ -69,15 +69,6 @@ export const LoginGateTransition: React.FC<LoginGateTransitionProps> = ({ onComp
           <HackLabMark className="w-9 h-9" />
         </div>
 
-        {/* Status Pill */}
-        <div className="mb-3 px-4 py-1.5 rounded-full bg-[#0B0D14]/95 border border-[#0066FF]/40 text-xs font-mono text-white shadow-lg">
-          {isUnlocked ? (
-            <span className="text-[#38BDF8] font-bold">Access Granted • Opening Gates...</span>
-          ) : (
-            <span>Unlocking HackLab Portal...</span>
-          )}
-        </div>
-
         {/* Flying Buddy Mascot */}
         <div
           className={`w-28 h-28 drop-shadow-[0_18px_32px_rgba(0,102,255,0.55)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${

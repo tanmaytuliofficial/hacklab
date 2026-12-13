@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -76,6 +76,7 @@ function MainApp() {
   const [heroFinished, setHeroFinished] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [showGateTransition, setShowGateTransition] = useState(false);
+  const wasOnLoginScreenRef = useRef(false);
 
   useEffect(() => {
     DataService.syncFromSupabase();
@@ -180,11 +181,11 @@ function MainApp() {
       );
     }
     if (!isAuthenticated) {
+      wasOnLoginScreenRef.current = true;
       return (
         <>
           <LoginPage
             onSuccess={() => {
-              setShowGateTransition(true);
               navigateTo('command-center');
             }}
             onBackToHome={() => navigateTo('home')}
@@ -193,12 +194,24 @@ function MainApp() {
         </>
       );
     }
+
+    const triggerGateNow = wasOnLoginScreenRef.current;
+    if (triggerGateNow && !showGateTransition) {
+      wasOnLoginScreenRef.current = false;
+      queueMicrotask(() => setShowGateTransition(true));
+    }
+
     return (
       <>
         <CommandCenterLayout onBackToHome={() => navigateTo('home')} />
         <PwaInstallBanner />
-        {showGateTransition && (
-          <LoginGateTransition onComplete={() => setShowGateTransition(false)} />
+        {(triggerGateNow || showGateTransition) && (
+          <LoginGateTransition
+            onComplete={() => {
+              wasOnLoginScreenRef.current = false;
+              setShowGateTransition(false);
+            }}
+          />
         )}
       </>
     );
