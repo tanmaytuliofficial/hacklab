@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DataService } from '../../../services/dataService';
+import { compareMemberId } from '../../../lib/utils';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { HackLabMark } from '../../../components/common/Logo';
@@ -212,7 +213,7 @@ export const MailServiceTab: React.FC = () => {
       u.role.toLowerCase().includes(q);
     const matchesDiv = divisionFilter === 'all' || u.divisionId === divisionFilter;
     return matchesSearch && matchesDiv;
-  });
+  }).sort((a, b) => compareMemberId(a.memberId, b.memberId));
 
   const toggleUser = (id: string) => {
     setSelectedIds((prev) =>

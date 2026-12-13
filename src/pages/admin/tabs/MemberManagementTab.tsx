@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DataService } from '../../../services/dataService';
+import { compareMemberId } from '../../../lib/utils';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { UserProfile, UserRole } from '../../../types';
@@ -360,7 +361,7 @@ export const MemberManagementTab: React.FC = () => {
     const matchesDiv = divisionFilter === 'all' || u.divisionId === divisionFilter;
 
     return matchesSearch && matchesRole && matchesDiv;
-  });
+  }).sort((a, b) => compareMemberId(a.memberId, b.memberId));
 
   return (
     <div className="space-y-6">

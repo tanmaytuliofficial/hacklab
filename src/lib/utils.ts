@@ -57,6 +57,17 @@ export function generateMemberId(existingIdsOrCount: number | string[]): string 
   return `HL-${String(nextNum).padStart(4, '0')}`;
 }
 
+export function compareMemberId(a: string, b: string): number {
+  const numA = /^HL-(\d+)$/i.exec((a || '').trim());
+  const numB = /^HL-(\d+)$/i.exec((b || '').trim());
+  if (numA && numB) {
+    return parseInt(numA[1], 10) - parseInt(numB[1], 10);
+  }
+  if (numA) return -1;
+  if (numB) return 1;
+  return (a || '').localeCompare(b || '');
+}
+
 export function truncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength) + '...';
