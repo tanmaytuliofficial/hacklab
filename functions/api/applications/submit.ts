@@ -74,6 +74,8 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
 
   try {
     const app = (await context.request.json()) as {
+      decision?: 'approved' | 'rejected';
+      reviewNote?: string;
       id?: string;
       fullName?: string;
       email?: string;
@@ -96,6 +98,118 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       return new Response(
         JSON.stringify({ ok: false, error: 'Valid full name and email are required.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Decision branch: Approval or Rejection email + status sync
+    if (app.decision === 'approved' || app.decision === 'rejected') {
+      const isApproved = app.decision === 'approved';
+      const note = (app.reviewNote || '').trim();
+
+      if (supabaseUrl && serviceKey && app.id) {
+        try {
+          const getRes = await fetch(
+            `${supabaseUrl}/rest/v1/website_content?key=eq.applications_inbox&select=content`,
+            {
+              headers: {
+                apikey: serviceKey,
+                Authorization: `Bearer ${serviceKey}`,
+              },
+            }
+          );
+          if (getRes.ok) {
+            const rows = (await getRes.json()) as Array<{ content?: Array<Record<string, unknown>> }>;
+            const list = Array.isArray(rows[0]?.content) ? rows[0].content : [];
+            const updatedList = list.map((item) =>
+              item.id === app.id
+                ? {
+                    ...item,
+                    status: app.decision,
+                    reviewNote: note || item.reviewNote,
+                    reviewedAt: new Date().toISOString(),
+                  }
+                : item
+            );
+            await fetch(`${supabaseUrl}/rest/v1/website_content`, {
+              method: 'POST',
+              headers: {
+                apikey: serviceKey,
+                Authorization: `Bearer ${serviceKey}`,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates',
+              },
+              body: JSON.stringify({
+                key: 'applications_inbox',
+                content: updatedList,
+                updated_at: new Date().toISOString(),
+              }),
+            });
+          }
+        } catch {
+          // Non-fatal
+        }
+      }
+
+      let mailed = false;
+      if (resendKey) {
+        const noteBlock = note
+          ? `<div style="margin:16px 0;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e4e4e7;font-size:13px;line-height:1.5;"><strong style="color:#38bdf8;display:block;margin-bottom:4px;">Note from HackLab Team:</strong>${escapeHtml(note)}</div>`
+          : '';
+
+        const subject = isApproved
+          ? `Welcome to HackLab Community, ${fullName}! 🎉`
+          : `Update on your HackLab Community application`;
+
+        const html = isApproved
+          ? buildBrandedHtml(
+              origin,
+              `You're In, ${fullName}!`,
+              `
+                <p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">Hey <strong style="color:#ffffff;">${escapeHtml(fullName)}</strong>,</p>
+                <p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">Congratulations! Your application to <strong style="color:#ffffff;">HackLab Community</strong> has been <strong style="color:#34d399;">accepted</strong>.</p>
+                <p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">You'll receive your official HackLab credentials shortly so you can access your Digital ID Card, courses, projects, and the HackLab Team portal.</p>
+                ${noteBlock}
+              `,
+              'Open HackLab Team Portal',
+              `${origin}/team`
+            )
+          : buildBrandedHtml(
+              origin,
+              'Application Update',
+              `
+                <p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">Hey <strong style="color:#ffffff;">${escapeHtml(fullName)}</strong>,</p>
+                <p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">Thank you for applying to be a part of <strong style="color:#ffffff;">HackLab Community</strong>. After reviewing your submission, we&apos;re unable to offer a spot in this cohort right now.</p>
+                ${noteBlock}
+                <p style="margin:0 0 14px;line-height:1.6;color:#e4e4e7;font-size:15px;">Keep shipping and building — you&apos;re always welcome to apply again in the next intake!</p>
+              `,
+              'Explore HackLab Projects',
+              `${origin}/#projects`
+            );
+
+        const text = isApproved
+          ? `Hey ${fullName},\n\nCongratulations! Your application to HackLab Community has been accepted.\n${note ? `Note: ${note}\n` : ''}\nOpen Portal: ${origin}/team`
+          : `Hey ${fullName},\n\nThank you for applying to HackLab Community. We're unable to move forward with your application at this time.\n${note ? `Note: ${note}\n` : ''}\nKeep building and feel free to apply again next cohort!`;
+
+        const mailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: mailFrom,
+            to: [applicantEmail],
+            subject,
+            text,
+            html,
+          }),
+        });
+        mailed = mailRes.ok;
+      }
+
+      return new Response(
+        JSON.stringify({ ok: true, mailed }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }
 

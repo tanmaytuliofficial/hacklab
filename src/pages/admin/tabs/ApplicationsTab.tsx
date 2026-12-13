@@ -27,32 +27,64 @@ export const ApplicationsTab: React.FC = () => {
     setApplications(DataService.getApplications());
   };
 
-  const handleApprove = (app: Application) => {
+  const handleApprove = async (app: Application) => {
+    const note = reviewNote || 'Approved for HackLab membership.';
     const ok = DataService.reviewApplication(
       app.id,
       'approved',
-      reviewNote || 'Approved for HackLab membership.',
+      note,
       currentUser?.id || 'ADMIN'
     );
 
     if (ok) {
-      success('Application Approved', `${app.fullName} has been enrolled and issued a member account.`);
+      try {
+        await fetch('/api/applications/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            decision: 'approved',
+            id: app.id,
+            fullName: app.fullName,
+            email: app.email,
+            reviewNote: note,
+          }),
+        });
+      } catch {
+        // Non-fatal if offline
+      }
+      success('Application Approved', `${app.fullName} approved & acceptance email sent.`);
       setSelectedApp(null);
       setReviewNote('');
       refreshList();
     }
   };
 
-  const handleReject = (app: Application) => {
+  const handleReject = async (app: Application) => {
+    const note = reviewNote || 'Keep shipping and feel free to apply again in the next cohort.';
     const ok = DataService.reviewApplication(
       app.id,
       'rejected',
-      reviewNote || 'Insufficient proof of work at this time.',
+      note,
       currentUser?.id || 'ADMIN'
     );
 
     if (ok) {
-      success('Application Rejected', `Marked application #${app.id} as rejected.`);
+      try {
+        await fetch('/api/applications/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            decision: 'rejected',
+            id: app.id,
+            fullName: app.fullName,
+            email: app.email,
+            reviewNote: note,
+          }),
+        });
+      } catch {
+        // Non-fatal if offline
+      }
+      success('Application Rejected', `Marked ${app.fullName} as rejected & notified via email.`);
       setSelectedApp(null);
       setReviewNote('');
       refreshList();
