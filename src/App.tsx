@@ -6,9 +6,10 @@ import { PwaInstallBanner } from './components/common/PwaInstallBanner';
 import { DataService } from './services/dataService';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { HackLabBuddy } from './components/common/HackLabBuddy';
 
 // Public Pages
-import { HomePage } from './pages/public/HomePage';
+import { HomePage, HomeScrollStage } from './pages/public/HomePage';
 import { AboutPage } from './pages/public/AboutPage';
 import { AppsPage } from './pages/public/AppsPage';
 import { TeamPage } from './pages/public/TeamPage';
@@ -67,6 +68,7 @@ function isBeAPartRoute(): boolean {
 function MainApp() {
   const { isAuthenticated, authLoading } = useAuth();
   const [cardMemberId, setCardMemberId] = useState<string | null>(() => getCardRouteMemberId());
+  const [homeScrollStage, setHomeScrollStage] = useState<HomeScrollStage>('hero');
 
   // State / Path + Hash router
   const [currentPage, setCurrentPage] = useState<string>(() => {
@@ -234,6 +236,7 @@ function MainApp() {
           <HomePage
             onNavigate={navigateTo}
             onHeroFinishedChange={(finished) => setHeroFinished(finished)}
+            onScrollStageChange={setHomeScrollStage}
           />
         )}
         {currentPage === 'about' && <AboutPage />}
@@ -249,6 +252,31 @@ function MainApp() {
       </main>
 
       <Footer onNavigate={navigateTo} />
+
+      <HackLabBuddy
+        scrollAssist={{
+          visible: currentPage !== 'home' || homeScrollStage !== 'hero',
+          message:
+            currentPage === 'home'
+              ? homeScrollStage === 'cta'
+                ? 'Want to be a part? Fill the form!'
+                : homeScrollStage === 'stats'
+                  ? 'These are how we are performing'
+                  : 'Yay you are here! Welcome to HackLab'
+              : ({
+                  about: 'Not a college club — we build & ship for real!',
+                  apps: 'One HackLab account across every app. Try SETTLR!',
+                  projects: 'Real builds shipped by our student squads.',
+                  achievements: 'Trophies, podiums, and wins from the squad.',
+                  team: 'Meet the builders behind HackLab.',
+                  events: 'Upcoming sprints, hackathons, and drops.',
+                  gallery: 'Moments from our builds and hackathons.',
+                  'be-a-part': "Fill out the form — we'd love to build with you!",
+                  join: "Fill out the form — we'd love to build with you!",
+                  contact: 'Got a question or idea? Drop us a message!',
+                }[currentPage] ?? 'Welcome to HackLab! Drag me around.'),
+        }}
+      />
     </div>
   );
 }

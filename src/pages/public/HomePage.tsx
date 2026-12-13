@@ -1,12 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import MetroHero from '@/components/ui/scroll-locked-video-hero';
 import { DataService } from '@/services/dataService';
-import { HackLabBuddy } from '@/components/common/HackLabBuddy';
 import { Target, Compass, Sparkles, ArrowRight, Infinity as InfinityIcon } from 'lucide-react';
+
+export type HomeScrollStage = 'hero' | 'about' | 'stats' | 'cta';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
   onHeroFinishedChange?: (finished: boolean) => void;
+  onScrollStageChange?: (stage: HomeScrollStage) => void;
 }
 
 const MARQUEE_TOPICS = [
@@ -22,14 +24,17 @@ const MARQUEE_TOPICS = [
   'Hardware',
 ];
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedChange }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  onNavigate,
+  onHeroFinishedChange,
+  onScrollStageChange,
+}) => {
   const cms = DataService.getCMS();
   const hackathons = DataService.getHackathons();
 
   const aboutRef = useRef<HTMLElement>(null);
   const statsRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
-  const [scrollStage, setScrollStage] = useState<'hero' | 'about' | 'stats' | 'cta'>('hero');
 
   useEffect(() => {
     const updateStage = () => {
@@ -39,13 +44,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
       const aboutTop = aboutRef.current?.getBoundingClientRect().top ?? Infinity;
 
       if (ctaTop <= vh * 0.72) {
-        setScrollStage('cta');
+        onScrollStageChange?.('cta');
       } else if (statsTop <= vh * 0.65) {
-        setScrollStage('stats');
+        onScrollStageChange?.('stats');
       } else if (aboutTop <= vh * 0.72) {
-        setScrollStage('about');
+        onScrollStageChange?.('about');
       } else {
-        setScrollStage('hero');
+        onScrollStageChange?.('hero');
       }
     };
 
@@ -56,7 +61,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
       window.removeEventListener('scroll', updateStage);
       window.removeEventListener('resize', updateStage);
     };
-  }, []);
+  }, [onScrollStageChange]);
 
   const metrics: { value: React.ReactNode; label: string }[] = [
     { value: `${Math.max(18, Number(cms.stats.activeBuilders) || 0)}+`, label: 'Members' },
@@ -248,18 +253,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
           </div>
         </section>
       </div>
-
-      <HackLabBuddy
-        scrollAssist={{
-          visible: scrollStage !== 'hero',
-          message:
-            scrollStage === 'cta'
-              ? 'Want to be a part? Fill the form!'
-              : scrollStage === 'stats'
-                ? 'These are how we are performing'
-                : 'Yay you are here! Welcome to HackLab',
-        }}
-      />
     </div>
   );
 };
