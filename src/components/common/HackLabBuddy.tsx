@@ -182,8 +182,9 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  // Periodic funny / savage developer quips when idle
+  // Periodic funny / savage developer quips when idle (dashboard only)
   useEffect(() => {
+    if (loginAssist) return;
     let jokeIdx = Math.floor(Math.random() * IDLE_JOKES.length);
     const interval = setInterval(() => {
       if (dragMeta.current.active || tourOpen) return;
@@ -193,7 +194,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
       setTimeout(() => setJokeBubble(null), 4500);
     }, 16000);
     return () => clearInterval(interval);
-  }, [tourOpen]);
+  }, [tourOpen, Boolean(loginAssist)]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -380,7 +381,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         <div
           className={`keep-dark absolute bottom-24 ${
             openLeft ? 'right-0' : 'left-0'
-          } w-60 sm:w-64 px-4 py-2.5 rounded-2xl bg-[#0B0D14]/95 border border-[#0066FF]/45 text-xs font-medium text-white shadow-[0_14px_30px_rgba(0,0,0,0.75)] leading-relaxed animate-in fade-in duration-200`}
+          } min-w-[230px] w-max max-w-[270px] px-4 py-2.5 rounded-2xl bg-[#0B0D14]/95 border border-[#0066FF]/45 text-xs font-medium text-white shadow-[0_14px_30px_rgba(0,0,0,0.75)] leading-relaxed animate-in fade-in duration-200`}
         >
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#38BDF8] mr-1.5 align-middle animate-pulse" />
           <span>{loginAssist.tip}</span>
@@ -404,7 +405,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
       )}
 
       {/* Periodic Idle Joke Bubble */}
-      {!tourOpen && !dragging && jokeBubble && !reaction && (
+      {!loginAssist && !tourOpen && !dragging && jokeBubble && !reaction && (
         <div
           onClick={() => {
             setJokeBubble(null);
