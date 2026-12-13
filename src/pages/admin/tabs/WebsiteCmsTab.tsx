@@ -301,16 +301,6 @@ export const WebsiteCmsTab: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs text-white/80 block mb-1">Twitter / X URL</label>
-                <input
-                  type="url"
-                  value={cms.contact.twitterUrl}
-                  onChange={(e) => setCms({ ...cms, contact: { ...cms.contact, twitterUrl: e.target.value } })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
-                />
-              </div>
-
-              <div>
                 <label className="text-xs text-white/80 block mb-1">LinkedIn URL</label>
                 <input
                   type="url"
@@ -326,16 +316,6 @@ export const WebsiteCmsTab: React.FC = () => {
                   type="url"
                   value={cms.contact.instagramUrl || ''}
                   onChange={(e) => setCms({ ...cms, contact: { ...cms.contact, instagramUrl: e.target.value } })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-white/80 block mb-1">Telegram Community URL</label>
-                <input
-                  type="url"
-                  value={cms.contact.telegramUrl}
-                  onChange={(e) => setCms({ ...cms, contact: { ...cms.contact, telegramUrl: e.target.value } })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
                 />
               </div>
