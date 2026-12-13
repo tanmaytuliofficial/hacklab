@@ -17,6 +17,7 @@ import { AchievementsPage } from './pages/public/AchievementsPage';
 import { EventsPage } from './pages/public/EventsPage';
 import { GalleryPage } from './pages/public/GalleryPage';
 import { JoinPage } from './pages/public/JoinPage';
+import { BeAPartPage } from './pages/public/BeAPartPage';
 import { ContactPage } from './pages/public/ContactPage';
 import { PublicCardPage } from './pages/public/PublicCardPage';
 
@@ -58,6 +59,11 @@ function isAppsRoute(): boolean {
   return cleanPath === '/apps';
 }
 
+function isBeAPartRoute(): boolean {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  return cleanPath === '/be-a-part';
+}
+
 function MainApp() {
   const { isAuthenticated, authLoading } = useAuth();
   const [cardMemberId, setCardMemberId] = useState<string | null>(() => getCardRouteMemberId());
@@ -68,6 +74,7 @@ function MainApp() {
     if (isSsoRoute()) return 'sso';
     if (isCommandCenterRoute()) return 'command-center';
     if (isAppsRoute()) return 'apps';
+    if (isBeAPartRoute()) return 'be-a-part';
     const hash = window.location.hash.replace('#', '');
     if (!hash || hash === 'divisions') return 'home';
     return hash;
@@ -237,6 +244,7 @@ function MainApp() {
         {currentPage === 'events' && <EventsPage onNavigate={navigateTo} />}
         {currentPage === 'gallery' && <GalleryPage onNavigate={navigateTo} />}
         {currentPage === 'join' && <JoinPage onNavigate={navigateTo} />}
+        {currentPage === 'be-a-part' && <BeAPartPage onNavigate={navigateTo} />}
         {currentPage === 'contact' && <ContactPage onNavigate={navigateTo} />}
       </main>
 

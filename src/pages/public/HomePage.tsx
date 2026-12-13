@@ -196,10 +196,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
               </p>
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
-                  onClick={() => onNavigate('join')}
+                  onClick={() => onNavigate('be-a-part')}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs sm:text-sm font-semibold shadow-[0_0_25px_-4px_rgba(0,102,255,0.55)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
                 >
-                  <span>Apply for Membership</span>
+                  <span>Be a Part</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
