@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Logo } from '../../components/common/Logo';
+import { HackLabBuddy } from '../../components/common/HackLabBuddy';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -24,6 +25,52 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBackToHome })
   const [isLoading, setIsLoading] = useState(false);
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+
+  const identifierRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+
+  const [assistStep, setAssistStep] = useState<'identifier' | 'password' | 'submit'>('identifier');
+  const [userFocused, setUserFocused] = useState(false);
+  const [assistTarget, setAssistTarget] = useState<{ x: number; y: number } | null>(null);
+
+  // Auto-fly between fields until user focuses an input
+  useEffect(() => {
+    if (forgotPasswordMode || userFocused) return;
+    const order: Array<'identifier' | 'password' | 'submit'> = ['identifier', 'password', 'submit'];
+    const timer = window.setInterval(() => {
+      setAssistStep((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [forgotPasswordMode, userFocused]);
+
+  // Measure target element so Buddy flies right beside it
+  useEffect(() => {
+    const updateTarget = () => {
+      const el =
+        assistStep === 'identifier'
+          ? identifierRef.current
+          : assistStep === 'password'
+            ? passwordRef.current
+            : submitRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const isDesktop = window.innerWidth >= 1024;
+      setAssistTarget({
+        x: isDesktop ? rect.left - 112 : Math.max(12, rect.right - 96),
+        y: isDesktop ? rect.top - 22 : Math.max(16, rect.top - 92),
+      });
+    };
+    updateTarget();
+    window.addEventListener('resize', updateTarget);
+    return () => window.removeEventListener('resize', updateTarget);
+  }, [assistStep, forgotPasswordMode]);
+
+  const assistTips: Record<'identifier' | 'password' | 'submit', string> = {
+    identifier: 'Drop your @hacklab username, email, phone, or HL-ID here!',
+    password: 'Now punch in your password. (Forgot it? Tap below!)',
+    submit: 'All set — hit Log in to enter Command Center!',
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,9 +233,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBackToHome })
               {/* Unified Email / Phone / Username / Member ID + Password Form */}
               <form onSubmit={handleLogin} className="space-y-3.5">
                 <input
+                  ref={identifierRef}
                   type="text"
                   required
                   value={identifier}
+                  onFocus={() => {
+                    setUserFocused(true);
+                    setAssistStep('identifier');
+                  }}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Email, phone, username, or Member ID"
                   autoComplete="username"
@@ -198,9 +250,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBackToHome })
 
                 <div className="relative">
                   <input
+                    ref={passwordRef}
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
+                    onFocus={() => {
+                      setUserFocused(true);
+                      setAssistStep('password');
+                    }}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
                     autoComplete="current-password"
@@ -218,8 +275,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBackToHome })
                 </div>
 
                 <button
+                  ref={submitRef}
                   type="submit"
                   disabled={isLoading}
+                  onMouseEnter={() => {
+                    if (identifier && password) setAssistStep('submit');
+                  }}
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-sm font-semibold shadow-[0_0_24px_-4px_rgba(0,102,255,0.5)] hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isLoading ? 'Logging in...' : 'Log in'}
@@ -244,6 +305,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBackToHome })
           </div>
         </div>
       </div>
+
+      {!forgotPasswordMode && (
+        <HackLabBuddy
+          loginAssist={{
+            stepKey: assistStep,
+            tip: assistTips[assistStep],
+            targetX: assistTarget?.x,
+            targetY: assistTarget?.y,
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -58,11 +58,21 @@ const IDLE_JOKES = [
 ];
 
 interface HackLabBuddyProps {
-  onNavigateTab: (tabId: string) => void;
+  onNavigateTab?: (tabId: string) => void;
   isAdmin?: boolean;
+  loginAssist?: {
+    stepKey: string;
+    tip: string;
+    targetX?: number;
+    targetY?: number;
+  };
 }
 
-export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdmin = false }) => {
+export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
+  onNavigateTab,
+  isAdmin = false,
+  loginAssist,
+}) => {
   const steps: TourStep[] = isAdmin
     ? [
         ...BASE_TOUR_STEPS.slice(0, 3),
@@ -148,6 +158,23 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   }, []);
 
   useEffect(() => {
+    if (!loginAssist || dragMeta.current.active) return;
+    if (typeof loginAssist.targetX === 'number' && typeof loginAssist.targetY === 'number') {
+      const tx = Math.min(Math.max(12, loginAssist.targetX), window.innerWidth - 110);
+      const ty = Math.min(Math.max(16, loginAssist.targetY), window.innerHeight - 110);
+      if (hostRef.current) {
+        hostRef.current.style.transition = 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)';
+      }
+      applyTransform(tx, ty, 0, 1);
+      setPos({ x: tx, y: ty });
+      const clearT = window.setTimeout(() => {
+        if (hostRef.current) hostRef.current.style.transition = 'none';
+      }, 680);
+      return () => window.clearTimeout(clearT);
+    }
+  }, [loginAssist?.stepKey, loginAssist?.targetX, loginAssist?.targetY]);
+
+  useEffect(() => {
     const interval = setInterval(() => {
       setWink(true);
       setTimeout(() => setWink(false), 220);
@@ -171,6 +198,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     cancelAnimationFrame(dragMeta.current.rafId);
+    if (hostRef.current) hostRef.current.style.transition = 'none';
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragMeta.current = {
       active: true,
@@ -222,7 +250,12 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
       applyTransform(posRef.current.x, posRef.current.y, 0, 1);
       setReaction(null);
       setPos({ ...posRef.current });
-      setTourOpen((prev) => !prev);
+      if (onNavigateTab) {
+        setTourOpen((prev) => !prev);
+      } else {
+        setWink(true);
+        setTimeout(() => setWink(false), 320);
+      }
       return;
     }
 
@@ -331,7 +364,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
             <button
               type="button"
               onClick={() => {
-                onNavigateTab(currentStep.tabId);
+                onNavigateTab?.(currentStep.tabId);
               }}
               className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-[11px] font-bold inline-flex items-center gap-1 hover:brightness-110 cursor-pointer"
             >
@@ -342,8 +375,20 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
         </div>
       )}
 
+      {/* Login Assist Speech Bubble */}
+      {loginAssist && !tourOpen && !dragging && (
+        <div
+          className={`keep-dark absolute bottom-24 ${
+            openLeft ? 'right-0' : 'left-0'
+          } max-w-[230px] px-3.5 py-2 rounded-2xl bg-[#0B0D14]/95 border border-[#0066FF]/45 text-[11px] font-medium text-white shadow-[0_14px_30px_rgba(0,0,0,0.75)] leading-snug animate-in fade-in duration-200`}
+        >
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#38BDF8] mr-1.5 align-middle animate-pulse" />
+          <span>{loginAssist.tip}</span>
+        </div>
+      )}
+
       {/* Subtle First-Load Hint Pill */}
-      {!tourOpen && !dismissedBubble && !dragging && !jokeBubble && (
+      {!loginAssist && !tourOpen && !dismissedBubble && !dragging && !jokeBubble && (
         <div
           onClick={() => {
             setDismissedBubble(true);
@@ -455,23 +500,12 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({ onNavigateTab, isAdm
 
           {/* Torso */}
           <rect x="36" y="64" width="48" height="34" rx="16" fill="url(#buddy-blue)" />
-          {/* Chest >_ prompt */}
+          {/* Chest HackLab H Mark */}
+          <rect x="52.5" y="72.5" width="4.2" height="16" rx="0.8" fill="#FFFFFF" />
+          <rect x="63.3" y="72.5" width="4.2" height="16" rx="0.8" fill="#FFFFFF" />
           <path
-            d="M50 77 L56 81 L50 85"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="60"
-            y1="85"
-            x2="68"
-            y2="85"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="round"
+            d="M56.7 72.5 H58.8 V78.3 C58.8 79.8 59.5 80.5 61 80.5 H63.3 C65.2 80.5 66.8 81.4 67.5 83.1 H59.5 C57.8 83.1 56.7 82.1 56.7 80.4 Z"
+            fill="#67E8F9"
           />
 
           {/* Fluffy Cloud Head */}
