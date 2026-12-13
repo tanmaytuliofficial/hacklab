@@ -18,6 +18,7 @@ interface AchievementsPageProps {
 }
 
 export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }) => {
+  const cms = DataService.getCMS();
   const achievements = DataService.getAchievements();
   const hackathons = DataService.getHackathons();
 
@@ -40,7 +41,7 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
             Victories & Milestones.
           </h1>
           <p className="text-base text-[#9CA3AF] leading-relaxed">
-            Over $145,000+ in tier-one hackathon prize capital won. We track every major victory, grant disbursement, and community milestone.
+            We track every major hackathon victory, finalist finish, grant disbursement, and community milestone shipped by HackLab squads.
           </p>
         </div>
 
@@ -48,23 +49,27 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-5 rounded-2xl border border-white/10 bg-[#0B0B0E] text-center">
             <p className="text-xs font-mono text-[#9CA3AF] uppercase">Hackathon Wins</p>
-            <p className="text-3xl font-extrabold text-[#FFFFFF] mt-1">28</p>
+            <p className="text-3xl font-extrabold text-[#FFFFFF] mt-1">
+              {Math.max(1, Number(cms.stats.hackathonWins) || 0)}+
+            </p>
             <p className="text-[11px] text-[#9CA3AF] mt-1">1st Place & Track Champions</p>
           </div>
           <div className="p-5 rounded-2xl border border-white/10 bg-[#0B0B0E] text-center">
+            <p className="text-xs font-mono text-[#9CA3AF] uppercase">Hackathons Participated</p>
+            <p className="text-3xl font-extrabold text-white mt-1">
+              {Math.max(9, hackathons.length)}+
+            </p>
+            <p className="text-[11px] text-[#9CA3AF] mt-1">National & Global Level</p>
+          </div>
+          <div className="p-5 rounded-2xl border border-white/10 bg-[#0B0B0E] text-center">
             <p className="text-xs font-mono text-[#9CA3AF] uppercase">Total Cash Prizes Won</p>
-            <p className="text-3xl font-extrabold text-white mt-1">$145,000+</p>
+            <p className="text-3xl font-extrabold text-[#FFFFFF] mt-1">{cms.stats.prizesWon || '₹0'}</p>
             <p className="text-[11px] text-[#9CA3AF] mt-1">Non-dilutive student capital</p>
           </div>
           <div className="p-5 rounded-2xl border border-white/10 bg-[#0B0B0E] text-center">
-            <p className="text-xs font-mono text-[#9CA3AF] uppercase">Finalist Positions</p>
-            <p className="text-3xl font-extrabold text-[#FFFFFF] mt-1">42</p>
-            <p className="text-[11px] text-[#9CA3AF] mt-1">Global collegiate level</p>
-          </div>
-          <div className="p-5 rounded-2xl border border-white/10 bg-[#0B0B0E] text-center">
-            <p className="text-xs font-mono text-[#9CA3AF] uppercase">Startups Incubated</p>
-            <p className="text-3xl font-extrabold text-white mt-1">4</p>
-            <p className="text-[11px] text-[#9CA3AF] mt-1">Seed & angel funded</p>
+            <p className="text-xs font-mono text-[#9CA3AF] uppercase">Tracked Milestones</p>
+            <p className="text-3xl font-extrabold text-white mt-1">{achievements.length}</p>
+            <p className="text-[11px] text-[#9CA3AF] mt-1">Verified community records</p>
           </div>
         </div>
 
