@@ -65,43 +65,26 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
             <div
               key={item.id}
               onClick={() => setActiveItem(item)}
-              className="rounded-2xl border border-white/10 bg-[#0B0B0E] overflow-hidden hover:border-[#FFFFFF]/40 hover:shadow-[0_0_25px_-5px_rgba(255,255,255,0.15)] transition-all cursor-pointer group flex flex-col justify-between"
+              className="relative h-72 rounded-2xl border border-white/10 bg-[#090B10] overflow-hidden hover:border-[#0066FF]/50 hover:shadow-[0_0_28px_-6px_rgba(0,102,255,0.3)] transition-all cursor-pointer group"
             >
-              <div className="relative h-60 overflow-hidden bg-white/5">
-                <img
-                  src={item.url}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 px-2 py-0.5 rounded bg-black/80 backdrop-blur-md border border-white/10 text-[10px] font-mono text-[#FFFFFF]">
-                  {item.album}
-                </div>
-                <div className="absolute bottom-3 right-3 p-1.5 rounded-lg bg-black/70 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Maximize2 className="w-4 h-4" />
-                </div>
+              <img
+                src={item.url}
+                alt={item.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+              <div className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/70 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                <Maximize2 className="w-4 h-4" />
               </div>
 
-              <div className="p-5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono text-[#9CA3AF]">
-                  <span>{item.date}</span>
-                </div>
-                <h3 className="text-base font-bold text-white group-hover:text-[#FFFFFF] transition-colors">
+              <div className="absolute inset-x-0 bottom-0 p-5 space-y-1">
+                <span className="block text-[10px] font-mono font-bold uppercase tracking-widest text-[#38BDF8]">
+                  {item.album}
+                </span>
+                <h3 className="text-lg font-bold text-white leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-xs text-[#9CA3AF] line-clamp-2 leading-relaxed">
-                  {item.caption}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  {item.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#9CA3AF]"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
               </div>
             </div>
           ))}

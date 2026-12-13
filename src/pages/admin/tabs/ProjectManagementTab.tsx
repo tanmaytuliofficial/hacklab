@@ -3,6 +3,7 @@ import { DataService } from '../../../services/dataService';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { Project } from '../../../types';
+import { compressImageToDataUrl } from '../../../utils/imageUpload';
 import { Github } from '../../../components/common/Icons';
 import {
   FolderGit2,
@@ -12,6 +13,8 @@ import {
   ExternalLink,
   Star,
   Sparkles,
+  Upload,
+  X,
 } from 'lucide-react';
 
 export const ProjectManagementTab: React.FC = () => {
@@ -35,6 +38,7 @@ export const ProjectManagementTab: React.FC = () => {
   const [githubUrl, setGithubUrl] = useState('');
   const [demoUrl, setDemoUrl] = useState('');
   const [bannerUrl, setBannerUrl] = useState('');
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [status, setStatus] = useState<Project['status']>('in_progress');
   const [featured, setFeatured] = useState(true);
 
@@ -72,6 +76,21 @@ export const ProjectManagementTab: React.FC = () => {
     setStatus(proj.status);
     setFeatured(proj.featured);
     setShowModal(true);
+  };
+
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingBanner(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setBannerUrl(dataUrl);
+      success('Cover Attached', 'Project cover image ready to save.');
+    } catch (err: any) {
+      error('Upload Failed', err?.message || 'Could not process image.');
+    } finally {
+      setUploadingBanner(false);
+    }
   };
 
   const handleSaveProject = (e: React.FormEvent) => {
@@ -346,13 +365,38 @@ export const ProjectManagementTab: React.FC = () => {
               </div>
 
               <div className="col-span-2">
-                <label className="text-xs text-white/80 block mb-1">Banner Image URL</label>
-                <input
-                  type="url"
-                  value={bannerUrl}
-                  onChange={(e) => setBannerUrl(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFFFFF]/50"
-                />
+                <label className="text-xs text-white/80 block mb-1.5">Project Cover / Background Image</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <label className="px-3.5 py-2 rounded-xl bg-[#0055FF]/15 border border-[#0066FF]/40 text-xs font-semibold text-[#38BDF8] hover:bg-[#0055FF]/25 cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingBanner ? 'Processing...' : 'Upload Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleBannerUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Or paste https://... cover image URL"
+                    value={bannerUrl}
+                    onChange={(e) => setBannerUrl(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFFFFF]/50"
+                  />
+                </div>
+                {bannerUrl && (
+                  <div className="mt-2 relative h-32 rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                    <img src={bannerUrl} alt="Project cover preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setBannerUrl('')}
+                      className="absolute top-2 right-2 p-1 rounded-lg bg-black/80 text-white hover:text-red-400 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>

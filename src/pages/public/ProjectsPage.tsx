@@ -114,29 +114,30 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
             {filteredProjects.map((p) => (
               <div
                 key={p.id}
-                className="rounded-2xl border border-white/10 bg-[#0B0B0E] overflow-hidden hover:border-[#FFFFFF]/40 hover:shadow-[0_0_25px_-5px_rgba(255,255,255,0.15)] transition-all flex flex-col justify-between group"
+                className="rounded-2xl border border-white/10 bg-[#090B10] overflow-hidden hover:border-[#0066FF]/45 hover:shadow-[0_0_28px_-6px_rgba(0,102,255,0.28)] transition-all flex flex-col justify-between group"
               >
                 <div>
-                  <div className="relative h-44 overflow-hidden bg-white/5">
-                    <img
-                      src={p.bannerUrl}
-                      alt={p.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 left-3 px-2 py-0.5 rounded bg-black/80 backdrop-blur-md border border-white/10 text-[10px] font-mono text-[#FFFFFF]">
-                      {p.divisionName}
-                    </div>
-                    <div className="absolute top-3 right-3 px-2 py-0.5 rounded bg-black/80 backdrop-blur-md border border-white/10 text-[10px] font-mono text-white/90 uppercase">
-                      {p.status}
+                  <div className="relative h-48 overflow-hidden bg-[#0D1018]">
+                    {p.bannerUrl ? (
+                      <img
+                        src={p.bannerUrl}
+                        alt={p.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-[#0055FF]/20 via-[#0B0D14] to-[#050507]" />
+                    )}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090B10]/85 via-transparent to-transparent" />
+                    <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-white/15 text-[10px] font-mono font-bold text-[#38BDF8] uppercase tracking-wider">
+                      {p.status.replace('_', ' ')}
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-3">
-                    <h3 className="text-lg font-bold text-white group-hover:text-[#FFFFFF] transition-colors">
+                  <div className="p-6 space-y-3">
+                    <h3 className="text-lg font-bold text-white group-hover:text-[#38BDF8] transition-colors">
                       {p.title}
                     </h3>
-                    <p className="text-xs text-[#FFFFFF] font-mono">{p.tagline}</p>
-                    <p className="text-xs text-[#9CA3AF] leading-relaxed line-clamp-3">
+                    <p className="text-xs text-[#9CA3AF] leading-relaxed line-clamp-4">
                       {p.description}
                     </p>
 
@@ -145,7 +146,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
                       {p.techStack.map((tech) => (
                         <span
                           key={tech}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#9CA3AF] border border-white/[0.06]"
+                          className="text-[10px] font-mono px-2.5 py-0.5 rounded-md bg-white/[0.04] text-[#CBD5E1] border border-white/[0.08]"
                         >
                           {tech}
                         </span>
@@ -155,35 +156,28 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate }) => {
                 </div>
 
                 {/* Footer of Card */}
-                <div className="p-5 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs text-[#9CA3AF] font-mono">
-                    <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-                    <span>{p.starsCount || 0}</span>
-                  </div>
+                <div className="px-6 py-4 border-t border-white/[0.07] flex items-center gap-2">
+                  <a
+                    href={p.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs text-white font-medium flex items-center gap-1.5 transition-colors"
+                  >
+                    <Github className="w-3.5 h-3.5" />
+                    <span>Code</span>
+                  </a>
 
-                  <div className="flex items-center gap-2">
+                  {p.demoUrl && (
                     <a
-                      href={p.githubUrl}
+                      href={p.demoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 text-xs text-white font-medium flex items-center gap-1.5 transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0055FF]/15 hover:bg-[#0055FF]/25 border border-[#0066FF]/35 text-xs text-[#38BDF8] font-medium flex items-center gap-1.5 transition-colors"
                     >
-                      <Github className="w-3.5 h-3.5" />
-                      <span>Code</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Live</span>
                     </a>
-
-                    {p.demoUrl && (
-                      <a
-                        href={p.demoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-xs text-[#FFFFFF] font-medium flex items-center gap-1.5 transition-colors"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Demo</span>
-                      </a>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             ))}
