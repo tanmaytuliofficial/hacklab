@@ -23,6 +23,7 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
   const hackathons = DataService.getHackathons();
 
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [previewPhoto, setPreviewPhoto] = useState<{ url: string; title: string } | null>(null);
 
   const filteredAchievements = achievements.filter((a) => {
     if (activeCategory === 'all') return true;
@@ -97,31 +98,47 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
               key={ach.id}
               className="p-6 rounded-2xl border border-white/10 bg-[#0B0B0E] hover:border-[#FFFFFF]/30 hover:bg-[#0c1410] transition-all flex flex-col md:flex-row md:items-center justify-between gap-6"
             >
-              <div className="space-y-2 flex-1">
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] border border-[#FFFFFF]/25 font-bold uppercase">
-                    {ach.category}
-                  </span>
-                  <span className="text-xs font-mono text-[#9CA3AF]">{ach.date}</span>
-                  {ach.verified && (
-                    <span className="flex items-center gap-1 text-[11px] text-[#FFFFFF] font-mono">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>VERIFIED PROOF</span>
+              <div className="flex items-start gap-5 flex-1">
+                {ach.photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPhoto({ url: ach.photoUrl!, title: ach.title })}
+                    className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-white/10 shrink-0 hover:border-[#38BDF8]/60 transition-all cursor-pointer"
+                    title="View photo"
+                  >
+                    <img
+                      src={ach.photoUrl}
+                      alt={ach.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                )}
+                <div className="space-y-2 flex-1">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] border border-[#FFFFFF]/25 font-bold uppercase">
+                      {ach.category}
                     </span>
+                    <span className="text-xs font-mono text-[#9CA3AF]">{ach.date}</span>
+                    {ach.verified && (
+                      <span className="flex items-center gap-1 text-[11px] text-[#FFFFFF] font-mono">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>VERIFIED PROOF</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-xl font-bold text-white">{ach.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed max-w-3xl">
+                    {ach.description}
+                  </p>
+
+                  {ach.memberNames && ach.memberNames.length > 0 && (
+                    <div className="flex items-center gap-2 pt-1 text-xs text-white/60">
+                      <span className="text-white/40">Builders:</span>
+                      <span>{ach.memberNames.join(', ')}</span>
+                    </div>
                   )}
                 </div>
-
-                <h3 className="text-xl font-bold text-white">{ach.title}</h3>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed max-w-3xl">
-                  {ach.description}
-                </p>
-
-                {ach.memberNames && ach.memberNames.length > 0 && (
-                  <div className="flex items-center gap-2 pt-1 text-xs text-white/60">
-                    <span className="text-white/40">Builders:</span>
-                    <span>{ach.memberNames.join(', ')}</span>
-                  </div>
-                )}
               </div>
 
               {ach.awardAmount && (
@@ -163,8 +180,22 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
                   {hackathons.map((h) => (
                     <tr key={h.id} className="hover:bg-white/[0.02] transition-colors">
                       <td className="py-3 px-4">
-                        <span className="font-bold text-white block">{h.name}</span>
-                        <span className="text-[11px] text-[#9CA3AF]">{h.organizer}</span>
+                        <div className="flex items-center gap-3">
+                          {h.photoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewPhoto({ url: h.photoUrl!, title: h.name })}
+                              className="w-10 h-10 rounded-lg overflow-hidden border border-white/10 shrink-0 hover:border-[#38BDF8]/60 cursor-pointer"
+                              title="View photo"
+                            >
+                              <img src={h.photoUrl} alt={h.name} className="w-full h-full object-cover" />
+                            </button>
+                          )}
+                          <div>
+                            <span className="font-bold text-white block">{h.name}</span>
+                            <span className="text-[11px] text-[#9CA3AF]">{h.organizer}</span>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 px-4 font-mono text-[#9CA3AF]">{h.date}</td>
                       <td className="py-3 px-4">
@@ -187,6 +218,32 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
           </div>
         </div>
       </div>
+
+      {previewPhoto && (
+        <div
+          onClick={() => setPreviewPhoto(null)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-3xl w-full rounded-2xl border border-white/15 bg-[#0B0B0E] overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+              <span className="text-sm font-bold text-white truncate">{previewPhoto.title}</span>
+              <button
+                type="button"
+                onClick={() => setPreviewPhoto(null)}
+                className="text-xs text-[#9CA3AF] hover:text-white cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center max-h-[75vh]">
+              <img src={previewPhoto.url} alt={previewPhoto.title} className="max-h-[75vh] w-auto object-contain" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

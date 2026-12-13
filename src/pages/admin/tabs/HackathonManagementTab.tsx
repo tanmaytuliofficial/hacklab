@@ -3,6 +3,7 @@ import { DataService } from '../../../services/dataService';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { Hackathon } from '../../../types';
+import { compressImageToDataUrl } from '../../../utils/imageUpload';
 import {
   Trophy,
   Plus,
@@ -12,6 +13,8 @@ import {
   Award,
   Medal,
   CheckCircle2,
+  Upload,
+  X,
 } from 'lucide-react';
 
 export const HackathonManagementTab: React.FC = () => {
@@ -34,6 +37,8 @@ export const HackathonManagementTab: React.FC = () => {
   const [prize, setPrize] = useState('');
   const [badge, setBadge] = useState('');
   const [story, setStory] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const refreshList = () => {
     setHackathons(DataService.getHackathons());
@@ -52,6 +57,7 @@ export const HackathonManagementTab: React.FC = () => {
     setPrize('$15,000 Grand Prize');
     setBadge('1ST PLACE OVERALL');
     setStory('');
+    setPhotoUrl('');
     setShowModal(true);
   };
 
@@ -68,7 +74,23 @@ export const HackathonManagementTab: React.FC = () => {
     setPrize(h.prize || '');
     setBadge(h.badge || '');
     setStory(h.story || '');
+    setPhotoUrl(h.photoUrl || '');
     setShowModal(true);
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setPhotoUrl(dataUrl);
+      success('Photo Attached', 'Hackathon photo ready to save.');
+    } catch (err: any) {
+      error('Upload Failed', err?.message || 'Could not process image.');
+    } finally {
+      setUploadingPhoto(false);
+    }
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -91,6 +113,7 @@ export const HackathonManagementTab: React.FC = () => {
         prize,
         badge,
         story,
+        photoUrl: photoUrl.trim() || undefined,
       });
       success('Hackathon Updated', `Record for ${name} saved.`);
     } else {
@@ -107,6 +130,7 @@ export const HackathonManagementTab: React.FC = () => {
         prize,
         badge,
         story,
+        photoUrl: photoUrl.trim() || undefined,
       });
       success('Hackathon Logged', `${name} added to HackLab history.`);
     }
@@ -162,8 +186,19 @@ export const HackathonManagementTab: React.FC = () => {
               {hackathons.map((h) => (
                 <tr key={h.id} className="hover:bg-white/[0.02] transition-colors">
                   <td className="py-3 px-4">
-                    <span className="font-bold text-white block">{h.name}</span>
-                    <span className="text-[11px] text-[#9CA3AF]">{h.organizer}</span>
+                    <div className="flex items-center gap-3">
+                      {h.photoUrl && (
+                        <img
+                          src={h.photoUrl}
+                          alt={h.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                        />
+                      )}
+                      <div>
+                        <span className="font-bold text-white block">{h.name}</span>
+                        <span className="text-[11px] text-[#9CA3AF]">{h.organizer}</span>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-3 px-4 font-mono text-[#9CA3AF]">
                     <span className="text-white block">{h.date}</span>
@@ -339,6 +374,41 @@ export const HackathonManagementTab: React.FC = () => {
                   onChange={(e) => setStory(e.target.value)}
                   className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
                 />
+              </div>
+
+              <div className="col-span-2">
+                <label className="text-xs text-white/80 block mb-1.5">Attach Photo (Optional)</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <label className="px-3.5 py-2 rounded-xl bg-[#0055FF]/15 border border-[#0066FF]/40 text-xs font-semibold text-[#38BDF8] hover:bg-[#0055FF]/25 cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingPhoto ? 'Processing...' : 'Upload Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Or paste https://... photo URL"
+                    value={photoUrl}
+                    onChange={(e) => setPhotoUrl(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                  />
+                </div>
+                {photoUrl && (
+                  <div className="mt-2 relative h-32 rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                    <img src={photoUrl} alt="Hackathon preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setPhotoUrl('')}
+                      className="absolute top-2 right-2 p-1 rounded-lg bg-black/80 text-white hover:text-red-400 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 

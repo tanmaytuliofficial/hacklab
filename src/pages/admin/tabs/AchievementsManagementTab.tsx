@@ -3,6 +3,7 @@ import { DataService } from '../../../services/dataService';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { Achievement } from '../../../types';
+import { compressImageToDataUrl } from '../../../utils/imageUpload';
 import {
   Trophy,
   Plus,
@@ -10,6 +11,8 @@ import {
   Trash2,
   ShieldCheck,
   Award,
+  Upload,
+  X,
 } from 'lucide-react';
 
 export const AchievementsManagementTab: React.FC = () => {
@@ -27,6 +30,8 @@ export const AchievementsManagementTab: React.FC = () => {
   const [description, setDescription] = useState('');
   const [awardAmount, setAwardAmount] = useState('');
   const [verified, setVerified] = useState(true);
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const refreshList = () => {
     setAchievements(DataService.getAchievements());
@@ -40,6 +45,7 @@ export const AchievementsManagementTab: React.FC = () => {
     setDescription('');
     setAwardAmount('$10,000');
     setVerified(true);
+    setPhotoUrl('');
     setShowModal(true);
   };
 
@@ -51,7 +57,23 @@ export const AchievementsManagementTab: React.FC = () => {
     setDescription(ach.description);
     setAwardAmount(ach.awardAmount || '');
     setVerified(ach.verified);
+    setPhotoUrl(ach.photoUrl || '');
     setShowModal(true);
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setPhotoUrl(dataUrl);
+      success('Photo Attached', 'Achievement photo ready to save.');
+    } catch (err: any) {
+      error('Upload Failed', err?.message || 'Could not process image.');
+    } finally {
+      setUploadingPhoto(false);
+    }
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -69,6 +91,7 @@ export const AchievementsManagementTab: React.FC = () => {
         description,
         awardAmount,
         verified,
+        photoUrl: photoUrl.trim() || undefined,
       });
       success('Achievement Updated', `${title} has been updated.`);
     } else {
@@ -80,6 +103,7 @@ export const AchievementsManagementTab: React.FC = () => {
         memberIds: [],
         awardAmount,
         verified,
+        photoUrl: photoUrl.trim() || undefined,
       });
       success('Achievement Created', `${title} recorded.`);
     }
@@ -124,21 +148,30 @@ export const AchievementsManagementTab: React.FC = () => {
             key={ach.id}
             className="p-5 rounded-2xl border border-white/10 bg-[#0B0B0E] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-white/20 transition-all"
           >
-            <div className="space-y-1.5 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] font-bold uppercase">
-                  {ach.category}
-                </span>
-                <span className="text-xs font-mono text-[#9CA3AF]">{ach.date}</span>
-                {ach.verified && (
-                  <span className="flex items-center gap-1 text-[11px] text-[#FFFFFF] font-mono">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>VERIFIED</span>
+            <div className="flex items-start gap-4 flex-1">
+              {ach.photoUrl && (
+                <img
+                  src={ach.photoUrl}
+                  alt={ach.title}
+                  className="w-16 h-16 rounded-xl object-cover border border-white/10 shrink-0"
+                />
+              )}
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] font-bold uppercase">
+                    {ach.category}
                   </span>
-                )}
+                  <span className="text-xs font-mono text-[#9CA3AF]">{ach.date}</span>
+                  {ach.verified && (
+                    <span className="flex items-center gap-1 text-[11px] text-[#FFFFFF] font-mono">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>VERIFIED</span>
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-base font-bold text-white">{ach.title}</h3>
+                <p className="text-xs text-[#9CA3AF] leading-relaxed max-w-2xl">{ach.description}</p>
               </div>
-              <h3 className="text-base font-bold text-white">{ach.title}</h3>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed max-w-2xl">{ach.description}</p>
             </div>
 
             <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
@@ -251,6 +284,41 @@ export const AchievementsManagementTab: React.FC = () => {
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
               />
+            </div>
+
+            <div>
+              <label className="text-xs text-white/80 block mb-1.5">Attach Photo (Optional)</label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label className="px-3.5 py-2 rounded-xl bg-[#0055FF]/15 border border-[#0066FF]/40 text-xs font-semibold text-[#38BDF8] hover:bg-[#0055FF]/25 cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingPhoto ? 'Processing...' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+                <input
+                  type="text"
+                  placeholder="Or paste https://... photo URL"
+                  value={photoUrl}
+                  onChange={(e) => setPhotoUrl(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
+                />
+              </div>
+              {photoUrl && (
+                <div className="mt-2 relative h-32 rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                  <img src={photoUrl} alt="Achievement preview" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setPhotoUrl('')}
+                    className="absolute top-2 right-2 p-1 rounded-lg bg-black/80 text-white hover:text-red-400 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-2 pt-2">

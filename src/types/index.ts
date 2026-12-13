@@ -108,6 +108,7 @@ export interface Hackathon {
   result: 'winner' | '1st_runner_up' | '2nd_runner_up' | 'finalist' | 'participant' | 'upcoming';
   prize?: string;
   certificateUrl?: string;
+  photoUrl?: string;
   badge?: string;
   story?: string;
   createdAt: string;
@@ -159,6 +160,7 @@ export interface Achievement {
   projectIds?: string[];
   certificateUrl?: string;
   badgeUrl?: string;
+  photoUrl?: string;
   awardAmount?: string;
   verified: boolean;
   createdAt: string;

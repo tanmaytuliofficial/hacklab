@@ -35,6 +35,7 @@ import {
   Moon,
   AppWindow,
   Download,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 // Modules
@@ -46,6 +47,7 @@ import { ProjectManagementTab } from './tabs/ProjectManagementTab';
 import { HackathonManagementTab } from './tabs/HackathonManagementTab';
 import { EventManagementTab } from './tabs/EventManagementTab';
 import { AchievementsManagementTab } from './tabs/AchievementsManagementTab';
+import { GalleryManagementTab } from './tabs/GalleryManagementTab';
 import { WebsiteCmsTab } from './tabs/WebsiteCmsTab';
 import { RewardsWalletTab } from './tabs/RewardsWalletTab';
 import { HackLabBuddy } from '../../components/common/HackLabBuddy';
@@ -143,6 +145,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     ...(canManageContent ? [{ id: 'hackathons', label: 'Hackathons', icon: Trophy }] : []),
     ...(canManageContent ? [{ id: 'events', label: 'Events', icon: Calendar }] : []),
     ...(canManageSystem ? [{ id: 'achievements', label: 'Achievements', icon: Trophy }] : []),
+    ...(canManageContent ? [{ id: 'gallery', label: 'Gallery', icon: ImageIcon }] : []),
     ...(canManageSystem ? [{ id: 'cms', label: 'Website CMS', icon: Globe }] : []),
     ...(canManageSystem ? [{ id: 'logs', label: 'Activity Logs', icon: Activity }] : []),
     ...(canManageSystem ? [{ id: 'settings', label: 'Admin Settings', icon: Settings }] : []),
@@ -381,6 +384,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'hackathons' && canManageContent && <HackathonManagementTab />}
             {activeTab === 'events' && canManageContent && <EventManagementTab />}
             {activeTab === 'achievements' && canManageSystem && <AchievementsManagementTab />}
+            {activeTab === 'gallery' && canManageContent && <GalleryManagementTab />}
             {activeTab === 'cms' && canManageSystem && <WebsiteCmsTab />}
             {activeTab === 'logs' && canManageSystem && <ActivityLogsTab />}
             {activeTab === 'settings' && canManageSystem && <AdminSettingsTab />}
