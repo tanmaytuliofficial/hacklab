@@ -91,132 +91,77 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
           ))}
         </div>
 
-        {/* Achievements Timeline List */}
-        <div className="space-y-4">
-          {filteredAchievements.map((ach) => (
-            <div
-              key={ach.id}
-              className="p-6 rounded-2xl border border-white/10 bg-[#0B0B0E] hover:border-[#FFFFFF]/30 hover:bg-[#0c1410] transition-all flex flex-col md:flex-row md:items-center justify-between gap-6"
-            >
-              <div className="flex items-start gap-5 flex-1">
-                {ach.photoUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setPreviewPhoto({ url: ach.photoUrl!, title: ach.title })}
-                    className="w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden border border-white/10 shrink-0 hover:border-[#38BDF8]/60 transition-all cursor-pointer"
-                    title="View photo"
+        {/* Achievements Photo Cards Grid */}
+        {filteredAchievements.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredAchievements.map((ach) => (
+              <div
+                key={ach.id}
+                className="rounded-2xl border border-white/10 bg-[#090B10] overflow-hidden hover:border-[#0066FF]/45 hover:shadow-[0_0_28px_-6px_rgba(0,102,255,0.28)] transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <div
+                    onClick={() => ach.photoUrl && setPreviewPhoto({ url: ach.photoUrl, title: ach.title })}
+                    className={`relative h-52 overflow-hidden bg-[#0D1018] ${ach.photoUrl ? 'cursor-pointer' : ''}`}
                   >
-                    <img
-                      src={ach.photoUrl}
-                      alt={ach.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                )}
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-[#FFFFFF]/10 text-[#FFFFFF] border border-[#FFFFFF]/25 font-bold uppercase">
+                    {ach.photoUrl ? (
+                      <img
+                        src={ach.photoUrl}
+                        alt={ach.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-[#0055FF]/20 via-[#0B0D14] to-[#050507] flex items-center justify-center">
+                        <Trophy className="w-10 h-10 text-[#38BDF8]/40" />
+                      </div>
+                    )}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090B10]/85 via-transparent to-transparent" />
+                    <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-white/15 text-[10px] font-mono font-bold text-[#38BDF8] uppercase tracking-wider">
                       {ach.category}
                     </span>
-                    <span className="text-xs font-mono text-[#9CA3AF]">{ach.date}</span>
-                    {ach.verified && (
-                      <span className="flex items-center gap-1 text-[11px] text-[#FFFFFF] font-mono">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>VERIFIED PROOF</span>
+                    {ach.awardAmount && (
+                      <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-md bg-[#0055FF]/85 backdrop-blur-md text-[10px] font-mono font-bold text-white">
+                        {ach.awardAmount}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-xl font-bold text-white">{ach.title}</h3>
-                  <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed max-w-3xl">
-                    {ach.description}
-                  </p>
-
-                  {ach.memberNames && ach.memberNames.length > 0 && (
-                    <div className="flex items-center gap-2 pt-1 text-xs text-white/60">
-                      <span className="text-white/40">Builders:</span>
-                      <span>{ach.memberNames.join(', ')}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {ach.awardAmount && (
-                <div className="text-left md:text-right shrink-0 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] md:min-w-36">
-                  <span className="text-[10px] font-mono text-[#9CA3AF] block uppercase">
-                    Bounty / Award
-                  </span>
-                  <span className="text-lg font-extrabold text-[#FFFFFF]">
-                    {ach.awardAmount}
-                  </span>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Hackathon History Table */}
-        <div className="space-y-4 pt-6 border-t border-white/10">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-white">Full Hackathon History</h2>
-              <p className="text-xs text-[#9CA3AF] mt-1">Detailed record of competitive submissions.</p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-[#0B0B0E] overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/10 bg-white/[0.02] text-[#9CA3AF] font-mono uppercase text-[10px]">
-                  <tr>
-                    <th className="py-3 px-4">Event & Organizer</th>
-                    <th className="py-3 px-4">Date</th>
-                    <th className="py-3 px-4">Project & Team</th>
-                    <th className="py-3 px-4">Result</th>
-                    <th className="py-3 px-4">Prize</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.06] text-white/90">
-                  {hackathons.map((h) => (
-                    <tr key={h.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          {h.photoUrl && (
-                            <button
-                              type="button"
-                              onClick={() => setPreviewPhoto({ url: h.photoUrl!, title: h.name })}
-                              className="w-10 h-10 rounded-lg overflow-hidden border border-white/10 shrink-0 hover:border-[#38BDF8]/60 cursor-pointer"
-                              title="View photo"
-                            >
-                              <img src={h.photoUrl} alt={h.name} className="w-full h-full object-cover" />
-                            </button>
-                          )}
-                          <div>
-                            <span className="font-bold text-white block">{h.name}</span>
-                            <span className="text-[11px] text-[#9CA3AF]">{h.organizer}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-[#9CA3AF]">{h.date}</td>
-                      <td className="py-3 px-4">
-                        <span className="text-[#FFFFFF] block font-medium">{h.projectTitle}</span>
-                        <span className="text-[11px] text-[#9CA3AF]">{h.teamName}</span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="inline-block px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[10px] font-mono font-semibold uppercase">
-                          {h.result.replace('_', ' ')}
+                  <div className="p-6 space-y-2.5">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[#9CA3AF]">
+                      <span>{ach.date}</span>
+                      {ach.verified && (
+                        <span className="flex items-center gap-1 text-[#38BDF8]">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>VERIFIED</span>
                         </span>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-[#FFFFFF] font-medium">
-                        {h.prize || '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      )}
+                    </div>
+
+                    <h3 className="text-lg font-bold text-white group-hover:text-[#38BDF8] transition-colors">
+                      {ach.title}
+                    </h3>
+                    <p className="text-xs text-[#9CA3AF] leading-relaxed line-clamp-3">
+                      {ach.description}
+                    </p>
+                  </div>
+                </div>
+
+                {ach.memberNames && ach.memberNames.length > 0 && (
+                  <div className="px-6 py-3.5 border-t border-white/[0.07] text-[11px] text-[#9CA3AF] truncate">
+                    <span className="text-white/40">Builders: </span>
+                    <span className="text-white/80">{ach.memberNames.join(', ')}</span>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
-        </div>
+        ) : (
+          <div className="p-12 rounded-2xl border border-white/10 bg-[#090B10] text-center space-y-2">
+            <Trophy className="w-8 h-8 text-[#38BDF8]/60 mx-auto" />
+            <p className="text-sm font-bold text-white">No achievements in this category yet</p>
+            <p className="text-xs text-[#9CA3AF]">New wins & milestones added from the Command Center appear here.</p>
+          </div>
+        )}
       </div>
 
       {previewPhoto && (
