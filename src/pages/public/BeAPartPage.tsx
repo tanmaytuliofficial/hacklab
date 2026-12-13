@@ -151,7 +151,7 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Tanmay Tuli"
+                  placeholder="Your full name"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#0088FF]"
                 />
               </div>
@@ -189,7 +189,7 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
                   required
                   value={college}
                   onChange={(e) => setCollege(e.target.value)}
-                  placeholder="PIET / University"
+                  placeholder="Your college or organization"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#0088FF]"
                 />
               </div>
