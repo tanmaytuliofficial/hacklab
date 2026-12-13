@@ -22,6 +22,7 @@ import { PublicCardPage } from './pages/public/PublicCardPage';
 
 // Auth & Admin
 import { LoginPage } from './pages/auth/LoginPage';
+import { LoginGateTransition } from './components/auth/LoginGateTransition';
 import { SsoPage } from './pages/auth/SsoPage';
 import { CommandCenterLayout } from './pages/admin/CommandCenterLayout';
 
@@ -74,6 +75,7 @@ function MainApp() {
 
   const [heroFinished, setHeroFinished] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const [showGateTransition, setShowGateTransition] = useState(false);
 
   useEffect(() => {
     DataService.syncFromSupabase();
@@ -181,7 +183,10 @@ function MainApp() {
       return (
         <>
           <LoginPage
-            onSuccess={() => navigateTo('command-center')}
+            onSuccess={() => {
+              setShowGateTransition(true);
+              navigateTo('command-center');
+            }}
             onBackToHome={() => navigateTo('home')}
           />
           <PwaInstallBanner />
@@ -192,6 +197,9 @@ function MainApp() {
       <>
         <CommandCenterLayout onBackToHome={() => navigateTo('home')} />
         <PwaInstallBanner />
+        {showGateTransition && (
+          <LoginGateTransition onComplete={() => setShowGateTransition(false)} />
+        )}
       </>
     );
   }

@@ -380,7 +380,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         <div
           className={`keep-dark absolute bottom-24 ${
             openLeft ? 'right-0' : 'left-0'
-          } max-w-[230px] px-3.5 py-2 rounded-2xl bg-[#0B0D14]/95 border border-[#0066FF]/45 text-[11px] font-medium text-white shadow-[0_14px_30px_rgba(0,0,0,0.75)] leading-snug animate-in fade-in duration-200`}
+          } w-60 sm:w-64 px-4 py-2.5 rounded-2xl bg-[#0B0D14]/95 border border-[#0066FF]/45 text-xs font-medium text-white shadow-[0_14px_30px_rgba(0,0,0,0.75)] leading-relaxed animate-in fade-in duration-200`}
         >
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#38BDF8] mr-1.5 align-middle animate-pulse" />
           <span>{loginAssist.tip}</span>
@@ -442,7 +442,18 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         } drop-shadow-[0_14px_24px_rgba(0,102,255,0.42)]`}
         title="HackLab Buddy — Drag me around or click for a guided tour!"
       >
-        <svg viewBox="0 0 120 120" className="w-full h-full overflow-visible">
+        <BuddyMascotSvg dragging={dragging} wink={wink} />
+      </div>
+    </div>
+  );
+};
+
+export const BuddyMascotSvg: React.FC<{ dragging?: boolean; wink?: boolean; className?: string }> = ({
+  dragging = false,
+  wink = false,
+  className = 'w-full h-full overflow-visible',
+}) => (
+  <svg viewBox="0 0 120 120" className={className}>
           <defs>
             <linearGradient id="buddy-blue" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#60A5FA" />
@@ -556,7 +567,4 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
             />
           )}
         </svg>
-      </div>
-    </div>
-  );
-};
+);
