@@ -797,7 +797,6 @@ export const DataService = {
           const payload = (await res.json()) as { ok?: boolean; courses?: Course[] };
           if (payload.ok && Array.isArray(payload.courses) && payload.courses.length > 0) {
             setStored(STORAGE_KEYS.COURSES, payload.courses);
-            return;
           }
         }
       } catch {
@@ -810,8 +809,23 @@ export const DataService = {
         .eq('key', 'courses_catalog')
         .maybeSingle();
 
-      if (coursesRow && Array.isArray(coursesRow.content)) {
+      if (coursesRow && Array.isArray(coursesRow.content) && coursesRow.content.length > 0) {
         setStored(STORAGE_KEYS.COURSES, coursesRow.content as Course[]);
+      }
+
+      const { data: appsRow } = await supabase
+        .from('website_content')
+        .select('content')
+        .eq('key', 'applications_inbox')
+        .maybeSingle();
+
+      if (appsRow && Array.isArray(appsRow.content) && appsRow.content.length > 0) {
+        const existingApps = this.getApplications();
+        const mergedMap = new Map<string, Application>();
+        [...(appsRow.content as Application[]), ...existingApps].forEach((a) => {
+          mergedMap.set(a.id, a);
+        });
+        setStored(STORAGE_KEYS.APPLICATIONS, Array.from(mergedMap.values()));
       }
     } catch (err) {
       console.error('Supabase sync error:', err);

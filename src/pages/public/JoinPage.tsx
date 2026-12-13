@@ -33,7 +33,7 @@ export const JoinPage: React.FC<JoinPageProps> = ({ onNavigate }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedAppId, setSubmittedAppId] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!fullName || !email || !college || !github || !whyJoin) {
@@ -60,6 +60,16 @@ export const JoinPage: React.FC<JoinPageProps> = ({ onNavigate }) => {
         linkedin,
         whyJoin,
       });
+
+      try {
+        await fetch('/api/applications/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newApp),
+        });
+      } catch {
+        // Non-fatal if offline
+      }
 
       confetti({
         particleCount: 120,

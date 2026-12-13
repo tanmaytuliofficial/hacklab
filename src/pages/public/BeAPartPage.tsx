@@ -41,7 +41,7 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !email.trim() || !college.trim() || !github.trim() || !whyJoin.trim()) {
       error('Missing Required Fields', 'Please fill in all required (*) fields.');
@@ -69,6 +69,16 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
         whyJoin: whyJoin.trim(),
       });
 
+      try {
+        await fetch('/api/applications/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(created),
+        });
+      } catch {
+        // Non-fatal if offline
+      }
+
       confetti({
         particleCount: 100,
         spread: 70,
@@ -76,7 +86,7 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
       });
 
       setSubmittedId(created.id);
-      success('Request Submitted!', 'We have received your Be a Part form.');
+      success('Request Submitted!', 'Confirmation email sent — we will review your form soon!');
     } catch {
       error('Submission Failed', 'Could not submit the form. Please try again.');
     } finally {
