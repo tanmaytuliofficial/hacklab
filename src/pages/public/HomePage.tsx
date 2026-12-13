@@ -28,15 +28,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
 
   const aboutRef = useRef<HTMLElement>(null);
   const statsRef = useRef<HTMLElement>(null);
-  const [scrollStage, setScrollStage] = useState<'hero' | 'about' | 'stats'>('hero');
+  const ctaRef = useRef<HTMLElement>(null);
+  const [scrollStage, setScrollStage] = useState<'hero' | 'about' | 'stats' | 'cta'>('hero');
 
   useEffect(() => {
     const updateStage = () => {
       const vh = window.innerHeight || 800;
+      const ctaTop = ctaRef.current?.getBoundingClientRect().top ?? Infinity;
       const statsTop = statsRef.current?.getBoundingClientRect().top ?? Infinity;
       const aboutTop = aboutRef.current?.getBoundingClientRect().top ?? Infinity;
 
-      if (statsTop <= vh * 0.65) {
+      if (ctaTop <= vh * 0.72) {
+        setScrollStage('cta');
+      } else if (statsTop <= vh * 0.65) {
         setScrollStage('stats');
       } else if (aboutTop <= vh * 0.72) {
         setScrollStage('about');
@@ -209,7 +213,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
         </section>
 
         {/* 5. INVITE / APPLICATION CTA CARD */}
-        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+        <section ref={ctaRef} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           <div className="relative rounded-3xl border border-white/[0.08] bg-[#090B10]/90 p-8 sm:p-14 text-center overflow-hidden">
             <div
               aria-hidden="true"
@@ -249,9 +253,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
         scrollAssist={{
           visible: scrollStage !== 'hero',
           message:
-            scrollStage === 'stats'
-              ? 'These are how we are performing'
-              : 'Yay you are here! Welcome to HackLab',
+            scrollStage === 'cta'
+              ? 'Want to be a part? Fill the form!'
+              : scrollStage === 'stats'
+                ? 'These are how we are performing'
+                : 'Yay you are here! Welcome to HackLab',
         }}
       />
     </div>
