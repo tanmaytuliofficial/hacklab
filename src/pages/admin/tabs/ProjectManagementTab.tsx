@@ -33,7 +33,7 @@ export const ProjectManagementTab: React.FC = () => {
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
   const [divisionId, setDivisionId] = useState('beta');
-  const [leadId, setLeadId] = useState('');
+  const [contributorIds, setContributorIds] = useState<string[]>([]);
   const [techStackText, setTechStackText] = useState('TypeScript, Python, Docker');
   const [githubUrl, setGithubUrl] = useState('');
   const [demoUrl, setDemoUrl] = useState('');
@@ -52,7 +52,7 @@ export const ProjectManagementTab: React.FC = () => {
     setTagline('');
     setDescription('');
     setDivisionId(divisions[0]?.id || 'beta');
-    setLeadId(currentUser?.id || users[0]?.id || '');
+    setContributorIds(currentUser?.id ? [currentUser.id] : users[0]?.id ? [users[0].id] : []);
     setTechStackText('React, Node.js, TailwindCSS');
     setGithubUrl('https://github.com/hacklab-community/');
     setDemoUrl('');
@@ -68,7 +68,13 @@ export const ProjectManagementTab: React.FC = () => {
     setTagline(proj.tagline);
     setDescription(proj.description);
     setDivisionId(proj.divisionId);
-    setLeadId(proj.leadId);
+    const existingIds =
+      proj.contributorIds && proj.contributorIds.length > 0
+        ? proj.contributorIds
+        : proj.leadId
+          ? [proj.leadId]
+          : [];
+    setContributorIds(existingIds);
     setTechStackText(proj.techStack.join(', '));
     setGithubUrl(proj.githubUrl);
     setDemoUrl(proj.demoUrl || '');
@@ -93,6 +99,12 @@ export const ProjectManagementTab: React.FC = () => {
     }
   };
 
+  const toggleContributor = (id: string) => {
+    setContributorIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
   const handleSaveProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !description || !githubUrl) {
@@ -101,7 +113,11 @@ export const ProjectManagementTab: React.FC = () => {
     }
 
     const div = divisions.find((d) => d.id === divisionId);
-    const lead = users.find((u) => u.id === leadId);
+    const primaryMember = users.find((u) => u.id === contributorIds[0]);
+    const teamNames = contributorIds
+      .map((id) => users.find((u) => u.id === id)?.fullName)
+      .filter(Boolean)
+      .join(', ');
     const techStack = techStackText.split(',').map((t) => t.trim()).filter(Boolean);
 
     if (editingProject) {
@@ -111,8 +127,9 @@ export const ProjectManagementTab: React.FC = () => {
         description,
         divisionId,
         divisionName: div?.name,
-        leadId,
-        leadName: lead?.fullName,
+        leadId: primaryMember?.id || '',
+        leadName: teamNames || primaryMember?.fullName || 'Unassigned',
+        contributorIds,
         techStack,
         githubUrl,
         demoUrl,
@@ -129,9 +146,9 @@ export const ProjectManagementTab: React.FC = () => {
         description,
         divisionId,
         divisionName: div?.name,
-        leadId,
-        leadName: lead?.fullName,
-        contributorIds: [leadId],
+        leadId: primaryMember?.id || '',
+        leadName: teamNames || primaryMember?.fullName || 'Unassigned',
+        contributorIds,
         techStack,
         githubUrl,
         demoUrl,
@@ -220,9 +237,19 @@ export const ProjectManagementTab: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-5 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-              <span className="text-[10px] font-mono text-[#9CA3AF]">
-                Lead: <strong className="text-white">{proj.leadName || 'Unassigned'}</strong>
+            <div className="p-5 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+              <span className="text-[10px] font-mono text-[#9CA3AF] truncate">
+                Team Members:{' '}
+                <strong className="text-white">
+                  {(proj.contributorIds && proj.contributorIds.length > 0
+                    ? proj.contributorIds
+                        .map((id) => users.find((u) => u.id === id)?.fullName)
+                        .filter(Boolean)
+                        .join(', ')
+                    : '') ||
+                    proj.leadName ||
+                    'Unassigned'}
+                </strong>
               </span>
 
               {isCoreCouncil && (
@@ -307,19 +334,29 @@ export const ProjectManagementTab: React.FC = () => {
                 </select>
               </div>
 
-              <div>
-                <label className="text-xs text-white/80 block mb-1">Project Lead</label>
-                <select
-                  value={leadId}
-                  onChange={(e) => setLeadId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none"
-                >
-                  {users.map((u) => (
-                    <option key={u.id} value={u.id} className="bg-[#0B0B0E]">
-                      {u.fullName} ({u.role})
-                    </option>
-                  ))}
-                </select>
+              <div className="col-span-2">
+                <label className="text-xs text-white/80 block mb-1.5">
+                  Team Members ({contributorIds.length} selected)
+                </label>
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                  {users.map((u) => {
+                    const selected = contributorIds.includes(u.id);
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => toggleContributor(u.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#0055FF]/25 border-[#38BDF8] text-white'
+                            : 'bg-white/[0.03] border-white/10 text-[#9CA3AF] hover:text-white'
+                        }`}
+                      >
+                        {u.fullName}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="col-span-2">
