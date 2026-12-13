@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import MetroHero from '@/components/ui/scroll-locked-video-hero';
 import { DataService } from '@/services/dataService';
 import { HackLabBuddy } from '@/components/common/HackLabBuddy';
-import { Target, Compass, Sparkles, ArrowRight } from 'lucide-react';
+import { Target, Compass, Sparkles, ArrowRight, Infinity as InfinityIcon } from 'lucide-react';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
@@ -25,7 +25,6 @@ const MARQUEE_TOPICS = [
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedChange }) => {
   const cms = DataService.getCMS();
   const hackathons = DataService.getHackathons();
-  const events = DataService.getEvents();
 
   const aboutRef = useRef<HTMLElement>(null);
   const statsRef = useRef<HTMLElement>(null);
@@ -55,13 +54,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
     };
   }, []);
 
-  const metrics = [
-    { value: cms.stats.activeBuilders, label: 'Members' },
-    { value: hackathons.length, label: 'Hackathons Participated' },
-    { value: cms.stats.hackathonWins, label: 'Hackathon Wins' },
-    { value: cms.stats.openSourceProjects, label: 'Projects Built' },
+  const metrics: { value: React.ReactNode; label: string }[] = [
+    { value: `${Math.max(18, Number(cms.stats.activeBuilders) || 0)}+`, label: 'Members' },
+    { value: `${Math.max(9, hackathons.length)}+`, label: 'Hackathons Participated' },
+    { value: `${Math.max(1, Number(cms.stats.hackathonWins) || 0)}+`, label: 'Hackathons Won' },
+    { value: `${Math.max(5, Number(cms.stats.openSourceProjects) || 0)}+`, label: 'Projects Built' },
     { value: cms.stats.prizesWon, label: 'Prize Money Won' },
-    { value: events.length, label: 'Sprints & Events' },
+    {
+      value: <InfinityIcon className="w-10 h-10 sm:w-11 sm:h-11 stroke-[2.4]" aria-label="Infinite" />,
+      label: 'Innovation',
+    },
   ];
 
   const pillars = [

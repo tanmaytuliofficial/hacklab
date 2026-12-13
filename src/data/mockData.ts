@@ -38,10 +38,10 @@ export const INITIAL_CMS: WebsiteContent = {
     ctaSecondary: 'Become a Member',
   },
   stats: {
-    activeBuilders: 0,
-    hackathonWins: 0,
+    activeBuilders: 18,
+    hackathonWins: 1,
     prizesWon: '₹0',
-    openSourceProjects: 0,
+    openSourceProjects: 5,
     divisionsCount: 3,
   },
   about: {

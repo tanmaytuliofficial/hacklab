@@ -623,7 +623,14 @@ export const DataService = {
     if (!contact.instagramUrl) {
       contact.instagramUrl = INITIAL_CMS.contact.instagramUrl;
     }
-    return { ...INITIAL_CMS, ...stored, contact };
+    const stats = {
+      ...INITIAL_CMS.stats,
+      ...(stored.stats || {}),
+      activeBuilders: stored.stats?.activeBuilders || INITIAL_CMS.stats.activeBuilders,
+      hackathonWins: stored.stats?.hackathonWins || INITIAL_CMS.stats.hackathonWins,
+      openSourceProjects: stored.stats?.openSourceProjects || INITIAL_CMS.stats.openSourceProjects,
+    };
+    return { ...INITIAL_CMS, ...stored, contact, stats };
   },
 
   updateCMS<K extends keyof WebsiteContent>(section: K, data: WebsiteContent[K]): void {
