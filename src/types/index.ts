@@ -286,6 +286,7 @@ export interface WebsiteContent {
     discordUrl: string;
     githubUrl: string;
     linkedinUrl: string;
+    instagramUrl: string;
     twitterUrl: string;
   };
   banner: {

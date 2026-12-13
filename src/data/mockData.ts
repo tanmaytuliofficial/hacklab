@@ -84,7 +84,8 @@ export const INITIAL_CMS: WebsiteContent = {
     telegramUrl: 'https://t.me/hacklabcommunity',
     discordUrl: 'https://discord.gg/hacklab',
     githubUrl: 'https://github.com/hacklab-community',
-    linkedinUrl: 'https://linkedin.com/company/hacklab-community',
+    linkedinUrl: 'https://www.linkedin.com/company/teamhacklab/',
+    instagramUrl: 'https://www.instagram.com/teamhacklab/',
     twitterUrl: 'https://x.com/hacklab_hq',
   },
   banner: {

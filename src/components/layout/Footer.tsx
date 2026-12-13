@@ -1,7 +1,7 @@
 import React from 'react';
 import { Logo } from '../common/Logo';
 import { DataService } from '../../services/dataService';
-import { Github, Twitter, Linkedin } from '../common/Icons';
+import { Github, Twitter, Linkedin, Instagram } from '../common/Icons';
 import { Send } from 'lucide-react';
 
 interface FooterProps {
@@ -48,6 +48,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#0066FF]/45 transition-colors"
               >
                 <Linkedin className="w-4 h-4" />
+              </a>
+              <a
+                href={cms.contact.instagramUrl || 'https://www.instagram.com/teamhacklab/'}
+                target="_blank"
+                rel="noreferrer"
+                className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#0066FF]/45 transition-colors"
+              >
+                <Instagram className="w-4 h-4" />
               </a>
               <a
                 href={cms.contact.telegramUrl}

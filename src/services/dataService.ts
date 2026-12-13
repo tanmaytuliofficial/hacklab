@@ -615,7 +615,15 @@ export const DataService = {
 
   // --- WEBSITE CMS ---
   getCMS(): WebsiteContent {
-    return getStored<WebsiteContent>(STORAGE_KEYS.CMS, INITIAL_CMS);
+    const stored = getStored<WebsiteContent>(STORAGE_KEYS.CMS, INITIAL_CMS);
+    const contact = { ...INITIAL_CMS.contact, ...(stored.contact || {}) };
+    if (!contact.linkedinUrl || contact.linkedinUrl === 'https://linkedin.com/company/hacklab-community') {
+      contact.linkedinUrl = INITIAL_CMS.contact.linkedinUrl;
+    }
+    if (!contact.instagramUrl) {
+      contact.instagramUrl = INITIAL_CMS.contact.instagramUrl;
+    }
+    return { ...INITIAL_CMS, ...stored, contact };
   },
 
   updateCMS<K extends keyof WebsiteContent>(section: K, data: WebsiteContent[K]): void {

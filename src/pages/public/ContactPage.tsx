@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DataService } from '../../services/dataService';
 import { useToast } from '../../context/ToastContext';
-import { Github, Twitter, Linkedin } from '../../components/common/Icons';
+import { Github, Twitter, Linkedin, Instagram } from '../../components/common/Icons';
 import {
   Mail,
   MapPin,
@@ -153,6 +153,14 @@ export const ContactPage: React.FC<ContactPageProps> = () => {
                     className="p-2 rounded-xl bg-white/[0.04] hover:bg-[#FFFFFF]/10 text-white/80 hover:text-[#FFFFFF] border border-white/10 transition-colors"
                   >
                     <Linkedin className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={cms.contact.instagramUrl || 'https://www.instagram.com/teamhacklab/'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2 rounded-xl bg-white/[0.04] hover:bg-[#FFFFFF]/10 text-white/80 hover:text-[#FFFFFF] border border-white/10 transition-colors"
+                  >
+                    <Instagram className="w-4 h-4" />
                   </a>
                   <a
                     href={cms.contact.telegramUrl}
