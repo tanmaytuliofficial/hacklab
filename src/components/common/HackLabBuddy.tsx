@@ -66,12 +66,17 @@ interface HackLabBuddyProps {
     targetX?: number;
     targetY?: number;
   };
+  scrollAssist?: {
+    visible: boolean;
+    message: string;
+  };
 }
 
 export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
   onNavigateTab,
   isAdmin = false,
   loginAssist,
+  scrollAssist,
 }) => {
   const steps: TourStep[] = isAdmin
     ? [
@@ -105,6 +110,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
   const [jokeBubble, setJokeBubble] = useState<string | null>(null);
   const [wink, setWink] = useState(false);
   const [dismissedBubble, setDismissedBubble] = useState(false);
+  const [typedText, setTypedText] = useState('');
 
   const dragMeta = useRef<{
     active: boolean;
@@ -182,9 +188,28 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  // Typewriter effect for scrollAssist messages
+  useEffect(() => {
+    if (!scrollAssist || !scrollAssist.visible || !scrollAssist.message) {
+      setTypedText('');
+      return;
+    }
+    const target = scrollAssist.message;
+    setTypedText('');
+    let idx = 0;
+    const timer = window.setInterval(() => {
+      idx += 1;
+      setTypedText(target.slice(0, idx));
+      if (idx >= target.length) {
+        window.clearInterval(timer);
+      }
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [scrollAssist?.visible, scrollAssist?.message]);
+
   // Periodic funny / savage developer quips when idle (dashboard only)
   useEffect(() => {
-    if (loginAssist) return;
+    if (loginAssist || scrollAssist) return;
     let jokeIdx = Math.floor(Math.random() * IDLE_JOKES.length);
     const interval = setInterval(() => {
       if (dragMeta.current.active || tourOpen) return;
@@ -194,7 +219,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
       setTimeout(() => setJokeBubble(null), 4500);
     }, 16000);
     return () => clearInterval(interval);
-  }, [tourOpen, Boolean(loginAssist)]);
+  }, [tourOpen, Boolean(loginAssist), Boolean(scrollAssist)]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -306,12 +331,19 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
   const openLeft = typeof window !== 'undefined' ? pos.x > window.innerWidth / 2 : true;
   const openAbove = typeof window !== 'undefined' ? pos.y > window.innerHeight / 2 : true;
 
+  const isVisible = scrollAssist ? scrollAssist.visible : true;
+
   return (
     <div
       ref={hostRef}
       style={{ left: 0, top: 0, willChange: 'transform' }}
       className="fixed z-50 select-none"
     >
+      <div
+        className={`relative transition-all duration-300 ${
+          isVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-75 pointer-events-none'
+        }`}
+      >
       {/* Speech / Guided Tour Popover */}
       {tourOpen && (
         <div
@@ -388,8 +420,23 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         </div>
       )}
 
+      {/* Scroll Assist Typewriter Bubble */}
+      {scrollAssist && scrollAssist.visible && !tourOpen && !dragging && (
+        <div
+          className={`keep-dark absolute bottom-24 ${
+            openLeft ? 'right-0' : 'left-0'
+          } min-w-[220px] w-max max-w-[280px] px-4 py-2.5 rounded-2xl bg-[#0B0D14]/95 border border-[#0066FF]/45 text-xs font-medium text-white shadow-[0_14px_30px_rgba(0,0,0,0.75)] leading-relaxed animate-in fade-in duration-200`}
+        >
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#38BDF8] mr-2 align-middle animate-pulse" />
+          <span>{typedText}</span>
+          {typedText.length < scrollAssist.message.length && (
+            <span className="inline-block w-[2px] h-3.5 bg-[#38BDF8] ml-0.5 align-middle animate-pulse" />
+          )}
+        </div>
+      )}
+
       {/* Subtle First-Load Hint Pill */}
-      {!loginAssist && !tourOpen && !dismissedBubble && !dragging && !jokeBubble && (
+      {!loginAssist && !scrollAssist && !tourOpen && !dismissedBubble && !dragging && !jokeBubble && (
         <div
           onClick={() => {
             setDismissedBubble(true);
@@ -444,6 +491,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         title="HackLab Buddy — Drag me around or click for a guided tour!"
       >
         <BuddyMascotSvg dragging={dragging} wink={wink} />
+      </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import MetroHero from '@/components/ui/scroll-locked-video-hero';
 import { DataService } from '@/services/dataService';
+import { HackLabBuddy } from '@/components/common/HackLabBuddy';
 import { Target, Compass, Sparkles, ArrowRight } from 'lucide-react';
 
 interface HomePageProps {
@@ -25,6 +26,34 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
   const cms = DataService.getCMS();
   const hackathons = DataService.getHackathons();
   const events = DataService.getEvents();
+
+  const aboutRef = useRef<HTMLElement>(null);
+  const statsRef = useRef<HTMLElement>(null);
+  const [scrollStage, setScrollStage] = useState<'hero' | 'about' | 'stats'>('hero');
+
+  useEffect(() => {
+    const updateStage = () => {
+      const vh = window.innerHeight || 800;
+      const statsTop = statsRef.current?.getBoundingClientRect().top ?? Infinity;
+      const aboutTop = aboutRef.current?.getBoundingClientRect().top ?? Infinity;
+
+      if (statsTop <= vh * 0.65) {
+        setScrollStage('stats');
+      } else if (aboutTop <= vh * 0.72) {
+        setScrollStage('about');
+      } else {
+        setScrollStage('hero');
+      }
+    };
+
+    updateStage();
+    window.addEventListener('scroll', updateStage, { passive: true });
+    window.addEventListener('resize', updateStage, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateStage);
+      window.removeEventListener('resize', updateStage);
+    };
+  }, []);
 
   const metrics = [
     { value: cms.stats.activeBuilders, label: 'Members' },
@@ -83,7 +112,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
         />
 
         {/* 2. WHAT IS HACKLAB? */}
-        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20">
+        <section ref={aboutRef} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20">
           <div className="max-w-3xl space-y-4 mb-10 sm:mb-12">
             <span className="inline-block font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#38BDF8]">
               ABOUT
@@ -122,7 +151,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
         </section>
 
         {/* 3. LIVE STATS (THE LAB, IN NUMBERS) */}
-        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <section ref={statsRef} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="space-y-3 mb-10 sm:mb-12">
             <span className="inline-block font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#38BDF8]">
               LIVE STATS
@@ -213,6 +242,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onHeroFinishedCh
           </div>
         </section>
       </div>
+
+      <HackLabBuddy
+        scrollAssist={{
+          visible: scrollStage !== 'hero',
+          message:
+            scrollStage === 'stats'
+              ? 'These are how we are performing'
+              : 'Yay you are here! Welcome to HackLab',
+        }}
+      />
     </div>
   );
 };
