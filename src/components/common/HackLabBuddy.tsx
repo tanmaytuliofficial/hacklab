@@ -109,6 +109,8 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
   const [reaction, setReaction] = useState<string | null>(null);
   const [jokeBubble, setJokeBubble] = useState<string | null>(null);
   const [wink, setWink] = useState(false);
+  const [mood, setMood] = useState<BuddyMood>('default');
+  const [hovered, setHovered] = useState(false);
   const [dismissedBubble, setDismissedBubble] = useState(false);
   const [typedText, setTypedText] = useState('');
 
@@ -181,11 +183,23 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
   }, [loginAssist?.stepKey, loginAssist?.targetX, loginAssist?.targetY]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const moods: BuddyMood[] = ['default', 'happy', 'cool', 'love', 'default', 'happy'];
+    let mIdx = 0;
+    const moodInterval = setInterval(() => {
+      if (dragMeta.current.active) return;
+      mIdx = (mIdx + 1) % moods.length;
+      setMood(moods[mIdx]);
+    }, 4800);
+
+    const winkInterval = setInterval(() => {
       setWink(true);
-      setTimeout(() => setWink(false), 220);
-    }, 4200);
-    return () => clearInterval(interval);
+      setTimeout(() => setWink(false), 240);
+    }, 3900);
+
+    return () => {
+      clearInterval(moodInterval);
+      clearInterval(winkInterval);
+    };
   }, []);
 
   // Typewriter effect for scrollAssist messages
@@ -482,6 +496,8 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
         style={{
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
@@ -490,104 +506,161 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         } drop-shadow-[0_14px_24px_rgba(0,102,255,0.42)]`}
         title="HackLab Buddy — Drag me around or click for a guided tour!"
       >
-        <BuddyMascotSvg dragging={dragging} wink={wink} />
+        <BuddyMascotSvg
+          dragging={dragging}
+          wink={wink}
+          mood={dragging ? 'dizzy' : hovered ? 'love' : mood}
+          wave={hovered || mood === 'happy'}
+        />
       </div>
       </div>
     </div>
   );
 };
 
-export const BuddyMascotSvg: React.FC<{ dragging?: boolean; wink?: boolean; className?: string }> = ({
+export type BuddyMood = 'default' | 'happy' | 'cool' | 'love' | 'dizzy';
+
+export const BuddyMascotSvg: React.FC<{
+  dragging?: boolean;
+  wink?: boolean;
+  mood?: BuddyMood;
+  wave?: boolean;
+  className?: string;
+}> = ({
   dragging = false,
   wink = false,
+  mood = 'default',
+  wave = false,
   className = 'w-full h-full overflow-visible',
-}) => (
-  <svg viewBox="0 0 120 120" className={className}>
-          <defs>
-            <linearGradient id="buddy-blue" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#60A5FA" />
-              <stop offset="55%" stopColor="#3B82F6" />
-              <stop offset="100%" stopColor="#1D4ED8" />
-            </linearGradient>
-            <linearGradient id="buddy-visor" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#16213E" />
-              <stop offset="100%" stopColor="#0A0F1E" />
-            </linearGradient>
-          </defs>
+}) => {
+  const activeMood: BuddyMood = dragging ? 'dizzy' : mood;
 
-          {/* Soft ground shadow */}
-          <ellipse cx="60" cy="112" rx="22" ry="4.5" fill="rgba(0,0,0,0.38)" />
+  return (
+    <svg viewBox="0 0 120 120" className={className}>
+      <defs>
+        <linearGradient id="buddy-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#60A5FA" />
+          <stop offset="55%" stopColor="#3B82F6" />
+          <stop offset="100%" stopColor="#1D4ED8" />
+        </linearGradient>
+        <linearGradient id="buddy-visor" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#16213E" />
+          <stop offset="100%" stopColor="#0A0F1E" />
+        </linearGradient>
+      </defs>
 
-          {/* Legs */}
-          <rect
-            x="43"
-            y="92"
-            width="12"
-            height="16"
-            rx="6"
-            fill="url(#buddy-blue)"
-            transform={dragging ? 'rotate(-14 49 92)' : undefined}
-          />
-          <rect
-            x="65"
-            y="92"
-            width="12"
-            height="16"
-            rx="6"
-            fill="url(#buddy-blue)"
-            transform={dragging ? 'rotate(14 71 92)' : undefined}
-          />
+      {/* Soft ground shadow */}
+      <ellipse cx="60" cy="112" rx="22" ry="4.5" fill="rgba(0,0,0,0.38)" />
 
-          {/* Arms */}
-          <rect
-            x="18"
-            y="69"
-            width="20"
-            height="11"
-            rx="5.5"
-            fill="url(#buddy-blue)"
-            transform={dragging ? 'rotate(24 28 74)' : 'rotate(-14 28 74)'}
-          />
-          <rect
-            x="82"
-            y="69"
-            width="20"
-            height="11"
-            rx="5.5"
-            fill="url(#buddy-blue)"
-            transform={dragging ? 'rotate(-24 92 74)' : 'rotate(14 92 74)'}
-          />
+      {/* Legs */}
+      <rect
+        x="43"
+        y="92"
+        width="12"
+        height="16"
+        rx="6"
+        fill="url(#buddy-blue)"
+        transform={dragging ? 'rotate(-14 49 92)' : undefined}
+      />
+      <rect
+        x="65"
+        y="92"
+        width="12"
+        height="16"
+        rx="6"
+        fill="url(#buddy-blue)"
+        transform={dragging ? 'rotate(14 71 92)' : undefined}
+      />
 
-          {/* Torso */}
-          <rect x="36" y="64" width="48" height="34" rx="16" fill="url(#buddy-blue)" />
-          {/* Chest HackLab H Mark */}
-          <rect x="52.5" y="72.5" width="4.2" height="16" rx="0.8" fill="#FFFFFF" />
-          <rect x="63.3" y="72.5" width="4.2" height="16" rx="0.8" fill="#FFFFFF" />
-          <path
-            d="M56.7 72.5 H58.8 V78.3 C58.8 79.8 59.5 80.5 61 80.5 H63.3 C65.2 80.5 66.8 81.4 67.5 83.1 H59.5 C57.8 83.1 56.7 82.1 56.7 80.4 Z"
-            fill="#67E8F9"
-          />
+      {/* Arms */}
+      <rect
+        x="18"
+        y="69"
+        width="20"
+        height="11"
+        rx="5.5"
+        fill="url(#buddy-blue)"
+        transform={dragging ? 'rotate(24 28 74)' : 'rotate(-14 28 74)'}
+      />
+      <rect
+        x="82"
+        y="69"
+        width="20"
+        height="11"
+        rx="5.5"
+        fill="url(#buddy-blue)"
+        transform={
+          dragging
+            ? 'rotate(-24 92 74)'
+            : wave
+              ? 'rotate(-36 86 74)'
+              : 'rotate(14 92 74)'
+        }
+      />
 
-          {/* Fluffy Cloud Head */}
-          <circle cx="44" cy="30" r="20" fill="url(#buddy-blue)" />
-          <circle cx="67" cy="24" r="21" fill="url(#buddy-blue)" />
-          <circle cx="84" cy="40" r="18" fill="url(#buddy-blue)" />
-          <circle cx="34" cy="46" r="17" fill="url(#buddy-blue)" />
-          <rect x="28" y="26" width="64" height="44" rx="20" fill="url(#buddy-blue)" />
+      {/* Torso */}
+      <rect x="36" y="64" width="48" height="34" rx="16" fill="url(#buddy-blue)" />
+      {/* Chest HackLab H Mark */}
+      <rect x="52.5" y="72.5" width="4.2" height="16" rx="0.8" fill="#FFFFFF" />
+      <rect x="63.3" y="72.5" width="4.2" height="16" rx="0.8" fill="#FFFFFF" />
+      <path
+        d="M56.7 72.5 H58.8 V78.3 C58.8 79.8 59.5 80.5 61 80.5 H63.3 C65.2 80.5 66.8 81.4 67.5 83.1 H59.5 C57.8 83.1 56.7 82.1 56.7 80.4 Z"
+        fill="#67E8F9"
+      />
 
-          {/* Dark Terminal Visor */}
-          <rect
-            x="38"
-            y="34"
-            width="52"
-            height="30"
-            rx="9"
-            fill="url(#buddy-visor)"
-            stroke="#1E3A8A"
-            strokeWidth="1.5"
-          />
+      {/* Fluffy Cloud Head */}
+      <circle cx="44" cy="30" r="20" fill="url(#buddy-blue)" />
+      <circle cx="67" cy="24" r="21" fill="url(#buddy-blue)" />
+      <circle cx="84" cy="40" r="18" fill="url(#buddy-blue)" />
+      <circle cx="34" cy="46" r="17" fill="url(#buddy-blue)" />
+      <rect x="28" y="26" width="64" height="44" rx="20" fill="url(#buddy-blue)" />
 
-          {/* Glowing Cyan >_ Eyes */}
+      {/* Dark Terminal Visor */}
+      <rect
+        x="38"
+        y="34"
+        width="52"
+        height="30"
+        rx="9"
+        fill="url(#buddy-visor)"
+        stroke="#1E3A8A"
+        strokeWidth="1.5"
+      />
+
+      {/* Dynamic Terminal Faces */}
+      {activeMood === 'dizzy' && (
+        <g stroke="#67E8F9" strokeWidth="3" strokeLinecap="round" fill="none">
+          <path d="M47 45 L55 53 M55 45 L47 53" />
+          <path d="M68 45 L76 53 M76 45 L68 53" />
+        </g>
+      )}
+
+      {activeMood === 'happy' && (
+        <g stroke="#67E8F9" strokeWidth="3.2" strokeLinecap="round" fill="none">
+          <path d="M46 50 Q51 43 56 50" />
+          <path d="M67 50 Q72 43 77 50" />
+          <path d="M57 56 Q62 60 67 56" strokeWidth="2.4" />
+        </g>
+      )}
+
+      {activeMood === 'cool' && (
+        <g>
+          <rect x="44" y="43" width="16" height="9" rx="2.5" fill="#67E8F9" />
+          <rect x="64" y="43" width="16" height="9" rx="2.5" fill="#67E8F9" />
+          <line x1="60" y1="46.5" x2="64" y2="46.5" stroke="#67E8F9" strokeWidth="2.5" />
+          <path d="M58 56 Q62 59 67 56" fill="none" stroke="#67E8F9" strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+      )}
+
+      {activeMood === 'love' && (
+        <g fill="#67E8F9">
+          <path d="M51 54 C46 50 45 46 47.5 44.5 C49.3 43.4 50.6 44.5 51 45.6 C51.4 44.5 52.7 43.4 54.5 44.5 C57 46 56 50 51 54 Z" />
+          <path d="M72 54 C67 50 66 46 68.5 44.5 C70.3 43.4 71.6 44.5 72 45.6 C72.4 44.5 73.7 43.4 75.5 44.5 C78 46 77 50 72 54 Z" />
+        </g>
+      )}
+
+      {activeMood === 'default' && (
+        <g>
           <path
             d="M48 44 L56 49 L48 54"
             fill="none"
@@ -615,5 +688,8 @@ export const BuddyMascotSvg: React.FC<{ dragging?: boolean; wink?: boolean; clas
               strokeLinecap="round"
             />
           )}
-        </svg>
-);
+        </g>
+      )}
+    </svg>
+  );
+};
