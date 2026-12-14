@@ -1,18 +1,30 @@
 import React from 'react';
-import { AppWindow, ArrowUpRight, Cpu, Layers, Terminal } from 'lucide-react';
+import { AppWindow, ArrowUpRight, Link2, Store, Megaphone, Bot } from 'lucide-react';
+import { BuddyMascotSvg } from '../../../components/common/HackLabBuddy';
 
 const SETTLR_URL = 'https://settlr-b2l.pages.dev/';
+const HACKRADAR_URL = import.meta.env.VITE_HACKRADAR_URL || 'https://hackradar.pages.dev/';
+const LINKS_URL = import.meta.env.VITE_LINKS_URL || '';
+const BUILDVAULT_URL = import.meta.env.VITE_BUILDVAULT_URL || '';
+const ADS_URL = import.meta.env.VITE_ADS_URL || '';
 
 interface WorkspaceApp {
   id: string;
   name: string;
   tagline: string;
   category: string;
-  status: 'Live' | 'Beta' | 'In Development';
+  status: 'Live' | 'Beta' | 'Coming Soon';
   logoSrc?: string;
+  customLogo?: React.ReactNode;
   icon?: React.ComponentType<{ className?: string }>;
   href?: string;
 }
+
+const STATUS_STYLES: Record<WorkspaceApp['status'], string> = {
+  Live: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+  Beta: 'bg-[#0066FF]/15 border-[#38BDF8]/35 text-[#38BDF8]',
+  'Coming Soon': 'bg-white/[0.06] border-white/15 text-[#9CA3AF]',
+};
 
 const WORKSPACE_APPS: WorkspaceApp[] = [
   {
@@ -25,36 +37,53 @@ const WORKSPACE_APPS: WorkspaceApp[] = [
     href: SETTLR_URL,
   },
   {
-    id: 'sprint-kit',
-    name: 'HackLab Sprint Kit',
-    tagline: 'Starter templates, hackathon boilerplates, and rapid deployment workflows for student squads.',
-    category: 'DEVELOPER TOOLS',
-    status: 'Beta',
-    icon: Terminal,
-  },
-  {
-    id: 'ai-studio',
-    name: 'HackLab AI Studio',
-    tagline: 'Shared agent workflows, evaluation harnesses, and model sandboxes built by HackLab researchers.',
-    category: 'AI & AGENTS',
-    status: 'In Development',
-    icon: Cpu,
-  },
-  {
-    id: 'builder-sso',
-    name: 'HackLab SSO',
-    tagline: 'Single sign-on identity layer connecting your HackLab credential across every ecosystem app.',
-    category: 'IDENTITY',
+    id: 'hackradar',
+    name: 'HACKRADAR',
+    tagline: 'Find your next big opportunity. Live hackathon, competition & tech event radar refreshed every hour with AI compare.',
+    category: 'DISCOVERY • HACKATHONS & EVENTS',
     status: 'Live',
-    icon: Layers,
+    logoSrc: '/hackradar-logo.svg',
+    href: HACKRADAR_URL,
+  },
+  {
+    id: 'links-qr',
+    name: 'HACKLAB LINKS & QR',
+    tagline: 'Build branded /h/slug LinkHubs, instant /s/code short links with click stats, and custom HackLab QR codes.',
+    category: 'UTILITY • LINKS & QR STUDIO',
+    status: LINKS_URL ? 'Live' : 'Beta',
+    icon: Link2,
+    href: LINKS_URL || undefined,
+  },
+  {
+    id: 'buildvault',
+    name: 'BUILDVAULT',
+    tagline: 'Where builders sell, and companies buy. List HackLab innovations and products for companies to purchase.',
+    category: 'MARKETPLACE • BUILDER PRODUCTS',
+    status: BUILDVAULT_URL ? 'Live' : 'Coming Soon',
+    icon: Store,
+    href: BUILDVAULT_URL || undefined,
+  },
+  {
+    id: 'hacklab-ads',
+    name: 'HACKLAB ADS',
+    tagline: 'Run sponsored placements across HackRadar, Settlr, Link & QR, and Buddy to reach student builders.',
+    category: 'MONETIZATION • SPONSOR NETWORK',
+    status: ADS_URL ? 'Live' : 'Coming Soon',
+    icon: Megaphone,
+    href: ADS_URL || undefined,
+  },
+  {
+    id: 'hacklab-buddy',
+    name: 'HACKLAB BUDDY',
+    tagline: 'Website mascot, PC-JARVIS voice assistant, and ESP32-S3 physical desk companion.',
+    category: 'AI & IOT • MASCOT & JARVIS',
+    status: 'Beta',
+    icon: Bot,
+    customLogo: <BuddyMascotSvg className="w-9 h-9" />,
   },
 ];
 
-const COMING_SOON_SLOTS = [1, 2, 3];
-
 export const AppsTab: React.FC = () => {
-  const settlr = WORKSPACE_APPS[0];
-
   return (
     <div className="space-y-6">
       <div>
@@ -67,78 +96,66 @@ export const AppsTab: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Live Featured App: SETTLR */}
-        <div className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-6 flex flex-col justify-between gap-5 hover:border-[#0066FF]/40 transition-all">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center overflow-hidden">
-                <img
-                  src={settlr.logoSrc}
-                  alt={settlr.name}
-                  className="w-8 h-8 object-contain"
-                />
-              </div>
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full border bg-emerald-500/10 border-emerald-500/30 text-emerald-400">
-                {settlr.status}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#38BDF8]">
-                {settlr.category}
-              </span>
-              <h2 className="text-lg font-bold text-white mt-1">{settlr.name}</h2>
-              <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-                {settlr.tagline}
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
-            <a
-              href={settlr.href}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs font-bold hover:brightness-110 transition-all"
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {WORKSPACE_APPS.map((app) => {
+          const Icon = app.icon;
+          return (
+            <div
+              key={app.id}
+              className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-6 flex flex-col justify-between gap-5 hover:border-[#0066FF]/40 transition-all"
             >
-              <span>Open {settlr.name}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-            <span className="text-[10px] font-mono text-[#9CA3AF] truncate">
-              settlr-b2l.pages.dev
-            </span>
-          </div>
-        </div>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#38BDF8] overflow-hidden">
+                    {app.customLogo ? (
+                      app.customLogo
+                    ) : app.logoSrc ? (
+                      <img src={app.logoSrc} alt={app.name} className="w-8 h-8 object-contain" />
+                    ) : Icon ? (
+                      <Icon className="w-5 h-5" />
+                    ) : null}
+                  </div>
+                  <span className={`text-[10px] font-mono px-2.5 py-1 rounded-full border ${STATUS_STYLES[app.status]}`}>
+                    {app.status}
+                  </span>
+                </div>
 
-        {/* Blurred Coming Soon Slots */}
-        {COMING_SOON_SLOTS.map((slot) => (
-          <div
-            key={slot}
-            className="relative rounded-2xl border border-white/10 bg-[#0B0B0E] p-6 overflow-hidden select-none min-h-[210px] flex items-center justify-center"
-          >
-            {/* Blurred silhouette content */}
-            <div className="w-full space-y-4 blur-md opacity-30 pointer-events-none" aria-hidden="true">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-white/10" />
-                <div className="w-16 h-5 rounded-full bg-white/10" />
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#38BDF8]">
+                    {app.category}
+                  </span>
+                  <h2 className="text-lg font-bold text-white mt-1">{app.name}</h2>
+                  <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+                    {app.tagline}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-2">
-                <div className="w-24 h-3 rounded bg-[#38BDF8]/40" />
-                <div className="w-40 h-5 rounded bg-white/20" />
-                <div className="w-full h-3 rounded bg-white/10" />
-                <div className="w-4/5 h-3 rounded bg-white/10" />
+
+              <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+                {app.href ? (
+                  <>
+                    <a
+                      href={app.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white text-xs font-bold hover:brightness-110 transition-all"
+                    >
+                      <span>Open {app.name}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                    <span className="text-[10px] font-mono text-[#9CA3AF] truncate">
+                      {app.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-[11px] font-mono text-[#9CA3AF]">
+                    {app.status === 'Coming Soon' ? 'Launching soon' : 'Connected via HackLab SSO'}
+                  </span>
+                )}
               </div>
             </div>
-
-            {/* Centered Coming Soon Badge */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/25 backdrop-blur-[2px]">
-              <span className="px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-mono uppercase tracking-[0.2em] text-white font-semibold">
-                Coming Soon
-              </span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
