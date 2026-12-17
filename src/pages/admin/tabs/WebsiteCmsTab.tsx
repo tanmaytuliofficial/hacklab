@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 export const WebsiteCmsTab: React.FC = () => {
-  const { isPresident } = useAuth();
+  const { canManageSystem } = useAuth();
   const { success, error } = useToast();
 
   const [cms, setCms] = useState<WebsiteContent>(() => DataService.getCMS());
@@ -45,7 +45,7 @@ export const WebsiteCmsTab: React.FC = () => {
           </p>
         </div>
 
-        {isPresident && (
+        {canManageSystem && (
           <button
             onClick={handleSave}
             className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#D4D4D8] text-black font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FFFFFF]/20 hover:brightness-105 active:scale-95 transition-all cursor-pointer"

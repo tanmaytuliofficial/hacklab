@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 export const MemberManagementTab: React.FC = () => {
-  const { isPresident, currentUser, refreshUserData } = useAuth();
+  const { isPresident, canManageSystem, currentUser, refreshUserData } = useAuth();
   const { success, error } = useToast();
 
   const resizeImageFile = (file: File): Promise<string> =>
@@ -95,8 +95,8 @@ export const MemberManagementTab: React.FC = () => {
   };
 
   useEffect(() => {
-    if (isPresident) fetchRemovedMembers();
-  }, [isPresident]);
+    if (canManageSystem) fetchRemovedMembers();
+  }, [canManageSystem]);
 
   const handleRestoreMember = async (item: { id?: string; email?: string }) => {
     try {
@@ -219,7 +219,7 @@ export const MemberManagementTab: React.FC = () => {
       error('Cloud Sync Failed', 'Unable to reach member update endpoint.');
     }
 
-    if (isPresident && editPassword.trim()) {
+    if (canManageSystem && editPassword.trim()) {
       try {
         const res = await fetch('/api/admin/update-member-password', {
           method: 'POST',
@@ -258,6 +258,10 @@ export const MemberManagementTab: React.FC = () => {
   };
 
   const handleDeleteMember = async (member: UserProfile) => {
+    if (!isPresident && member.role === 'PRESIDENT') {
+      error('Restricted', 'Only the President can remove the President account.');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to permanently remove ${member.fullName} (${member.memberId})?`)) {
       return;
     }
@@ -374,7 +378,7 @@ export const MemberManagementTab: React.FC = () => {
           </p>
         </div>
 
-        {isPresident && (
+        {canManageSystem && (
           <button
             onClick={() => setShowAddModal(true)}
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#D4D4D8] text-black font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FFFFFF]/20 hover:brightness-105 transition-all cursor-pointer"
@@ -499,7 +503,7 @@ export const MemberManagementTab: React.FC = () => {
                         <IdCard className="w-3.5 h-3.5 text-[#FFFFFF]" />
                       </button>
 
-                      {isPresident && (
+                      {canManageSystem && (isPresident || m.role !== 'PRESIDENT') && (
                         <>
                           <button
                             onClick={() => setEditingMember({ ...m })}
@@ -527,7 +531,7 @@ export const MemberManagementTab: React.FC = () => {
       </div>
 
       {/* Removed / Blocklisted Members (1-click Restore) */}
-      {isPresident && removedMembers.length > 0 && (
+      {canManageSystem && removedMembers.length > 0 && (
         <div className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div>
@@ -654,7 +658,7 @@ export const MemberManagementTab: React.FC = () => {
                 <input
                   type="text"
                   required
-                  disabled={!isPresident}
+                  disabled={!canManageSystem}
                   value={editingMember.memberId}
                   onChange={(e) => setEditingMember({ ...editingMember, memberId: e.target.value })}
                   placeholder="e.g. HL-0001 or #001"
@@ -666,7 +670,7 @@ export const MemberManagementTab: React.FC = () => {
                 <label className="text-xs text-white/80 block mb-1">Username</label>
                 <input
                   type="text"
-                  disabled={!isPresident}
+                  disabled={!canManageSystem}
                   value={editingMember.username || ''}
                   onChange={(e) => setEditingMember({ ...editingMember, username: e.target.value })}
                   placeholder="e.g. tanmay@hacklab"
@@ -690,12 +694,12 @@ export const MemberManagementTab: React.FC = () => {
               <div>
                 <label className="text-xs text-white/80 block mb-1">Role Assignment</label>
                 <select
-                  disabled={!isPresident}
+                  disabled={!canManageSystem || (!isPresident && editingMember.role === 'PRESIDENT')}
                   value={editingMember.role}
                   onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value as UserRole })}
                   className="w-full px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none disabled:opacity-50"
                 >
-                  <option value="PRESIDENT" className="bg-[#0B0B0E]">President</option>
+                  {isPresident && <option value="PRESIDENT" className="bg-[#0B0B0E]">President</option>}
                   <option value="VICE_PRESIDENT" className="bg-[#0B0B0E]">Vice President</option>
                   <option value="CORE_COUNCIL" className="bg-[#0B0B0E]">Core Council</option>
                   <option value="DIVISION_LEAD" className="bg-[#0B0B0E]">Division Lead</option>
@@ -790,7 +794,7 @@ export const MemberManagementTab: React.FC = () => {
               </select>
             </div>
 
-            {isPresident && (
+            {canManageSystem && (
               <div>
                 <label className="text-xs text-white/80 block mb-1">
                   Set New Password (optional)
@@ -874,7 +878,7 @@ export const MemberManagementTab: React.FC = () => {
               />
             </div>
 
-            {isPresident && (
+            {canManageSystem && (
               <div>
                 <label className="text-xs text-white/80 block mb-1">
                   Set New Password (optional)

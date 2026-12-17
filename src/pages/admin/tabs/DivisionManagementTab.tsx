@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 export const DivisionManagementTab: React.FC = () => {
-  const { isPresident } = useAuth();
+  const { canManageSystem } = useAuth();
   const { success, error } = useToast();
 
   const [divisions, setDivisions] = useState<Division[]>(() => DataService.getDivisions());
@@ -126,7 +126,7 @@ export const DivisionManagementTab: React.FC = () => {
           </p>
         </div>
 
-        {isPresident && (
+        {canManageSystem && (
           <button
             onClick={handleOpenCreate}
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FFFFFF] to-[#D4D4D8] text-black font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FFFFFF]/20 hover:brightness-105 transition-all cursor-pointer"
@@ -181,7 +181,7 @@ export const DivisionManagementTab: React.FC = () => {
                 {div.activities.length} Workflows
               </span>
 
-              {isPresident && (
+              {canManageSystem && (
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => handleOpenEdit(div)}

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export const RewardsWalletTab: React.FC = () => {
-  const { isPresident, currentUser } = useAuth();
+  const { canManageSystem, currentUser } = useAuth();
   const { success, error } = useToast();
 
   const [rewards, setRewards] = useState<RewardItem[]>(() => DataService.getRewards());
@@ -100,7 +100,7 @@ export const RewardsWalletTab: React.FC = () => {
           </p>
         </div>
 
-        {isPresident && (
+        {canManageSystem && (
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowDisburseModal(true)}
@@ -246,7 +246,7 @@ export const RewardsWalletTab: React.FC = () => {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    {isPresident && rdm.status === 'pending' && (
+                    {canManageSystem && rdm.status === 'pending' && (
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleRedemptionStatus(rdm.id, 'fulfilled')}
