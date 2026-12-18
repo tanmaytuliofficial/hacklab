@@ -790,7 +790,7 @@ export const MailServiceTab: React.FC = () => {
                 type="text"
                 value={ctaUrl}
                 onChange={(e) => setCtaUrl(e.target.value)}
-                placeholder="https://hacklab-5tg.pages.dev/team"
+                placeholder="https://hacklab.scalyth.tech/team"
                 className="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#0066FF]"
               />
             </div>

@@ -36,7 +36,8 @@ export const PublicCardPage: React.FC<PublicCardPageProps> = ({ memberId, onBack
   }, [memberId]);
 
   const handleCopyLink = () => {
-    const url = `${window.location.origin}/card/${encodeURIComponent(memberId)}`;
+    const publicOrigin = import.meta.env.VITE_PUBLIC_PORTAL_URL || 'https://hacklab.scalyth.tech';
+    const url = `${publicOrigin.replace(/\/+$/, '')}/card/${encodeURIComponent(memberId)}`;
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

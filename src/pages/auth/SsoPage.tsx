@@ -33,6 +33,8 @@ function isAllowedSsoRedirect(rawUrl: string | null): URL | null {
   if (
     isLocal ||
     host === window.location.hostname.toLowerCase() ||
+    host === 'scalyth.tech' ||
+    host.endsWith('.scalyth.tech') ||
     host.endsWith('.vercel.app') ||
     host.endsWith('.pages.dev')
   ) {
@@ -65,8 +67,10 @@ function isAllowedSsoRedirect(rawUrl: string | null): URL | null {
 
 function buildCallbackUrl(redirectUrl: URL, accessToken: string, refreshToken: string): string {
   const target = new URL(redirectUrl.toString());
-  target.searchParams.set('access_token', accessToken);
-  target.searchParams.set('refresh_token', refreshToken);
+  const hashParams = new URLSearchParams();
+  hashParams.set('access_token', accessToken);
+  hashParams.set('refresh_token', refreshToken);
+  target.hash = hashParams.toString();
   return target.toString();
 }
 
@@ -77,7 +81,9 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
     const params = new URLSearchParams(window.location.search);
     const rawRedirect = params.get('redirect');
     const rawApp = (params.get('app') || 'HackLab App').trim();
-    const formattedApp = rawApp.toUpperCase() === 'SETTLR' ? 'SETTLR' : rawApp;
+    const upperApp = rawApp.toUpperCase();
+    const formattedApp =
+      upperApp === 'SETTLR' || upperApp === 'HACKRADAR' ? upperApp : rawApp;
     return {
       appName: formattedApp,
       validRedirect: isAllowedSsoRedirect(rawRedirect),

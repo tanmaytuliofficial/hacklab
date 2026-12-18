@@ -13,8 +13,9 @@ interface MemberIdCardProps {
 export const MemberIdCard: React.FC<MemberIdCardProps> = ({ member, showDownload = true }) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
+  const publicOrigin = import.meta.env.VITE_PUBLIC_PORTAL_URL || 'https://hacklab.scalyth.tech';
   const cardPath = `/card/${encodeURIComponent(member.memberId)}`;
-  const verificationUrl = `${window.location.origin}${cardPath}`;
+  const verificationUrl = `${publicOrigin.replace(/\/+$/, '')}${cardPath}`;
 
   const displayRole = (member.designation || member.role.replace(/_/g, ' ')).toUpperCase();
   const displaySkills = member.skills.slice(0, 3);
