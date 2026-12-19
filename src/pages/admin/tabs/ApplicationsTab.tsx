@@ -37,6 +37,39 @@ export const ApplicationsTab: React.FC = () => {
     );
 
     if (ok) {
+      const createdMember = DataService.getUsers().find(
+        (u) => u.email.toLowerCase() === app.email.toLowerCase()
+      );
+      if (createdMember) {
+        try {
+          const authRes = await fetch('/api/admin/create-member', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: createdMember.email,
+              username: createdMember.username,
+              fullName: createdMember.fullName,
+              role: createdMember.role,
+              designation: createdMember.designation,
+              divisionId: createdMember.divisionId,
+              memberId: createdMember.memberId,
+              college: createdMember.college,
+              course: createdMember.course,
+              year: createdMember.year,
+            }),
+          });
+          const authData = (await authRes.json().catch(() => ({}))) as {
+            ok?: boolean;
+            id?: string;
+          };
+          if (authRes.ok && authData.ok && authData.id && authData.id !== createdMember.id) {
+            DataService.updateUser(createdMember.id, { id: authData.id });
+          }
+        } catch {
+          // Non-fatal; update-member-password also auto-provisions if needed
+        }
+      }
+
       try {
         await fetch('/api/applications/submit', {
           method: 'POST',

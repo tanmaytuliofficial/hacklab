@@ -43,8 +43,8 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !college.trim() || !github.trim() || !whyJoin.trim()) {
-      error('Missing Required Fields', 'Please fill in all required (*) fields.');
+    if (!fullName.trim() || !email.trim() || !college.trim()) {
+      error('Missing Required Fields', 'Please fill in Name, Email, and College.');
       return;
     }
 
@@ -275,11 +275,10 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <label className="text-xs text-zinc-300 block mb-1.5 font-medium">
-                  GitHub / Portfolio URL *
+                  GitHub / Portfolio URL <span className="text-zinc-500">(Optional)</span>
                 </label>
                 <input
-                  type="url"
-                  required
+                  type="text"
                   value={github}
                   onChange={(e) => setGithub(e.target.value)}
                   placeholder="https://github.com/username"
@@ -288,10 +287,10 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <label className="text-xs text-zinc-300 block mb-1.5 font-medium">
-                  LinkedIn / Social URL
+                  LinkedIn / Social URL <span className="text-zinc-500">(Optional)</span>
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={linkedin}
                   onChange={(e) => setLinkedin(e.target.value)}
                   placeholder="https://linkedin.com/in/username"
@@ -303,10 +302,9 @@ export const BeAPartPage: React.FC<BeAPartPageProps> = ({ onNavigate }) => {
             {/* Proof of work / Motivation */}
             <div>
               <label className="text-xs text-zinc-300 block mb-1.5 font-medium">
-                Tell us about something cool you built or want to ship at HackLab *
+                Tell us about something cool you built or want to ship at HackLab <span className="text-zinc-500">(Optional)</span>
               </label>
               <textarea
-                required
                 rows={4}
                 value={whyJoin}
                 onChange={(e) => setWhyJoin(e.target.value)}

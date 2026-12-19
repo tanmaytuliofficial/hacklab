@@ -29,6 +29,9 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       userId?: string;
       email?: string;
       newPassword?: string;
+      fullName?: string;
+      role?: string;
+      memberId?: string;
     };
 
     const newPassword = (body.newPassword || '').trim();
@@ -61,9 +64,44 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     }
 
     if (!uuidRegex.test(targetUid)) {
+      if (!email) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Auth user not found for this member.' }),
+          { status: 404, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const createRes = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          password: newPassword,
+          email_confirm: true,
+          user_metadata: {
+            full_name: body.fullName || email.split('@')[0],
+            role: body.role || 'TEAM_MEMBER',
+            member_id: body.memberId || '',
+          },
+        }),
+      });
+
+      if (!createRes.ok) {
+        const errText = await createRes.text();
+        return new Response(
+          JSON.stringify({ ok: false, error: errText || 'Could not provision auth user.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const createdUser = (await createRes.json()) as { id: string };
       return new Response(
-        JSON.stringify({ ok: false, error: 'Auth user not found for this member.' }),
-        { status: 404, headers: { 'Content-Type': 'application/json' } }
+        JSON.stringify({ ok: true, id: createdUser.id, created: true }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }
 

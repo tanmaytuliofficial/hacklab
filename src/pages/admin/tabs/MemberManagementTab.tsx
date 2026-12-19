@@ -228,6 +228,9 @@ export const MemberManagementTab: React.FC = () => {
             userId: editingMember.id,
             email: editingMember.email,
             newPassword: editPassword.trim(),
+            fullName: editingMember.fullName,
+            role: editingMember.role,
+            memberId: editingMember.memberId,
           }),
         });
         const data = (await res.json()) as { ok?: boolean; error?: string };
