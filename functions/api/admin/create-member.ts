@@ -105,7 +105,24 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     }
 
     // 2. Upsert into unified public.profiles table
-    const profileRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
+    const profilePayload = {
+      id: userId,
+      email,
+      username: body.username || null,
+      full_name: fullName,
+      role: body.role || 'TEAM_MEMBER',
+      designation: body.designation || 'Member',
+      division_id: body.divisionId || null,
+      member_id: body.memberId || `HL-${Date.now().toString().slice(-4)}`,
+      college: body.college || null,
+      course: body.course || null,
+      year: body.year || null,
+      phone: body.phone || null,
+      status: 'active',
+      points: 100,
+    };
+
+    let profileRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
       method: 'POST',
       headers: {
         apikey: serviceKey,
@@ -113,23 +130,29 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=representation',
       },
-      body: JSON.stringify({
-        id: userId,
-        email,
-        username: body.username || null,
-        full_name: fullName,
-        role: body.role || 'TEAM_MEMBER',
-        designation: body.designation || 'Member',
-        division_id: body.divisionId || null,
-        member_id: body.memberId || `HL-${Date.now().toString().slice(-4)}`,
-        college: body.college || null,
-        course: body.course || null,
-        year: body.year || null,
-        phone: body.phone || null,
-        status: 'active',
-        points: 100,
-      }),
+      body: JSON.stringify(profilePayload),
     });
+
+    if (!profileRes.ok) {
+      const errText = await profileRes.text();
+      if (errText.includes('23503') || errText.includes('profiles_division_id_fkey')) {
+        profileRes = await fetch(`${supabaseUrl}/rest/v1/profiles`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=representation',
+          },
+          body: JSON.stringify({ ...profilePayload, division_id: null }),
+        });
+      } else {
+        return new Response(
+          JSON.stringify({ ok: false, error: `Auth user created, but profile insert failed: ${errText}` }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
 
     if (!profileRes.ok) {
       const errText = await profileRes.text();
