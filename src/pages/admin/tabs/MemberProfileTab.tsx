@@ -19,7 +19,8 @@ export const MemberProfileTab: React.FC = () => {
   if (!currentUser) return null;
 
   const [fullName, setFullName] = useState(currentUser.fullName || '');
-  const [email, setEmail] = useState(currentUser.email || '');
+  const [username, setUsername] = useState(currentUser.username || '');
+  const [email] = useState(currentUser.email || '');
   const [college, setCollege] = useState(currentUser.college || '');
   const [course, setCourse] = useState(currentUser.course || '');
   const [year, setYear] = useState(currentUser.year || '');
@@ -54,7 +55,7 @@ export const MemberProfileTab: React.FC = () => {
 
     const ok = updateCurrentUserProfile({
       fullName: fullName.trim() || currentUser.fullName,
-      email: email.trim() || currentUser.email,
+      username: username.trim() || currentUser.username,
       college: college.trim(),
       course: course.trim(),
       year: year.trim(),
@@ -158,28 +159,59 @@ export const MemberProfileTab: React.FC = () => {
           onSubmit={handleSaveProfile}
           className="lg:col-span-8 p-6 sm:p-7 rounded-3xl border border-white/10 bg-[#0B0B0E] space-y-6"
         >
-          {/* Constant System Strip */}
-          <div className="grid grid-cols-3 gap-3 p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07] text-xs">
-            <div>
-              <span className="text-white/40 block text-[10px] font-mono uppercase">Username</span>
-              <span className="text-white font-mono font-bold truncate block">
-                {currentUser.username || 'Not assigned'}
-              </span>
-            </div>
+          {/* Non-editable System Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07] text-xs">
             <div>
               <span className="text-white/40 block text-[10px] font-mono uppercase">Member ID</span>
               <span className="text-[#38BDF8] font-mono font-bold">{currentUser.memberId}</span>
             </div>
             <div>
+              <span className="text-white/40 block text-[10px] font-mono uppercase">Role</span>
+              <span className="text-white font-semibold truncate block">
+                {currentUser.role.replace(/_/g, ' ')}
+              </span>
+            </div>
+            <div>
               <span className="text-white/40 block text-[10px] font-mono uppercase">Designation</span>
               <span className="text-white font-semibold truncate block">{currentUser.designation}</span>
             </div>
+            <div>
+              <span className="text-white/40 block text-[10px] font-mono uppercase">Email</span>
+              <span className="text-zinc-300 font-mono text-[11px] truncate block">{email}</span>
+            </div>
           </div>
 
-          {/* Identity & Academic */}
+          {/* 1. Photo */}
+          <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+            <img
+              src={avatarUrl || currentUser.avatarUrl}
+              alt={fullName || currentUser.fullName}
+              className="w-16 h-16 rounded-2xl object-cover border border-white/15 bg-[#090B10] shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-white">Profile Photo</p>
+              <p className="text-[11px] text-[#9CA3AF]">Upload a square photo or paste an image URL.</p>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <label className="px-3 py-1.5 rounded-xl bg-[#0055FF]/15 hover:bg-[#0055FF]/25 border border-[#0066FF]/40 text-[11px] font-semibold text-[#38BDF8] inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingAvatar ? 'Processing...' : 'Upload Photo'}</span>
+                  <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+                </label>
+                <input
+                  type="text"
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  placeholder="Or paste photo URL..."
+                  className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-white focus:outline-none focus:border-[#38BDF8]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 2. Name, 3. Username, 4. Contact, 5. College, 6. Course, 7. Year */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-white/80 block mb-1">Full Name</label>
+              <label className="text-xs text-white/80 block mb-1">Name</label>
               <input
                 type="text"
                 value={fullName}
@@ -188,16 +220,27 @@ export const MemberProfileTab: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs text-white/80 block mb-1">Email Address</label>
+              <label className="text-xs text-white/80 block mb-1">Username</label>
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g. tanmay@hacklab"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#38BDF8]"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-white/80 block mb-1">Contact</label>
+              <input
+                type="text"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 ..."
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
               />
             </div>
             <div>
-              <label className="text-xs text-white/80 block mb-1">College / University</label>
+              <label className="text-xs text-white/80 block mb-1">College</label>
               <input
                 type="text"
                 value={college}
@@ -206,7 +249,7 @@ export const MemberProfileTab: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs text-white/80 block mb-1">Course / Branch</label>
+              <label className="text-xs text-white/80 block mb-1">Course</label>
               <input
                 type="text"
                 value={course}
@@ -216,30 +259,25 @@ export const MemberProfileTab: React.FC = () => {
             </div>
             <div>
               <label className="text-xs text-white/80 block mb-1">Year</label>
-              <input
-                type="text"
+              <select
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                placeholder="e.g. 2nd Year"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
-              />
-            </div>
-            <div>
-              <label className="text-xs text-white/80 block mb-1">Phone / WhatsApp</label>
-              <input
-                type="text"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 ..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
-              />
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0E] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
+              >
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="Alumni">Alumni</option>
+              </select>
             </div>
           </div>
 
-          {/* Bio & Skills */}
+          {/* 8. Builder Bio & 9. Technical Skills */}
           <div className="space-y-4">
             <div>
-              <label className="text-xs text-white/80 block mb-1">Bio</label>
+              <label className="text-xs text-white/80 block mb-1">Builder Bio</label>
               <textarea
                 rows={3}
                 value={bio}
@@ -249,7 +287,7 @@ export const MemberProfileTab: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs text-white/80 block mb-1">Skills (comma separated)</label>
+              <label className="text-xs text-white/80 block mb-1">Technical Skills (comma separated)</label>
               <input
                 type="text"
                 value={skillsText}
@@ -260,25 +298,12 @@ export const MemberProfileTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Social Links */}
+          {/* 10. LinkedIn, 11. GitHub, 12. Instagram, 13. Portfolio */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
             <div>
               <label className="text-xs text-white/80 flex items-center gap-1.5 mb-1">
-                <Github className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                <span>GitHub URL</span>
-              </label>
-              <input
-                type="text"
-                value={githubUrl}
-                onChange={(e) => setGithubUrl(e.target.value)}
-                placeholder="https://github.com/..."
-                className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
-              />
-            </div>
-            <div>
-              <label className="text-xs text-white/80 flex items-center gap-1.5 mb-1">
                 <Linkedin className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                <span>LinkedIn URL</span>
+                <span>LinkedIn</span>
               </label>
               <input
                 type="text"
@@ -290,8 +315,21 @@ export const MemberProfileTab: React.FC = () => {
             </div>
             <div>
               <label className="text-xs text-white/80 flex items-center gap-1.5 mb-1">
+                <Github className="w-3.5 h-3.5 text-[#9CA3AF]" />
+                <span>GitHub</span>
+              </label>
+              <input
+                type="text"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                placeholder="https://github.com/..."
+                className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-white/80 flex items-center gap-1.5 mb-1">
                 <Instagram className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                <span>Instagram URL</span>
+                <span>Instagram</span>
               </label>
               <input
                 type="text"
@@ -304,7 +342,7 @@ export const MemberProfileTab: React.FC = () => {
             <div>
               <label className="text-xs text-white/80 flex items-center gap-1.5 mb-1">
                 <Globe className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                <span>Portfolio / Website</span>
+                <span>Portfolio</span>
               </label>
               <input
                 type="text"
