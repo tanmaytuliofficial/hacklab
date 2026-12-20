@@ -468,7 +468,7 @@ export const MemberManagementTab: React.FC = () => {
                   </td>
                   <td className="py-3 px-4">
                     <span className="text-white font-medium block">{m.designation}</span>
-                    <span className="text-[10px] font-mono text-[#9CA3AF] uppercase">{m.role}</span>
+                    <span className="text-[10px] font-mono text-[#9CA3AF] uppercase">{m.role.replace(/_/g, ' ')}</span>
                   </td>
                   <td className="py-3 px-4 font-mono text-white/80">
                     {m.divisionName || '—'}

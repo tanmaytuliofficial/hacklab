@@ -133,12 +133,13 @@ export const AppsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {HACKLAB_APPS.map((app) => {
             const Icon = app.icon;
+            const isLocked = app.id !== 'settlr';
             return (
               <div
                 key={app.id}
-                className="group rounded-2xl border border-white/[0.08] bg-[#090B10]/90 p-6 sm:p-7 hover:border-[#0066FF]/45 hover:bg-[#0D1018] transition-all duration-300 flex flex-col justify-between gap-6"
+                className="relative group rounded-2xl border border-white/[0.08] bg-[#090B10]/90 p-6 sm:p-7 hover:border-[#0066FF]/45 hover:bg-[#0D1018] transition-all duration-300 flex flex-col justify-between gap-6 overflow-hidden"
               >
-                <div className="space-y-4">
+                <div className={isLocked ? 'blur-md opacity-30 pointer-events-none select-none space-y-4' : 'space-y-4'}>
                   <div className="flex items-center justify-between gap-3">
                     <div className="w-12 h-12 rounded-xl bg-[#0066FF]/12 border border-[#0066FF]/35 flex items-center justify-center text-[#38BDF8] overflow-hidden">
                       {app.customLogo ? (
@@ -182,8 +183,8 @@ export const AppsPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                  {app.href ? (
+                <div className={`pt-3 border-t border-white/[0.06] flex items-center justify-between ${isLocked ? 'blur-md opacity-30 pointer-events-none select-none' : ''}`}>
+                  {app.href && !isLocked ? (
                     <a
                       href={app.href}
                       target={app.external ? '_blank' : undefined}
@@ -199,6 +200,14 @@ export const AppsPage: React.FC = () => {
                     </span>
                   )}
                 </div>
+
+                {isLocked && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-[2px]">
+                    <span className="px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-mono uppercase tracking-[0.2em] text-white font-semibold">
+                      Coming Soon
+                    </span>
+                  </div>
+                )}
               </div>
             );
           })}
