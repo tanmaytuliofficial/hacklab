@@ -94,7 +94,7 @@ function generateNextNo(prefix: string, existingCount: number): string {
 const STATUS_BADGE: Record<BillStatus, string> = {
   pending: 'bg-amber-500/15 border-amber-500/35 text-amber-300',
   approved: 'bg-[#0055FF]/20 border-[#38BDF8]/40 text-[#38BDF8]',
-  reimbursed: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400',
+  reimbursed: 'bg-emerald-500/15 border-emerald-500/35 text-[#38BDF8]',
   rejected: 'bg-red-500/15 border-red-500/35 text-red-400',
 };
 
@@ -330,7 +330,7 @@ export const RewardsWalletTab: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowWinModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 font-bold text-xs inline-flex items-center gap-2 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-bold text-xs inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Trophy className="w-3.5 h-3.5" />
               <span>Add Winning / Prize</span>
@@ -363,9 +363,9 @@ export const RewardsWalletTab: React.FC = () => {
         <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] space-y-1">
           <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
             <span>Total Won / Grants</span>
-            <Trophy className="w-4 h-4 text-emerald-400" />
+            <Trophy className="w-4 h-4 text-[#38BDF8]" />
           </div>
-          <p className="text-2xl font-extrabold text-emerald-400 tabular-nums">
+          <p className="text-2xl font-extrabold text-[#38BDF8] tabular-nums">
             {formatINR(stats.totalWon)}
           </p>
           <p className="text-[11px] font-mono text-[#9CA3AF]">{winnings.length} entries</p>
@@ -509,7 +509,7 @@ export const RewardsWalletTab: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => updateBillStatus(bill, 'reimbursed')}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#0055FF]/20 hover:bg-[#0055FF]/35 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold cursor-pointer"
                         >
                           Reimburse
                         </button>
@@ -527,7 +527,7 @@ export const RewardsWalletTab: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => updateBillStatus(bill, 'reimbursed')}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#0055FF]/20 hover:bg-[#0055FF]/35 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold cursor-pointer"
                       >
                         Mark Reimbursed
                       </button>
@@ -555,7 +555,7 @@ export const RewardsWalletTab: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {winnings.length === 0 ? (
             <div className="md:col-span-2 p-12 rounded-2xl border border-dashed border-white/15 bg-[#090B10] text-center space-y-2">
-              <Trophy className="w-8 h-8 text-emerald-400/60 mx-auto" />
+              <Trophy className="w-8 h-8 text-[#38BDF8]/60 mx-auto" />
               <h3 className="text-sm font-bold text-white">No winnings or grants logged yet</h3>
               <p className="text-xs text-[#9CA3AF]">
                 Whenever HackLab wins a hackathon prize or receives a grant, log it here to credit the wallet.
@@ -565,7 +565,7 @@ export const RewardsWalletTab: React.FC = () => {
             winnings.map((w) => (
               <div
                 key={w.id}
-                className="p-5 rounded-2xl border border-white/10 bg-[#090B10] flex flex-col justify-between gap-4 hover:border-emerald-500/35 transition-all"
+                className="p-5 rounded-2xl border border-white/10 bg-[#090B10] flex flex-col justify-between gap-4 hover:border-[#0066FF]/45 transition-all"
               >
                 <div className="flex items-start gap-4">
                   {w.proofUrl ? (
@@ -577,13 +577,13 @@ export const RewardsWalletTab: React.FC = () => {
                       <img src={w.proofUrl} alt={w.title} className="w-full h-full object-cover" />
                     </button>
                   ) : (
-                    <div className="w-14 h-14 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
+                    <div className="w-14 h-14 rounded-xl bg-[#0055FF]/15 border border-[#38BDF8]/30 flex items-center justify-center shrink-0 text-[#38BDF8]">
                       <Trophy className="w-6 h-6" />
                     </div>
                   )}
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-mono text-[#38BDF8] bg-[#0055FF]/15 border border-[#38BDF8]/30 px-2 py-0.5 rounded">
                         {w.refNo}
                       </span>
                       <span className="text-[10px] font-mono text-[#9CA3AF]">{w.date}</span>
@@ -594,7 +594,7 @@ export const RewardsWalletTab: React.FC = () => {
                   </div>
                 </div>
                 <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                  <span className="text-lg font-extrabold text-emerald-400 tabular-nums">
+                  <span className="text-lg font-extrabold text-[#38BDF8] tabular-nums">
                     +{formatINR(w.amount)}
                   </span>
                   {canManageSystem && (
@@ -628,7 +628,7 @@ export const RewardsWalletTab: React.FC = () => {
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                         tx.type === 'credit'
-                          ? 'bg-emerald-500/15 text-emerald-400'
+                          ? 'bg-[#0055FF]/15 text-[#38BDF8]'
                           : 'bg-red-500/15 text-red-400'
                       }`}
                     >
@@ -652,7 +652,7 @@ export const RewardsWalletTab: React.FC = () => {
                   </div>
                   <span
                     className={`text-sm font-mono font-bold tabular-nums shrink-0 ${
-                      tx.type === 'credit' ? 'text-emerald-400' : 'text-red-400'
+                      tx.type === 'credit' ? 'text-[#38BDF8]' : 'text-red-400'
                     }`}
                   >
                     {tx.type === 'credit' ? '+' : '-'}
@@ -810,7 +810,7 @@ export const RewardsWalletTab: React.FC = () => {
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="text-lg font-bold text-white">Add Winning / Grant</h3>
-                <p className="text-[11px] font-mono text-emerald-400">
+                <p className="text-[11px] font-mono text-[#38BDF8]">
                   Next Ref: {generateNextNo('HLW', winnings.length)}
                 </p>
               </div>
@@ -828,7 +828,7 @@ export const RewardsWalletTab: React.FC = () => {
                   placeholder="e.g. 1st Place Cash Prize"
                   value={winTitle}
                   onChange={(e) => setWinTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div>
@@ -840,7 +840,7 @@ export const RewardsWalletTab: React.FC = () => {
                   placeholder="e.g. 25000"
                   value={winAmount}
                   onChange={(e) => setWinAmount(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div>
@@ -849,7 +849,7 @@ export const RewardsWalletTab: React.FC = () => {
                   type="date"
                   value={winDate}
                   onChange={(e) => setWinDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -859,7 +859,7 @@ export const RewardsWalletTab: React.FC = () => {
                   placeholder="e.g. CodeX 3.0 / College Lab Grant"
                   value={winEvent}
                   onChange={(e) => setWinEvent(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -868,13 +868,13 @@ export const RewardsWalletTab: React.FC = () => {
                   rows={2}
                   value={winNotes}
                   onChange={(e) => setWinNotes(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-[#38BDF8]"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className="text-xs text-white/80 block mb-1.5">Certificate / Proof Photo</label>
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <label className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/25 cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+                  <label className="px-3.5 py-2 rounded-xl bg-[#0055FF]/15 border border-[#0066FF]/40 text-xs font-semibold text-[#38BDF8] hover:bg-[#0055FF]/25 cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingWinProof ? 'Processing...' : 'Upload Proof'}</span>
                     <input type="file" accept="image/*" onChange={handleUploadWinProof} className="hidden" />
@@ -894,7 +894,7 @@ export const RewardsWalletTab: React.FC = () => {
               <button type="button" onClick={() => setShowWinModal(false)} className="px-4 py-2 rounded-xl border border-white/10 text-xs text-white cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs cursor-pointer">
+              <button type="submit" className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0055FF] to-[#0099FF] text-white font-bold text-xs cursor-pointer">
                 Credit to Wallet
               </button>
             </div>
