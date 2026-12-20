@@ -260,7 +260,14 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       if (body.memberId !== undefined) metaUpdate.member_id = body.memberId;
       if (body.role !== undefined) metaUpdate.role = body.role;
       if (body.designation !== undefined) metaUpdate.designation = body.designation;
-      if (body.avatarUrl !== undefined) metaUpdate.avatar_url = body.avatarUrl || null;
+      // Never store base64 data URIs or oversized URLs in auth user_metadata — Supabase embeds user_metadata inside the JWT access_token, causing HTTP 431 (Request Header Fields Too Large)
+      if (body.avatarUrl !== undefined) {
+        const cleanAvatar = typeof body.avatarUrl === 'string' ? body.avatarUrl.trim() : '';
+        metaUpdate.avatar_url =
+          cleanAvatar && !cleanAvatar.startsWith('data:') && cleanAvatar.length <= 512
+            ? cleanAvatar
+            : null;
+      }
       if (body.githubUrl !== undefined) metaUpdate.github_url = body.githubUrl || null;
       if (body.linkedinUrl !== undefined) metaUpdate.linkedin_url = body.linkedinUrl || null;
       if (body.instagramUrl !== undefined) metaUpdate.instagram_url = body.instagramUrl || null;

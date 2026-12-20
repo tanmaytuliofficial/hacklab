@@ -120,6 +120,41 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
         if (!mounted) return;
 
         if (session?.access_token && session?.refresh_token) {
+          // If a legacy base64 avatar bloated the JWT (>4KB), strip it from auth user_metadata
+          // (keeping the real image in public.profiles) and refresh so downstream apps never hit HTTP 431.
+          if (session.access_token.length > 4096 && session.user?.id) {
+            window.clearTimeout(timeoutId);
+            try {
+              await fetch('/api/admin/update-member', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  id: session.user.id,
+                  email: session.user.email,
+                  avatarUrl:
+                    typeof session.user.user_metadata?.avatar_url === 'string'
+                      ? session.user.user_metadata.avatar_url
+                      : '',
+                }),
+              });
+              const { data: shrunk } = await client.auth.refreshSession();
+              if (!mounted) return;
+              if (shrunk.session?.access_token && shrunk.session?.refresh_token) {
+                window.clearTimeout(timeoutId);
+                window.location.replace(
+                  buildCallbackUrl(
+                    validRedirect,
+                    shrunk.session.access_token,
+                    shrunk.session.refresh_token
+                  )
+                );
+                return;
+              }
+            } catch {
+              // Fall through to normal flow
+            }
+          }
+
           const expiresAtMs = session.expires_at ? session.expires_at * 1000 : 0;
           const isStillFresh = expiresAtMs === 0 || expiresAtMs - Date.now() > 30_000;
 
