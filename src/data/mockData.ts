@@ -19,7 +19,7 @@ import {
 
 export const INITIAL_SETTINGS: AdminSettings = {
   communityName: 'HackLab Community',
-  brandTagline: 'BUILD. LEARN. COMPETE.',
+  brandTagline: 'ON A MISSION',
   logoText: 'HACKLAB',
   allowPublicApplications: true,
   requireApplicationApproval: true,

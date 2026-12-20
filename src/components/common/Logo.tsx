@@ -149,7 +149,7 @@ export const Logo: React.FC<LogoProps> = ({
         <HackLabWordmark className={`${wordmarkHeights[size]} w-auto`} />
         {showTagline && (
           <p className="text-[10px] text-zinc-400 font-mono tracking-[0.22em] uppercase mt-0.5">
-            Build • Learn • Compete
+            On a Mission
           </p>
         )}
       </div>
@@ -163,7 +163,7 @@ export const Logo: React.FC<LogoProps> = ({
         <HackLabWordmark className={`${wordmarkHeights[size]} w-auto`} />
         {showTagline && (
           <p className="text-[10px] text-zinc-400 font-mono tracking-[0.22em] uppercase mt-1.5">
-            Build • Learn • Compete
+            On a Mission
           </p>
         )}
       </div>
