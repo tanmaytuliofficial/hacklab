@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { compressImageToDataUrl } from '../../../utils/imageUpload';
@@ -94,7 +94,7 @@ function generateNextNo(prefix: string, existingCount: number): string {
 const STATUS_BADGE: Record<BillStatus, string> = {
   pending: 'bg-amber-500/15 border-amber-500/35 text-amber-300',
   approved: 'bg-[#0055FF]/20 border-[#38BDF8]/40 text-[#38BDF8]',
-  reimbursed: 'bg-emerald-500/15 border-emerald-500/35 text-[#38BDF8]',
+  reimbursed: 'bg-[#0055FF]/15 border-[#38BDF8]/40 text-[#38BDF8]',
   rejected: 'bg-red-500/15 border-red-500/35 text-red-400',
 };
 
@@ -132,14 +132,51 @@ export const RewardsWalletTab: React.FC = () => {
   const [winProof, setWinProof] = useState('');
   const [uploadingWinProof, setUploadingWinProof] = useState(false);
 
+  const syncWalletToCloud = (nextBills: WalletBill[], nextWinnings: WalletWinning[]) => {
+    fetch('/api/wallet/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bills: nextBills, winnings: nextWinnings }),
+    }).catch(() => {});
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/wallet/sync')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { ok?: boolean; bills?: WalletBill[]; winnings?: WalletWinning[] } | null) => {
+        if (!active || !payload?.ok) return;
+        const cloudBills = Array.isArray(payload.bills) ? payload.bills : [];
+        const cloudWinnings = Array.isArray(payload.winnings) ? payload.winnings : [];
+        if (cloudBills.length > 0 || cloudWinnings.length > 0) {
+          setBills(cloudBills);
+          setWinnings(cloudWinnings);
+          saveJson(BILLS_KEY, cloudBills);
+          saveJson(WINNINGS_KEY, cloudWinnings);
+        } else {
+          const localBills = loadJson<WalletBill[]>(BILLS_KEY, []);
+          const localWinnings = loadJson<WalletWinning[]>(WINNINGS_KEY, []);
+          if (localBills.length > 0 || localWinnings.length > 0) {
+            syncWalletToCloud(localBills, localWinnings);
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const persistBills = (next: WalletBill[]) => {
     setBills(next);
     saveJson(BILLS_KEY, next);
+    syncWalletToCloud(next, winnings);
   };
 
   const persistWinnings = (next: WalletWinning[]) => {
     setWinnings(next);
     saveJson(WINNINGS_KEY, next);
+    syncWalletToCloud(bills, next);
   };
 
   const stats = useMemo(() => {
