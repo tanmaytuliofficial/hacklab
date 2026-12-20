@@ -98,7 +98,7 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // If user already has an active Supabase session on the HackLab portal, redirect immediately
+  // If user already has an active Supabase session on the HackLab portal, redirect immediately (fast, with hard timeout)
   useEffect(() => {
     if (!validRedirect || !isSupabaseConfigured || !supabase) {
       setCheckingSession(false);
@@ -107,24 +107,52 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
 
     let mounted = true;
     const client = supabase;
-    client.auth.getSession().then(async ({ data: { session } }) => {
-      if (!mounted) return;
-      if (session?.access_token && session?.refresh_token) {
-        const { data } = await client.auth.refreshSession();
+    const finish = () => {
+      if (mounted) setCheckingSession(false);
+    };
+
+    // Never leave the user stuck on the spinner for more than 1.8s
+    const timeoutId = window.setTimeout(finish, 1800);
+
+    (async () => {
+      try {
+        const { data: { session } } = await client.auth.getSession();
         if (!mounted) return;
-        const freshSession = data.session;
-        if (freshSession?.access_token && freshSession?.refresh_token) {
-          window.location.replace(
-            buildCallbackUrl(validRedirect, freshSession.access_token, freshSession.refresh_token)
-          );
-          return;
+
+        if (session?.access_token && session?.refresh_token) {
+          const expiresAtMs = session.expires_at ? session.expires_at * 1000 : 0;
+          const isStillFresh = expiresAtMs === 0 || expiresAtMs - Date.now() > 30_000;
+
+          if (isStillFresh) {
+            window.clearTimeout(timeoutId);
+            window.location.replace(
+              buildCallbackUrl(validRedirect, session.access_token, session.refresh_token)
+            );
+            return;
+          }
+
+          const { data } = await client.auth.refreshSession();
+          if (!mounted) return;
+          const freshSession = data.session;
+          if (freshSession?.access_token && freshSession?.refresh_token) {
+            window.clearTimeout(timeoutId);
+            window.location.replace(
+              buildCallbackUrl(validRedirect, freshSession.access_token, freshSession.refresh_token)
+            );
+            return;
+          }
         }
+      } catch {
+        // Fall through to login form immediately on any session check/refresh error
+      } finally {
+        window.clearTimeout(timeoutId);
+        finish();
       }
-      setCheckingSession(false);
-    });
+    })();
 
     return () => {
       mounted = false;
+      window.clearTimeout(timeoutId);
     };
   }, [validRedirect]);
 
