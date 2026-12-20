@@ -132,8 +132,6 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'announcements', label: 'Announcements', icon: Bell },
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
     { id: 'wallet', label: 'Wallet', icon: Coins },
-    { id: 'profile', label: 'Edit Profile', icon: User },
-    { id: 'member-settings', label: 'Settings', icon: Settings },
   ];
 
   // Management Nav items (gated by RBAC)
@@ -243,6 +241,17 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
                 >
                   <User className="w-3.5 h-3.5 text-[#FFFFFF]" />
                   <span>Edit Profile</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    handleSelectTab('member-settings');
+                    setUserMenuOpen(false);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl text-left text-xs text-white hover:bg-white/[0.06] flex items-center gap-2 cursor-pointer"
+                >
+                  <Settings className="w-3.5 h-3.5 text-[#38BDF8]" />
+                  <span>Settings</span>
                 </button>
 
                 <button
