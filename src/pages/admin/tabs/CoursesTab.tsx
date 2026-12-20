@@ -387,7 +387,7 @@ export const CoursesTab: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-white">Courses &amp; Lectures</h2>
+          <h2 className="text-2xl font-extrabold text-white">Learn by HackLab</h2>
           <p className="text-xs text-[#9CA3AF] mt-0.5">
             Watch YouTube lectures and earn <strong className="text-[#38BDF8]">+10 Hack Points</strong> for every lecture completed.
           </p>

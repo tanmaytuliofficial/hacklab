@@ -157,7 +157,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
   // Workspace Nav items (visible to all members)
   const workspaceItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'courses', label: 'Courses & Lectures', icon: PlayCircle },
+    { id: 'courses', label: 'Learn by HackLab', icon: PlayCircle },
     { id: 'id-card', label: 'ID Card', icon: CreditCard },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'apps', label: 'Apps', icon: AppWindow },
