@@ -42,7 +42,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ onNavigateTab }) => {
         <div className="space-y-2 relative z-10">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FFFFFF]/15 text-[#FFFFFF] border border-[#FFFFFF]/30 font-bold">
-              {currentUser?.role}
+              {currentUser?.role?.replace(/_/g, ' ')}
             </span>
             <span className="text-xs text-[#9CA3AF] font-mono">
               ID: {currentUser?.memberId}

@@ -159,7 +159,7 @@ export const MemberSettingsTab: React.FC = () => {
           <div className="flex items-center gap-2 text-xs font-mono text-[#38BDF8]">
             <Shield className="w-3.5 h-3.5" />
             <span>
-              {currentUser.memberId} • {currentUser.role}
+              {currentUser.memberId} • {currentUser.role.replace(/_/g, ' ')}
             </span>
           </div>
           <p className="text-xs text-[#9CA3AF]">{currentUser.email}</p>

@@ -235,7 +235,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-mono">
             <Shield className="w-3.5 h-3.5 text-[#38BDF8]" />
             <span className="hidden md:inline text-[#9CA3AF]">Role:</span>
-            <span className="font-bold text-white">{role}</span>
+            <span className="font-bold text-white">{role.replace(/_/g, ' ')}</span>
           </div>
 
           {/* User profile dropdown button */}
