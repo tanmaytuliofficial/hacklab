@@ -100,7 +100,7 @@ export const MemberProfileTab: React.FC = () => {
             </span>
           </div>
 
-          <div className="px-6 pb-6 -mt-12 space-y-4">
+          <div className="relative z-10 px-6 pb-6 -mt-12 space-y-4">
             <div className="flex items-end justify-between gap-3">
               <img
                 src={avatarUrl || currentUser.avatarUrl}
