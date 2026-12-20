@@ -163,7 +163,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'apps', label: 'Apps', icon: AppWindow },
     { id: 'announcements', label: 'Announcements', icon: Bell },
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
-    { id: 'wallet', label: 'Wallet', icon: Coins },
+    { id: 'wallet', label: 'Wallet by HackLab', icon: Coins },
     { id: 'my-activity', label: 'My Activity', icon: Activity },
   ];
 
