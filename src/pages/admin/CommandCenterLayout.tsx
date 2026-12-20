@@ -61,6 +61,7 @@ import { MailServiceTab } from './tabs/MailServiceTab';
 import { AppsTab } from './tabs/AppsTab';
 import { MemberSettingsTab } from './tabs/MemberSettingsTab';
 import { LeaderboardTab } from './tabs/LeaderboardTab';
+import { MyActivityTab } from './tabs/MyActivityTab';
 
 interface CommandCenterLayoutProps {
   onBackToHome: () => void;
@@ -132,6 +133,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     { id: 'announcements', label: 'Announcements', icon: Bell },
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
     { id: 'wallet', label: 'Wallet', icon: Coins },
+    { id: 'my-activity', label: 'My Activity', icon: Activity },
   ];
 
   // Management Nav items (gated by RBAC)
@@ -385,6 +387,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
             {activeTab === 'announcements' && <AnnouncementsTab />}
             {activeTab === 'leaderboard' && <LeaderboardTab />}
             {activeTab === 'wallet' && <RewardsWalletTab />}
+            {activeTab === 'my-activity' && <MyActivityTab />}
             {activeTab === 'member-settings' && <MemberSettingsTab />}
             {activeTab === 'members' && canManageContent && <MemberManagementTab />}
             {activeTab === 'mail' && canManageContent && <MailServiceTab />}
