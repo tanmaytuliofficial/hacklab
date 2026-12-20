@@ -46,7 +46,11 @@ export const MyActivityTab: React.FC = () => {
     if (!currentUser) return;
     setLoading(true);
     try {
-      const res = await fetch('/api/activity');
+      const res = await fetch('/api/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'fetch' }),
+      });
       if (res.ok) {
         const data = (await res.json()) as {
           ok?: boolean;

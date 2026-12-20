@@ -143,6 +143,53 @@ export const ActivityLogsTab: React.FC = () => {
     return matchesSearch && matchesModule;
   });
 
+  const analytics = useMemo(() => {
+    const now = Date.now();
+    const onlineCount = memberRows.filter(
+      (r) => r.lastActiveAt && now - new Date(r.lastActiveAt).getTime() < 120_000
+    ).length;
+    const activeTodayCount = memberRows.filter(
+      (r) => r.lastActiveAt && now - new Date(r.lastActiveAt).getTime() < 86_400_000
+    ).length;
+    const totalSeconds = memberRows.reduce((acc, r) => acc + r.totalSeconds, 0);
+    const totalLectures = memberRows.reduce((acc, r) => acc + r.lecturesCount, 0);
+
+    const topByTime = [...memberRows]
+      .sort((a, b) => b.totalSeconds - a.totalSeconds)
+      .slice(0, 6);
+    const maxSec = Math.max(60, ...topByTime.map((r) => r.totalSeconds));
+
+    // Daily events for last 14 days
+    const countsByDay: Record<string, number> = {};
+    for (const log of combinedFeed) {
+      const k = String(log.timestamp || '').slice(0, 10);
+      if (k) countsByDay[k] = (countsByDay[k] || 0) + 1;
+    }
+    const last14: Array<{ date: string; day: string; count: number }> = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = d.toISOString().slice(0, 10);
+      last14.push({
+        date: k,
+        day: d.toLocaleDateString('en-US', { day: 'numeric' }),
+        count: countsByDay[k] || 0,
+      });
+    }
+    const maxDayCount = Math.max(5, ...last14.map((d) => d.count));
+
+    return {
+      onlineCount,
+      activeTodayCount,
+      totalSeconds,
+      totalLectures,
+      topByTime,
+      maxSec,
+      last14,
+      maxDayCount,
+    };
+  }, [memberRows, combinedFeed]);
+
   const modules = ['all', ...Array.from(new Set(combinedFeed.map((l) => l.module)))];
 
   return (
@@ -164,6 +211,121 @@ export const ActivityLogsTab: React.FC = () => {
           <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{loading ? 'Syncing...' : 'Refresh Activity'}</span>
         </button>
+      </div>
+
+      {/* Executive KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
+            <span>Online Now</span>
+            <Users className="w-4 h-4 text-[#38BDF8]" />
+          </div>
+          <p className="text-2xl font-extrabold text-white tabular-nums">{analytics.onlineCount}</p>
+          <p className="text-[11px] font-mono text-[#38BDF8]">
+            {analytics.activeTodayCount} active today
+          </p>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
+            <span>Total Team Time</span>
+            <Clock className="w-4 h-4 text-[#38BDF8]" />
+          </div>
+          <p className="text-2xl font-extrabold text-white tabular-nums">
+            {formatDuration(analytics.totalSeconds)}
+          </p>
+          <p className="text-[11px] font-mono text-[#9CA3AF]">
+            Across {memberRows.length} members
+          </p>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
+            <span>Lectures Watched</span>
+            <PlayCircle className="w-4 h-4 text-[#38BDF8]" />
+          </div>
+          <p className="text-2xl font-extrabold text-white tabular-nums">
+            {analytics.totalLectures}
+          </p>
+          <p className="text-[11px] font-mono text-[#9CA3AF]">Learn by HackLab completions</p>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#9CA3AF]">
+            <span>Logged Events</span>
+            <Activity className="w-4 h-4 text-[#38BDF8]" />
+          </div>
+          <p className="text-2xl font-extrabold text-white tabular-nums">{combinedFeed.length}</p>
+          <p className="text-[11px] font-mono text-[#9CA3AF]">Audit &amp; point events</p>
+        </div>
+      </div>
+
+      {/* Graphs Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Top Builders by Dashboard Time */}
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] space-y-3.5">
+          <div>
+            <h3 className="text-sm font-bold text-white">Top Builders by Time Logged</h3>
+            <p className="text-[11px] text-[#9CA3AF]">Who spent the most time active on the portal.</p>
+          </div>
+          <div className="space-y-3">
+            {analytics.topByTime.map((row) => {
+              const pct = row.totalSeconds > 0 ? Math.max(4, Math.round((row.totalSeconds / analytics.maxSec) * 100)) : 2;
+              return (
+                <div key={row.user.id} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-white truncate">
+                      {row.user.fullName}{' '}
+                      <span className="text-[10px] font-mono text-[#9CA3AF] font-normal">
+                        {row.user.memberId}
+                      </span>
+                    </span>
+                    <span className="font-mono text-[#38BDF8] text-[11px] shrink-0">
+                      {formatDuration(row.totalSeconds)}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/[0.05] overflow-hidden">
+                    <div
+                      style={{ width: `${pct}%` }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#0055FF] to-[#38BDF8] transition-all duration-500"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 14-Day Team Activity Bar Graph */}
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#090B10] flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-bold text-white">Daily Team Activity (Last 14 Days)</h3>
+            <p className="text-[11px] text-[#9CA3AF]">Total actions &amp; sessions logged per day.</p>
+          </div>
+          <div className="h-40 flex items-end gap-2">
+            {analytics.last14.map((d) => {
+              const pct = d.count > 0 ? Math.max(8, Math.round((d.count / analytics.maxDayCount) * 100)) : 4;
+              return (
+                <div key={d.date} className="flex-1 h-full flex flex-col items-center justify-end gap-1 group">
+                  <span className="text-[9px] font-mono text-[#38BDF8] opacity-0 group-hover:opacity-100 transition-opacity">
+                    {d.count}
+                  </span>
+                  <div className="w-full flex-1 flex items-end justify-center">
+                    <div
+                      style={{ height: `${pct}%` }}
+                      className={`w-full max-w-[20px] rounded-t transition-all ${
+                        d.count > 0
+                          ? 'bg-gradient-to-t from-[#0055FF] to-[#38BDF8] group-hover:brightness-110'
+                          : 'bg-white/[0.06]'
+                      }`}
+                    />
+                  </div>
+                  <span className="text-[9px] font-mono text-[#9CA3AF]">{d.day}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Sub-Tabs */}
