@@ -67,6 +67,37 @@ interface CommandCenterLayoutProps {
   onBackToHome: () => void;
 }
 
+function getTabFromPath(): string {
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  if (cleanPath === '/editprofile' || cleanPath === '/team/editprofile') return 'profile';
+  if (cleanPath === '/settings' || cleanPath === '/team/settings') return 'member-settings';
+  if (cleanPath === '/admin-settings' || cleanPath === '/team/admin-settings') return 'settings';
+  if (cleanPath.startsWith('/team/')) {
+    return cleanPath.slice('/team/'.length) || 'overview';
+  }
+  const shortcuts: Record<string, string> = {
+    '/my-activity': 'my-activity',
+    '/leaderboard': 'leaderboard',
+    '/id-card': 'id-card',
+    '/wallet': 'wallet',
+    '/courses': 'courses',
+    '/mail': 'mail',
+    '/applications': 'applications',
+    '/divisions': 'divisions',
+    '/logs': 'logs',
+    '/cms': 'cms',
+  };
+  return shortcuts[cleanPath] || 'overview';
+}
+
+function getPathForTab(tabId: string): string {
+  if (tabId === 'overview') return '/team';
+  if (tabId === 'profile') return '/team/editprofile';
+  if (tabId === 'member-settings') return '/team/settings';
+  if (tabId === 'settings') return '/team/admin-settings';
+  return `/team/${tabId}`;
+}
+
 export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBackToHome }) => {
   const {
     currentUser,
@@ -81,7 +112,7 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     logout,
   } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [activeTab, setActiveTab] = useState<string>(() => getTabFromPath());
   const { isDark, toggleTheme } = useTheme();
   const { canInstall, triggerInstall } = usePwaInstall();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -151,8 +182,18 @@ export const CommandCenterLayout: React.FC<CommandCenterLayoutProps> = ({ onBack
     ...(canManageSystem ? [{ id: 'settings', label: 'Admin Settings', icon: Settings }] : []),
   ];
 
+  React.useEffect(() => {
+    const onPop = () => setActiveTab(getTabFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const handleSelectTab = (tabId: string) => {
     setActiveTab(tabId);
+    const nextPath = getPathForTab(tabId);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
     setMobileSidebarOpen(false);
     mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };

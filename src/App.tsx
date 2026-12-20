@@ -28,10 +28,32 @@ import { LoginGateTransition } from './components/auth/LoginGateTransition';
 import { SsoPage } from './pages/auth/SsoPage';
 import { CommandCenterLayout } from './pages/admin/CommandCenterLayout';
 
+const COMMAND_CENTER_SHORTCUTS = new Set([
+  '/editprofile',
+  '/settings',
+  '/my-activity',
+  '/leaderboard',
+  '/id-card',
+  '/wallet',
+  '/courses',
+  '/mail',
+  '/applications',
+  '/divisions',
+  '/logs',
+  '/cms',
+  '/admin-settings',
+]);
+
 function isCommandCenterRoute(): boolean {
   const cleanPath = window.location.pathname.replace(/\/+$/, '');
   const hash = window.location.hash;
-  return cleanPath === '/team' || hash === '#/team' || hash === '#command-center';
+  return (
+    cleanPath === '/team' ||
+    cleanPath.startsWith('/team/') ||
+    COMMAND_CENTER_SHORTCUTS.has(cleanPath) ||
+    hash === '#/team' ||
+    hash === '#command-center'
+  );
 }
 
 function isSsoRoute(): boolean {
