@@ -361,6 +361,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUserId(profile.id);
       setCurrentUser(profile);
       localStorage.setItem(AUTH_USER_KEY, profile.id);
+      fetch('/api/auth/login-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          email: profile.email,
+          fullName: profile.fullName,
+          appName: 'HackLab Command Center',
+        }),
+      }).catch(() => {});
       success(`Welcome back, ${profile.fullName}`, `Logged in as ${profile.designation}`);
       return { success: true, message: 'Authenticated successfully' };
     }
@@ -419,6 +429,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUserId(profile.id);
       setCurrentUser(profile);
       localStorage.setItem(AUTH_USER_KEY, profile.id);
+      fetch('/api/auth/login-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          email: profile.email,
+          fullName: profile.fullName,
+          appName: 'HackLab Command Center',
+        }),
+      }).catch(() => {});
       success(`Welcome back, ${profile.fullName}`, `Logged in as ${profile.designation}`);
       return { success: true, message: 'Authenticated successfully' };
     } catch {

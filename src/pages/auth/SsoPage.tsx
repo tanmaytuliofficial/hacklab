@@ -219,6 +219,21 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
           return;
         }
 
+        if (data.session.user?.email) {
+          fetch('/api/auth/login-alert', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              email: data.session.user.email,
+              fullName:
+                (data.session.user.user_metadata?.full_name as string | undefined) ||
+                (data.session.user.user_metadata?.name as string | undefined),
+              appName: `${appName} (via HackLab SSO)`,
+            }),
+          }).catch(() => {});
+        }
+
         window.location.replace(
           buildCallbackUrl(
             validRedirect,
