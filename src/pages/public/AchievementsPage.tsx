@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DataService } from '../../services/dataService';
 import { Achievement, Hackathon } from '../../types';
+import { AchievementFlexModal } from '../../components/common/AchievementFlexModal';
 import {
   Trophy,
   Award,
@@ -11,6 +12,7 @@ import {
   Medal,
   Users,
   CheckCircle2,
+  Share2,
 } from 'lucide-react';
 
 interface AchievementsPageProps {
@@ -24,6 +26,7 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
 
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [previewPhoto, setPreviewPhoto] = useState<{ url: string; title: string } | null>(null);
+  const [shareAchievement, setShareAchievement] = useState<Achievement | null>(null);
 
   const filteredAchievements = achievements.filter((a) => {
     if (activeCategory === 'all') return true;
@@ -146,12 +149,26 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
                   </div>
                 </div>
 
-                {ach.memberNames && ach.memberNames.length > 0 && (
-                  <div className="px-6 py-3.5 border-t border-white/[0.07] text-[11px] text-[#9CA3AF] truncate">
-                    <span className="text-white/40">Builders: </span>
-                    <span className="text-white/80">{ach.memberNames.join(', ')}</span>
+                <div className="px-6 py-3.5 border-t border-white/[0.07] flex items-center justify-between gap-3">
+                  <div className="text-[11px] text-[#9CA3AF] truncate min-w-0">
+                    {ach.memberNames && ach.memberNames.length > 0 ? (
+                      <>
+                        <span className="text-white/40">Builders: </span>
+                        <span className="text-white/80">{ach.memberNames.join(', ')}</span>
+                      </>
+                    ) : (
+                      <span className="text-white/40 font-mono">HackLab Verified</span>
+                    )}
                   </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setShareAchievement(ach)}
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0055FF]/15 hover:bg-[#0055FF]/25 border border-[#38BDF8]/35 text-[11px] font-bold text-[#38BDF8] transition-colors cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share Card</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -188,6 +205,12 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({ onNavigate }
             </div>
           </div>
         </div>
+      )}
+      {shareAchievement && (
+        <AchievementFlexModal
+          achievement={shareAchievement}
+          onClose={() => setShareAchievement(null)}
+        />
       )}
     </div>
   );
