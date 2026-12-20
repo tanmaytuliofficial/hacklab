@@ -28,6 +28,32 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const AUTH_USER_KEY = 'hacklab_auth_user_id';
+const SESSION_TOKEN_KEY = 'hacklab_session_token';
+
+function createSessionToken(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
+function registerActiveSession(userId: string, email: string): string {
+  const token = createSessionToken();
+  localStorage.setItem(SESSION_TOKEN_KEY, token);
+  fetch('/api/auth/session-lock', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    keepalive: true,
+    body: JSON.stringify({
+      action: 'register',
+      userId,
+      email,
+      sessionToken: token,
+    }),
+  }).catch(() => {});
+  return token;
+}
 
 function normalizeDigits(value: string): string {
   return value.replace(/\D/g, '');
@@ -361,6 +387,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUserId(profile.id);
       setCurrentUser(profile);
       localStorage.setItem(AUTH_USER_KEY, profile.id);
+      registerActiveSession(profile.id, profile.email);
       fetch('/api/auth/login-alert', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -429,6 +456,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUserId(profile.id);
       setCurrentUser(profile);
       localStorage.setItem(AUTH_USER_KEY, profile.id);
+      registerActiveSession(profile.id, profile.email);
       fetch('/api/auth/login-alert', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -482,14 +510,96 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    const token = localStorage.getItem(SESSION_TOKEN_KEY) || '';
+    if (currentUser && token) {
+      fetch('/api/auth/session-lock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          action: 'clear',
+          userId: currentUser.id,
+          email: currentUser.email,
+          sessionToken: token,
+        }),
+      }).catch(() => {});
+    }
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
     setCurrentUserId('');
     setCurrentUser(null);
     localStorage.removeItem(AUTH_USER_KEY);
+    localStorage.removeItem(SESSION_TOKEN_KEY);
     info('Logged out', 'You have been disconnected from HackLab Command Center.');
   };
+
+  // Enforce single active browser session: if this account logs in on another browser, sign out here
+  useEffect(() => {
+    if (!currentUser?.id || !currentUser?.email) return;
+
+    let active = true;
+    const ensureToken = () => {
+      let tok = localStorage.getItem(SESSION_TOKEN_KEY);
+      if (!tok) {
+        tok = registerActiveSession(currentUser.id, currentUser.email);
+      }
+      return tok;
+    };
+
+    const verifySessionLock = async () => {
+      const token = ensureToken();
+      try {
+        const res = await fetch('/api/auth/session-lock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'check',
+            userId: currentUser.id,
+            email: currentUser.email,
+            sessionToken: token,
+          }),
+        });
+        if (!res.ok || !active) return;
+        const payload = (await res.json()) as { valid?: boolean };
+        if (payload.valid === false && active) {
+          if (isSupabaseConfigured && supabase) {
+            await supabase.auth.signOut().catch(() => {});
+          }
+          setCurrentUserId('');
+          setCurrentUser(null);
+          localStorage.removeItem(AUTH_USER_KEY);
+          localStorage.removeItem(SESSION_TOKEN_KEY);
+          info(
+            'Signed out from another browser',
+            'Your HackLab account was just logged in on another browser or device.'
+          );
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    };
+
+    const intervalId = window.setInterval(verifySessionLock, 20_000);
+    const onFocus = () => {
+      void verifySessionLock();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void verifySessionLock();
+      }
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [currentUser?.id, currentUser?.email, info]);
 
   const updateCurrentUserProfile = (updates: Partial<UserProfile>): boolean => {
     if (!currentUser) return false;
