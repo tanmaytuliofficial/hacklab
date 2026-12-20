@@ -280,7 +280,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
                 Hack Points: <strong className="text-white">{selectedMember.points} pts</strong>
               </span>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {selectedMember.githubUrl && (
                   <a
                     href={selectedMember.githubUrl}
@@ -301,6 +301,27 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onNavigate }) => {
                   >
                     <Linkedin className="w-3.5 h-3.5" />
                     <span>LinkedIn</span>
+                  </a>
+                )}
+                {selectedMember.instagramUrl && (
+                  <a
+                    href={selectedMember.instagramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 text-xs text-white font-medium flex items-center gap-1.5 transition-colors"
+                  >
+                    <Instagram className="w-3.5 h-3.5" />
+                    <span>Instagram</span>
+                  </a>
+                )}
+                {selectedMember.portfolioUrl && (
+                  <a
+                    href={selectedMember.portfolioUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-[#0055FF]/15 hover:bg-[#0055FF]/25 border border-[#38BDF8]/30 text-xs text-[#38BDF8] font-medium flex items-center gap-1.5 transition-colors"
+                  >
+                    <span>Portfolio</span>
                   </a>
                 )}
               </div>

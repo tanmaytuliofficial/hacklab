@@ -181,15 +181,22 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       }
     }
 
-    // Persist social links in website_content (`member_socials`) so fields not in profiles schema (e.g. instagram_url) never get lost
-    const hasSocialUpdate =
+    // Persist social links and editable profile metadata in website_content (`member_socials`) so fields not in profiles schema (e.g. instagram_url, college, course, year) never get lost
+    const hasExtraProfileUpdate =
       body.githubUrl !== undefined ||
       body.linkedinUrl !== undefined ||
       body.instagramUrl !== undefined ||
       body.twitterUrl !== undefined ||
-      body.portfolioUrl !== undefined;
+      body.portfolioUrl !== undefined ||
+      body.college !== undefined ||
+      body.course !== undefined ||
+      body.year !== undefined ||
+      body.phone !== undefined ||
+      body.bio !== undefined ||
+      body.skills !== undefined ||
+      body.username !== undefined;
 
-    if (hasSocialUpdate && (authUserId || body.email)) {
+    if (hasExtraProfileUpdate && (authUserId || body.email)) {
       try {
         const socialsRes = await fetch(
           `${supabaseUrl}/rest/v1/website_content?key=eq.member_socials&select=content`,
@@ -200,10 +207,10 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
             },
           }
         );
-        let socialsMap: Record<string, Record<string, string | null>> = {};
+        let socialsMap: Record<string, Record<string, unknown>> = {};
         if (socialsRes.ok) {
           const rows = (await socialsRes.json()) as Array<{
-            content?: Record<string, Record<string, string | null>>;
+            content?: Record<string, Record<string, unknown>>;
           }>;
           if (rows[0]?.content && typeof rows[0].content === 'object') {
             socialsMap = rows[0].content;
@@ -218,6 +225,13 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
           ...(body.instagramUrl !== undefined ? { instagram_url: body.instagramUrl || null } : {}),
           ...(body.twitterUrl !== undefined ? { twitter_url: body.twitterUrl || null } : {}),
           ...(body.portfolioUrl !== undefined ? { portfolio_url: body.portfolioUrl || null } : {}),
+          ...(body.college !== undefined ? { college: body.college || null } : {}),
+          ...(body.course !== undefined ? { course: body.course || null } : {}),
+          ...(body.year !== undefined ? { year: body.year || null } : {}),
+          ...(body.phone !== undefined ? { phone: body.phone || null } : {}),
+          ...(body.bio !== undefined ? { bio: body.bio || null } : {}),
+          ...(body.skills !== undefined ? { skills: body.skills } : {}),
+          ...(body.username !== undefined ? { username: body.username || null } : {}),
         };
         await fetch(`${supabaseUrl}/rest/v1/website_content`, {
           method: 'POST',
