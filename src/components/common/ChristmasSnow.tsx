@@ -312,43 +312,19 @@ export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
       {phase !== 'idle' && (
         <div
           onClick={dismissIntro}
-          className={`fixed inset-0 z-[55] flex items-center justify-center transition-opacity duration-700 ${
-            phase === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
+          className={`fixed top-20 left-1/2 -translate-x-1/2 z-[55] transition-all duration-500 ${
+            phase === 'wish'
+              ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+              : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
           }`}
         >
-          <div
-            className="flex flex-col items-center gap-3 select-none"
-            style={{
-              transform:
-                phase === 'enter'
-                  ? 'translate(-45vw, -22vh) scale(0.55) rotate(-12deg)'
-                  : phase === 'wish'
-                  ? 'translate(0, 0) scale(1) rotate(0deg)'
-                  : 'translate(42vw, 38vh) scale(0.45) rotate(14deg)',
-              transition:
-                phase === 'exit'
-                  ? 'transform 0.85s cubic-bezier(0.55, 0.055, 0.675, 0.19)'
-                  : 'transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          >
-            <div
-              className={`px-5 py-2.5 rounded-full border border-[#38BDF8]/45 bg-[#090B10]/92 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,85,255,0.4)] text-center transition-all duration-500 ${
-                phase === 'wish' ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-90'
-              }`}
-            >
-              <span className="text-base sm:text-lg font-extrabold bg-gradient-to-r from-white via-[#BAE6FD] to-[#38BDF8] bg-clip-text text-transparent tracking-tight">
-                Merry Christmas!
-              </span>
-              <span className="ml-2 text-[11px] font-mono text-[#9CA3AF]">
-                — HackLab Buddy
-              </span>
-            </div>
-
-            <img
-              src="/santa-buddy.png"
-              alt="Santa HackLab Buddy"
-              className="w-40 h-40 sm:w-52 sm:h-52 object-contain drop-shadow-[0_18px_40px_rgba(0,102,255,0.45)]"
-            />
+          <div className="px-5 py-2.5 rounded-full border border-[#38BDF8]/45 bg-[#090B10]/92 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,85,255,0.4)] text-center select-none">
+            <span className="text-sm sm:text-base font-extrabold bg-gradient-to-r from-white via-[#BAE6FD] to-[#38BDF8] bg-clip-text text-transparent tracking-tight">
+              Merry Christmas!
+            </span>
+            <span className="ml-2 text-[11px] font-mono text-[#9CA3AF]">
+              — HackLab Buddy
+            </span>
           </div>
         </div>
       )}
