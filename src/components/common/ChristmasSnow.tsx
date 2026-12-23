@@ -209,6 +209,29 @@ export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
       };
     });
 
+    const spawnTopBlizzard = () => {
+      const count = Math.min(110, Math.max(60, Math.floor(window.innerWidth / 14)));
+      for (let i = 0; i < count; i++) {
+        burstRef.current.push({
+          x: Math.random() * window.innerWidth,
+          y: -15 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: 2.2 + Math.random() * 4.5,
+          size: 4 + Math.random() * 8.5,
+          alpha: 0.78 + Math.random() * 0.22,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.06,
+          life: 0,
+          maxLife: 130 + Math.random() * 120,
+        });
+      }
+    };
+
+    const onSnowBurst = () => {
+      spawnTopBlizzard();
+    };
+    window.addEventListener('hacklab:snow-burst', onSnowBurst);
+
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
@@ -262,6 +285,7 @@ export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('hacklab:snow-burst', onSnowBurst);
     };
   }, []);
 

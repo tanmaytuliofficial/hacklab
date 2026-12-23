@@ -104,6 +104,22 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
 
   const [pos, setPos] = useState<{ x: number; y: number }>(() => posRef.current);
   const [dragging, setDragging] = useState(false);
+  const [pullingCord, setPullingCord] = useState(false);
+
+  const triggerSnowPull = () => {
+    if (pullingCord) return;
+    setPullingCord(true);
+    window.dispatchEvent(new CustomEvent('hacklab:snow-burst'));
+    window.setTimeout(() => setPullingCord(false), 950);
+  };
+
+  // Every 2 minutes, Santa Buddy pulls the snow wire to drop extra snowfall
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      triggerSnowPull();
+    }, 120_000);
+    return () => window.clearInterval(id);
+  }, []);
   const [tourOpen, setTourOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [reaction, setReaction] = useState<string | null>(null);
@@ -489,29 +505,60 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         </div>
       )}
 
-      {/* Draggable Cute Cloud-Terminal Mascot */}
-      <div
-        ref={buddyRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        style={{
-          transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className={`w-[96px] h-[96px] touch-none ${
-          dragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
-        } drop-shadow-[0_14px_24px_rgba(0,102,255,0.42)]`}
-        title="HackLab Buddy — Drag me around or click for a guided tour!"
-      >
-        <BuddyMascotSvg
-          dragging={dragging}
-          wink={wink}
-          mood={dragging ? 'dizzy' : hovered ? 'love' : mood}
-          wave={hovered || mood === 'happy'}
-        />
+      {/* Draggable Santa HackLab Buddy + Snow Pull-Cord Wire */}
+      <div className="relative flex items-end">
+        {/* Pull-Cord Wire (click anytime or auto-pulled every 2 min) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            triggerSnowPull();
+          }}
+          title="Pull the wire for more snow! ❄️"
+          aria-label="Pull snow cord"
+          className="mr-1 mb-1 flex flex-col items-center cursor-pointer group focus:outline-none"
+        >
+          <span
+            className="block w-[2px] rounded-full bg-gradient-to-b from-white/40 via-[#BAE6FD]/80 to-[#38BDF8] transition-all duration-300"
+            style={{ height: pullingCord ? '58px' : '38px' }}
+          />
+          <span
+            className={`w-5 h-5 rounded-full border border-[#BAE6FD]/70 bg-[#0B1220]/90 flex items-center justify-center text-[10px] shadow-[0_0_12px_rgba(56,189,248,0.6)] transition-transform duration-300 ${
+              pullingCord ? 'scale-125 rotate-180' : 'group-hover:scale-110'
+            }`}
+          >
+            ❄️
+          </span>
+        </button>
+
+        <div
+          ref={buddyRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          style={{
+            transition: dragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transform: pullingCord
+              ? 'translateY(10px) rotate(-10deg) scale(1.06)'
+              : dragging
+              ? 'scale(1.06) rotate(-6deg)'
+              : undefined,
+          }}
+          className={`w-[104px] h-[112px] touch-none flex items-end justify-center ${
+            dragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
+          } drop-shadow-[0_14px_26px_rgba(0,102,255,0.45)]`}
+          title="Santa HackLab Buddy — Drag me around or pull the wire for more snow!"
+        >
+          <img
+            src="/santa-buddy.png"
+            alt="Santa HackLab Buddy"
+            draggable={false}
+            className="w-full h-full object-contain pointer-events-none select-none"
+          />
+        </div>
       </div>
       </div>
     </div>
