@@ -64,7 +64,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [onScrollStageChange]);
 
   const metrics: { value: React.ReactNode; label: string }[] = [
-    { value: `${Math.max(18, Number(cms.stats.activeBuilders) || 0)}+`, label: 'Members' },
+    { value: `${Math.max(30, Number(cms.stats.activeBuilders) || 0)}+`, label: 'Members' },
     { value: `${Math.max(9, hackathons.length)}+`, label: 'Hackathons Participated' },
     { value: `${Math.max(1, Number(cms.stats.hackathonWins) || 0)}+`, label: 'Hackathons Won' },
     { value: `${Math.max(5, Number(cms.stats.openSourceProjects) || 0)}+`, label: 'Projects Built' },
