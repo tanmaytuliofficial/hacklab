@@ -7,6 +7,7 @@ import { DataService } from './services/dataService';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HackLabBuddy } from './components/common/HackLabBuddy';
+import { ChristmasSnow } from './components/common/ChristmasSnow';
 
 // Public Pages
 import { HomePage, HomeScrollStage } from './pages/public/HomePage';
@@ -309,6 +310,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <MainApp />
+          <ChristmasSnow />
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
