@@ -107,18 +107,23 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
   const [pullingCord, setPullingCord] = useState(false);
 
   const triggerSnowPull = () => {
-    if (pullingCord) return;
     setPullingCord(true);
     window.dispatchEvent(new CustomEvent('hacklab:snow-burst'));
     window.setTimeout(() => setPullingCord(false), 950);
   };
 
-  // Every 2 minutes, Santa Buddy pulls the snow wire to drop extra snowfall
+  // Santa Buddy autonomously hops over and presses the snow button (first time after 15s, then every 2 min)
   useEffect(() => {
+    const firstId = window.setTimeout(() => {
+      triggerSnowPull();
+    }, 15_000);
     const id = window.setInterval(() => {
       triggerSnowPull();
     }, 120_000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(firstId);
+      window.clearInterval(id);
+    };
   }, []);
   const [tourOpen, setTourOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -505,31 +510,27 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         </div>
       )}
 
-      {/* Draggable Santa HackLab Buddy + Snow Pull-Cord Wire */}
-      <div className="relative flex items-end">
-        {/* Pull-Cord Wire (click anytime or auto-pulled every 2 min) */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            triggerSnowPull();
-          }}
-          title="Pull the wire for more snow! ❄️"
-          aria-label="Pull snow cord"
-          className="mr-1 mb-1 flex flex-col items-center cursor-pointer group focus:outline-none"
+      {/* Draggable Santa HackLab Buddy + Autonomous Snow Button (only Buddy presses it!) */}
+      <div className="relative flex items-end gap-1.5">
+        {/* Mini Tactile Snow Button (pointer-events-none: public cannot click it, only Buddy presses it) */}
+        <div
+          aria-hidden="true"
+          className="relative mb-2 flex flex-col items-center pointer-events-none select-none"
         >
+          {/* Shockwave ring when Buddy presses */}
+          {pullingCord && (
+            <span className="absolute -inset-2 rounded-full border-2 border-[#38BDF8] animate-ping opacity-80" />
+          )}
+          {/* Button cap */}
           <span
-            className="block w-[2px] rounded-full bg-gradient-to-b from-white/40 via-[#BAE6FD]/80 to-[#38BDF8] transition-all duration-300"
-            style={{ height: pullingCord ? '58px' : '38px' }}
+            className="block w-5 h-2.5 rounded-t-full border border-[#BAE6FD]/80 bg-gradient-to-b from-[#38BDF8] to-[#0055FF] shadow-[0_0_12px_rgba(56,189,248,0.65)] transition-transform duration-200"
+            style={{
+              transform: pullingCord ? 'translateY(4px) scaleX(1.08)' : 'translateY(0)',
+            }}
           />
-          <span
-            className={`w-5 h-5 rounded-full border border-[#BAE6FD]/70 bg-[#0B1220]/90 flex items-center justify-center text-[10px] shadow-[0_0_12px_rgba(56,189,248,0.6)] transition-transform duration-300 ${
-              pullingCord ? 'scale-125 rotate-180' : 'group-hover:scale-110'
-            }`}
-          >
-            ❄️
-          </span>
-        </button>
+          {/* Button base */}
+          <span className="block w-7 h-2 rounded-md bg-[#0B1220] border border-white/20 shadow-md" />
+        </div>
 
         <div
           ref={buddyRef}
@@ -540,9 +541,9 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           style={{
-            transition: dragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: dragging ? 'none' : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
             transform: pullingCord
-              ? 'translateY(10px) rotate(-10deg) scale(1.06)'
+              ? 'translate(-12px, 8px) rotate(-14deg) scale(1.06)'
               : dragging
               ? 'scale(1.06) rotate(-6deg)'
               : undefined,
@@ -550,7 +551,7 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
           className={`w-[104px] h-[112px] touch-none flex items-end justify-center ${
             dragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
           } drop-shadow-[0_14px_26px_rgba(0,102,255,0.45)]`}
-          title="Santa HackLab Buddy — Drag me around or pull the wire for more snow!"
+          title="Santa HackLab Buddy — Drag me around!"
         >
           <img
             src="/santa-buddy.png"
