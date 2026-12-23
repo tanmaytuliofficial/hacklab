@@ -106,10 +106,12 @@ export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
     }
   });
   const [phase, setPhase] = useState<'idle' | 'enter' | 'wish' | 'exit'>('idle');
+  const startedRef = useRef(false);
 
   // Fire Santa Buddy intro when user scrolls into "What is HackLab" section
   useEffect(() => {
-    if (!triggerIntro || introPlayed || phase !== 'idle') return;
+    if (!triggerIntro || introPlayed || startedRef.current) return;
+    startedRef.current = true;
 
     setPhase('enter');
 
@@ -137,7 +139,7 @@ export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
     const t1 = window.setTimeout(() => {
       setPhase('wish');
       spawnBurst(65);
-    }, 550);
+    }, 150);
 
     const t2 = window.setTimeout(() => {
       spawnBurst(55);
@@ -163,7 +165,7 @@ export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
       window.clearTimeout(t3);
       window.clearTimeout(t4);
     };
-  }, [triggerIntro, introPlayed, phase]);
+  }, [triggerIntro, introPlayed]);
 
   // Real crystalline & soft bokeh snowfall canvas (60fps, never blocks clicks)
   useEffect(() => {
