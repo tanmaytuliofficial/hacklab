@@ -300,6 +300,10 @@ function MainApp() {
                 }[currentPage] ?? 'Welcome to HackLab! Drag me around.'),
         }}
       />
+      <ChristmasSnow
+        active={currentPage !== 'home' || homeScrollStage !== 'hero'}
+        triggerIntro={currentPage === 'home' && homeScrollStage === 'about'}
+      />
     </div>
   );
 }
@@ -310,7 +314,6 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <MainApp />
-          <ChristmasSnow />
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

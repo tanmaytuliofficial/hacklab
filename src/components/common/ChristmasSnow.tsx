@@ -1,16 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const INTRO_KEY = 'hacklab_xmas_intro_v1';
+const INTRO_KEY = 'hacklab_xmas_about_intro_v2';
 
-interface Flake {
+interface ChristmasSnowProps {
+  /** Whether ambient snowfall should be active (false while on Hero video). */
+  active?: boolean;
+  /** True when user enters the "What is HackLab" section on Home. */
+  triggerIntro?: boolean;
+}
+
+interface RealFlake {
   x: number;
   y: number;
-  r: number;
+  size: number;
   vx: number;
   vy: number;
   opacity: number;
   wobble: number;
   wobbleSpeed: number;
+  rot: number;
+  rotSpeed: number;
+  kind: 'crystal' | 'bokeh';
 }
 
 interface BurstFlake {
@@ -18,68 +28,134 @@ interface BurstFlake {
   y: number;
   vx: number;
   vy: number;
-  r: number;
+  size: number;
   alpha: number;
+  rot: number;
+  rotSpeed: number;
   life: number;
   maxLife: number;
 }
 
-export const ChristmasSnow: React.FC = () => {
+function drawCrystal(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rot: number,
+  alpha: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.strokeStyle = `rgba(235, 246, 255, ${alpha})`;
+  ctx.lineWidth = Math.max(0.7, r * 0.14);
+  ctx.lineCap = 'round';
+
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -r);
+    ctx.stroke();
+
+    // Small crystalline side branches
+    const branchAt = r * 0.58;
+    const branchLen = r * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(0, -branchAt);
+    ctx.lineTo(-branchLen * 0.72, -branchAt - branchLen * 0.65);
+    ctx.moveTo(0, -branchAt);
+    ctx.lineTo(branchLen * 0.72, -branchAt - branchLen * 0.65);
+    ctx.stroke();
+
+    ctx.rotate(Math.PI / 3);
+  }
+  ctx.restore();
+}
+
+function drawBokehFlake(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  alpha: number
+) {
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+  grad.addColorStop(0.35, `rgba(225, 242, 255, ${alpha * 0.65})`);
+  grad.addColorStop(1, 'rgba(200, 232, 255, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+export const ChristmasSnow: React.FC<ChristmasSnowProps> = ({
+  active = true,
+  triggerIntro = false,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const burstRef = useRef<BurstFlake[]>([]);
-  const [phase, setPhase] = useState<'enter' | 'wish' | 'exit' | 'done'>(() => {
+  const activeRef = useRef(active);
+  activeRef.current = active;
+
+  const [introPlayed, setIntroPlayed] = useState<boolean>(() => {
     try {
-      return sessionStorage.getItem(INTRO_KEY) ? 'done' : 'enter';
+      return Boolean(sessionStorage.getItem(INTRO_KEY));
     } catch {
-      return 'enter';
+      return false;
     }
   });
+  const [phase, setPhase] = useState<'idle' | 'enter' | 'wish' | 'exit'>('idle');
 
-  // Trigger intro timeline once per session
+  // Fire Santa Buddy intro when user scrolls into "What is HackLab" section
   useEffect(() => {
-    if (phase === 'done') return;
+    if (!triggerIntro || introPlayed || phase !== 'idle') return;
 
-    const spawnBurst = () => {
+    setPhase('enter');
+
+    const spawnBurst = (count: number) => {
       const cx = window.innerWidth * 0.5;
-      const cy = window.innerHeight * 0.44;
-      const count = Math.min(120, Math.max(70, Math.floor(window.innerWidth / 12)));
+      const cy = window.innerHeight * 0.45;
       for (let i = 0; i < count; i++) {
-        const angle = (Math.random() - 0.5) * Math.PI * 1.9;
-        const speed = 2.2 + Math.random() * 8.5;
+        const angle = (Math.random() - 0.5) * Math.PI * 2;
+        const speed = 2.4 + Math.random() * 9;
         burstRef.current.push({
-          x: cx + (Math.random() - 0.5) * 40,
-          y: cy + (Math.random() - 0.5) * 30,
+          x: cx + (Math.random() - 0.5) * 60,
+          y: cy + (Math.random() - 0.5) * 40,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          r: 1.5 + Math.random() * 4,
-          alpha: 0.7 + Math.random() * 0.3,
+          vy: Math.sin(angle) * speed - 1.8,
+          size: 4 + Math.random() * 9,
+          alpha: 0.78 + Math.random() * 0.22,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.08,
           life: 0,
-          maxLife: 70 + Math.random() * 85,
+          maxLife: 75 + Math.random() * 80,
         });
       }
     };
 
     const t1 = window.setTimeout(() => {
       setPhase('wish');
-      spawnBurst();
+      spawnBurst(65);
     }, 550);
 
     const t2 = window.setTimeout(() => {
-      spawnBurst();
-    }, 1500);
+      spawnBurst(55);
+    }, 1550);
 
     const t3 = window.setTimeout(() => {
       setPhase('exit');
-    }, 3300);
+    }, 3600);
 
     const t4 = window.setTimeout(() => {
-      setPhase('done');
+      setPhase('idle');
+      setIntroPlayed(true);
       try {
         sessionStorage.setItem(INTRO_KEY, '1');
       } catch {
-        // ignore storage errors
+        // ignore
       }
-    }, 4200);
+    }, 4500);
 
     return () => {
       window.clearTimeout(t1);
@@ -87,9 +163,9 @@ export const ChristmasSnow: React.FC = () => {
       window.clearTimeout(t3);
       window.clearTimeout(t4);
     };
-  }, [phase === 'done']);
+  }, [triggerIntro, introPlayed, phase]);
 
-  // Continuous 60fps ambient snowfall + burst particles
+  // Real crystalline & soft bokeh snowfall canvas (60fps, never blocks clicks)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -113,61 +189,67 @@ export const ChristmasSnow: React.FC = () => {
     resize();
     window.addEventListener('resize', resize);
 
-    const flakeCount = Math.min(95, Math.max(45, Math.floor(width / 16)));
-    const flakes: Flake[] = Array.from({ length: flakeCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.9 + Math.random() * 2.8,
-      vx: -0.35 + Math.random() * 0.7,
-      vy: 0.55 + Math.random() * 1.45,
-      opacity: 0.25 + Math.random() * 0.65,
-      wobble: Math.random() * Math.PI * 2,
-      wobbleSpeed: 0.008 + Math.random() * 0.018,
-    }));
+    const flakeCount = Math.min(68, Math.max(32, Math.floor(width / 22)));
+    const flakes: RealFlake[] = Array.from({ length: flakeCount }, (_, idx) => {
+      const isCrystal = idx % 3 === 0;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: isCrystal ? 3.5 + Math.random() * 5.5 : 3.5 + Math.random() * 7.5,
+        vx: -0.4 + Math.random() * 0.8,
+        vy: 0.45 + Math.random() * 1.15,
+        opacity: isCrystal ? 0.35 + Math.random() * 0.45 : 0.25 + Math.random() * 0.45,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: 0.008 + Math.random() * 0.016,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.018,
+        kind: isCrystal ? 'crystal' : 'bokeh',
+      };
+    });
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Ambient falling snow
-      for (const f of flakes) {
-        f.wobble += f.wobbleSpeed;
-        f.x += f.vx + Math.sin(f.wobble) * 0.45;
-        f.y += f.vy;
+      if (activeRef.current) {
+        for (const f of flakes) {
+          f.wobble += f.wobbleSpeed;
+          f.rot += f.rotSpeed;
+          f.x += f.vx + Math.sin(f.wobble) * 0.6;
+          f.y += f.vy;
 
-        if (f.y > height + 8) {
-          f.y = -8;
-          f.x = Math.random() * width;
+          if (f.y > height + 16) {
+            f.y = -16;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 16) f.x = -16;
+          if (f.x < -16) f.x = width + 16;
+
+          if (f.kind === 'crystal') {
+            drawCrystal(ctx, f.x, f.y, f.size, f.rot, f.opacity);
+          } else {
+            drawBokehFlake(ctx, f.x, f.y, f.size, f.opacity);
+          }
         }
-        if (f.x > width + 8) f.x = -8;
-        if (f.x < -8) f.x = width + 8;
-
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(240, 248, 255, ${f.opacity})`;
-        ctx.fill();
       }
 
-      // Snow-burst particles thrown by Buddy
+      // Burst snowflakes thrown by Santa Buddy
       const bursts = burstRef.current;
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i];
         b.life += 1;
         b.x += b.vx;
         b.y += b.vy;
-        b.vy += 0.075; // gentle gravity
+        b.vy += 0.065;
         b.vx *= 0.985;
-        const progress = b.life / b.maxLife;
-        const alpha = b.alpha * (1 - progress);
+        b.rot += b.rotSpeed;
+        const alpha = b.alpha * (1 - b.life / b.maxLife);
 
         if (b.life >= b.maxLife || alpha <= 0.01) {
           bursts.splice(i, 1);
           continue;
         }
 
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(220, 242, 255, ${alpha})`;
-        ctx.fill();
+        drawCrystal(ctx, b.x, b.y, b.size, b.rot, alpha);
       }
 
       rafId = window.requestAnimationFrame(render);
@@ -182,7 +264,8 @@ export const ChristmasSnow: React.FC = () => {
   }, []);
 
   const dismissIntro = () => {
-    setPhase('done');
+    setPhase('idle');
+    setIntroPlayed(true);
     try {
       sessionStorage.setItem(INTRO_KEY, '1');
     } catch {
@@ -192,19 +275,19 @@ export const ChristmasSnow: React.FC = () => {
 
   return (
     <>
-      {/* Ambient Snowfall Canvas (never blocks clicks) */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[25]"
+        className={`pointer-events-none fixed inset-0 z-[25] transition-opacity duration-700 ${
+          active ? 'opacity-100' : 'opacity-0'
+        }`}
       />
 
-      {/* One-time Santa Buddy Snow-Burst Intro */}
-      {phase !== 'done' && (
+      {phase !== 'idle' && (
         <div
           onClick={dismissIntro}
-          className={`fixed inset-0 z-[60] pointer-events-auto flex items-center justify-center transition-opacity duration-700 ${
-            phase === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          className={`fixed inset-0 z-[55] flex items-center justify-center transition-opacity duration-700 ${
+            phase === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
           }`}
         >
           <div
@@ -212,23 +295,22 @@ export const ChristmasSnow: React.FC = () => {
             style={{
               transform:
                 phase === 'enter'
-                  ? 'translate(-45vw, -30vh) scale(0.55) rotate(-14deg)'
+                  ? 'translate(-45vw, -22vh) scale(0.55) rotate(-12deg)'
                   : phase === 'wish'
                   ? 'translate(0, 0) scale(1) rotate(0deg)'
-                  : 'translate(42vw, 38vh) scale(0.45) rotate(16deg)',
+                  : 'translate(42vw, 38vh) scale(0.45) rotate(14deg)',
               transition:
                 phase === 'exit'
                   ? 'transform 0.85s cubic-bezier(0.55, 0.055, 0.675, 0.19)'
                   : 'transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
-            {/* Wish Pill */}
             <div
-              className={`px-5 py-2.5 rounded-full border border-[#38BDF8]/40 bg-[#090B10]/90 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,85,255,0.35)] text-center transition-all duration-500 ${
+              className={`px-5 py-2.5 rounded-full border border-[#38BDF8]/45 bg-[#090B10]/92 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,85,255,0.4)] text-center transition-all duration-500 ${
                 phase === 'wish' ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-90'
               }`}
             >
-              <span className="text-sm sm:text-base font-extrabold bg-gradient-to-r from-white via-[#BAE6FD] to-[#38BDF8] bg-clip-text text-transparent tracking-tight">
+              <span className="text-base sm:text-lg font-extrabold bg-gradient-to-r from-white via-[#BAE6FD] to-[#38BDF8] bg-clip-text text-transparent tracking-tight">
                 Merry Christmas!
               </span>
               <span className="ml-2 text-[11px] font-mono text-[#9CA3AF]">
@@ -236,93 +318,11 @@ export const ChristmasSnow: React.FC = () => {
               </span>
             </div>
 
-            {/* Santa HackLab Buddy SVG */}
-            <svg
-              viewBox="0 0 140 145"
-              className="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_14px_32px_rgba(0,102,255,0.45)]"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {/* Santa Hat */}
-              <path
-                d="M42 36C44 12 66 4 86 10C98 14 106 24 109 36L42 36Z"
-                fill="#EF4444"
-              />
-              <circle cx="111" cy="36" r="8" fill="#FFFFFF" />
-              <rect x="36" y="31" width="68" height="12" rx="6" fill="#FFFFFF" />
-
-              {/* Head Shell */}
-              <path
-                d="M44 45C44 37 52 33 61 34C65 30 75 30 80 35C89 35 96 41 95 49C100 53 101 62 96 67C94 72 88 76 81 76H53C46 76 39 71 39 65C34 60 35 49 44 45Z"
-                fill="#38BDF8"
-              />
-
-              {/* Visor */}
-              <rect x="44" y="47" width="52" height="26" rx="11" fill="#05070B" />
-              {/* Happy Eyes */}
-              <path
-                d="M54 60C56 55 62 55 64 60"
-                stroke="#38BDF8"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M76 60C78 55 84 55 86 60"
-                stroke="#38BDF8"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M65 65C67.5 67.5 72.5 67.5 75 65"
-                stroke="#FFFFFF"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-
-              {/* Waving Arms */}
-              <rect
-                x="32"
-                y="80"
-                width="13"
-                height="26"
-                rx="6.5"
-                fill="#1E3A8A"
-                stroke="#38BDF8"
-                strokeWidth="1.5"
-                transform="rotate(-32 38 82)"
-              />
-              <rect
-                x="95"
-                y="80"
-                width="13"
-                height="26"
-                rx="6.5"
-                fill="#1E3A8A"
-                stroke="#38BDF8"
-                strokeWidth="1.5"
-                transform="rotate(32 101 82)"
-              />
-
-              {/* Torso */}
-              <rect
-                x="48"
-                y="78"
-                width="44"
-                height="36"
-                rx="13"
-                fill="#0B0D14"
-                stroke="#38BDF8"
-                strokeWidth="2"
-              />
-              {/* HackLab H Logo */}
-              <rect x="61" y="87" width="5" height="18" rx="1.5" fill="#FFFFFF" />
-              <rect x="74" y="87" width="5" height="18" rx="1.5" fill="#0066FF" />
-              <rect x="63" y="94" width="14" height="4.5" rx="1" fill="#FFFFFF" />
-
-              {/* Feet */}
-              <rect x="54" y="112" width="12" height="11" rx="5.5" fill="#1E3A8A" />
-              <rect x="74" y="112" width="12" height="11" rx="5.5" fill="#1E3A8A" />
-            </svg>
+            <img
+              src="/santa-buddy.png"
+              alt="Santa HackLab Buddy"
+              className="w-40 h-40 sm:w-52 sm:h-52 object-contain drop-shadow-[0_18px_40px_rgba(0,102,255,0.45)]"
+            />
           </div>
         </div>
       )}
