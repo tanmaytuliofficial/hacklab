@@ -104,27 +104,6 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
 
   const [pos, setPos] = useState<{ x: number; y: number }>(() => posRef.current);
   const [dragging, setDragging] = useState(false);
-  const [pullingCord, setPullingCord] = useState(false);
-
-  const triggerSnowPull = () => {
-    setPullingCord(true);
-    window.dispatchEvent(new CustomEvent('hacklab:snow-burst'));
-    window.setTimeout(() => setPullingCord(false), 950);
-  };
-
-  // Santa Buddy autonomously hops over and presses the snow button (first time after 15s, then every 2 min)
-  useEffect(() => {
-    const firstId = window.setTimeout(() => {
-      triggerSnowPull();
-    }, 15_000);
-    const id = window.setInterval(() => {
-      triggerSnowPull();
-    }, 120_000);
-    return () => {
-      window.clearTimeout(firstId);
-      window.clearInterval(id);
-    };
-  }, []);
   const [tourOpen, setTourOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [reaction, setReaction] = useState<string | null>(null);
@@ -510,56 +489,29 @@ export const HackLabBuddy: React.FC<HackLabBuddyProps> = ({
         </div>
       )}
 
-      {/* Draggable Santa HackLab Buddy + Autonomous Snow Button (only Buddy presses it!) */}
-      <div className="relative flex items-end gap-1.5">
-        {/* Mini Tactile Snow Button (pointer-events-none: public cannot click it, only Buddy presses it) */}
-        <div
-          aria-hidden="true"
-          className="relative mb-2 flex flex-col items-center pointer-events-none select-none"
-        >
-          {/* Shockwave ring when Buddy presses */}
-          {pullingCord && (
-            <span className="absolute -inset-2 rounded-full border-2 border-[#38BDF8] animate-ping opacity-80" />
-          )}
-          {/* Button cap */}
-          <span
-            className="block w-5 h-2.5 rounded-t-full border border-[#BAE6FD]/80 bg-gradient-to-b from-[#38BDF8] to-[#0055FF] shadow-[0_0_12px_rgba(56,189,248,0.65)] transition-transform duration-200"
-            style={{
-              transform: pullingCord ? 'translateY(4px) scaleX(1.08)' : 'translateY(0)',
-            }}
-          />
-          {/* Button base */}
-          <span className="block w-7 h-2 rounded-md bg-[#0B1220] border border-white/20 shadow-md" />
-        </div>
-
-        <div
-          ref={buddyRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          style={{
-            transition: dragging ? 'none' : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
-            transform: pullingCord
-              ? 'translate(-12px, 8px) rotate(-14deg) scale(1.06)'
-              : dragging
-              ? 'scale(1.06) rotate(-6deg)'
-              : undefined,
-          }}
-          className={`w-[104px] h-[112px] touch-none flex items-end justify-center ${
-            dragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
-          } drop-shadow-[0_14px_26px_rgba(0,102,255,0.45)]`}
-          title="Santa HackLab Buddy — Drag me around!"
-        >
-          <img
-            src="/santa-buddy.png"
-            alt="Santa HackLab Buddy"
-            draggable={false}
-            className="w-full h-full object-contain pointer-events-none select-none"
-          />
-        </div>
+      {/* Draggable Cute Cloud-Terminal Mascot */}
+      <div
+        ref={buddyRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className={`w-[96px] h-[96px] touch-none ${
+          dragging ? 'cursor-grabbing' : 'cursor-grab hover:scale-105'
+        } drop-shadow-[0_14px_24px_rgba(0,102,255,0.42)]`}
+        title="HackLab Buddy — Drag me around or click for a guided tour!"
+      >
+        <BuddyMascotSvg
+          dragging={dragging}
+          wink={wink}
+          mood={dragging ? 'dizzy' : hovered ? 'love' : mood}
+          wave={hovered || mood === 'happy'}
+        />
       </div>
       </div>
     </div>

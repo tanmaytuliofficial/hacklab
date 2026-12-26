@@ -7,7 +7,6 @@ import { DataService } from './services/dataService';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { HackLabBuddy } from './components/common/HackLabBuddy';
-import { ChristmasSnow } from './components/common/ChristmasSnow';
 
 // Public Pages
 import { HomePage, HomeScrollStage } from './pages/public/HomePage';
@@ -299,10 +298,6 @@ function MainApp() {
                   contact: 'Got a question or idea? Drop us a message!',
                 }[currentPage] ?? 'Welcome to HackLab! Drag me around.'),
         }}
-      />
-      <ChristmasSnow
-        active={currentPage !== 'home' || homeScrollStage !== 'hero'}
-        triggerIntro={currentPage === 'home' && homeScrollStage === 'about'}
       />
     </div>
   );
