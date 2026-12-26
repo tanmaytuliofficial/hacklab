@@ -268,9 +268,26 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
           return;
         }
 
+        // Instant sign-in attempt (zero-friction onboarding when email confirmation is disabled)
+        const { data: loginData } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+
+        if (loginData.session) {
+          window.location.replace(
+            buildCallbackUrl(
+              validRedirect,
+              loginData.session.access_token,
+              loginData.session.refresh_token
+            )
+          );
+          return;
+        }
+
         info(
-          'Verify Your Email',
-          'Check your inbox to confirm your HackLab account, then sign in to continue.'
+          'Account Created',
+          'Email confirmation is still enabled in Supabase Auth settings. Turn off "Confirm email" in Supabase to allow instant sign-in.'
         );
         setMode('login');
       }
