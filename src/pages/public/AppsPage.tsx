@@ -24,7 +24,7 @@ interface AppEntry {
   highlights?: string[];
 }
 
-const SETTLR_URL = import.meta.env.VITE_SETTLR_URL || 'https://settlr-b2l.pages.dev/';
+const SETTLR_URL = import.meta.env.VITE_SETTLR_URL || 'https://settlr.scalyth.tech/';
 const HACKRADAR_URL = import.meta.env.VITE_HACKRADAR_URL || 'https://hackradar.pages.dev/';
 const LINKS_URL = import.meta.env.VITE_LINKS_URL || '';
 const BUILDVAULT_URL = import.meta.env.VITE_BUILDVAULT_URL || '';
