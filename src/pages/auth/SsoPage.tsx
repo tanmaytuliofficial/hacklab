@@ -319,6 +319,29 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
     );
   }
 
+  const handleGoogleSignIn = async () => {
+    if (!supabase || !isSupabaseConfigured) {
+      error('SSO Unavailable', 'Supabase authentication is not configured.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.href,
+        },
+      });
+      if (oauthError) {
+        error('Google Sign-In Failed', oauthError.message);
+        setIsSubmitting(false);
+      }
+    } catch {
+      error('Google Sign-In Failed', 'Unable to start Google sign-in.');
+      setIsSubmitting(false);
+    }
+  };
+
   if (checkingSession) {
     return (
       <div className="min-h-screen bg-[#050507] text-white flex items-center justify-center">
@@ -442,6 +465,27 @@ export const SsoPage: React.FC<SsoPageProps> = ({ onBackToHome }) => {
                   : `Sign up & Continue to ${appName}`}
             </button>
           </form>
+
+          <div className="relative flex items-center py-0.5">
+            <div className="flex-grow border-t border-white/10" />
+            <span className="px-3 text-[11px] uppercase tracking-wider text-zinc-500">or</span>
+            <div className="flex-grow border-t border-white/10" />
+          </div>
+
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleGoogleSignIn}
+            className="w-full py-3 px-4 rounded-xl bg-[#0B0E16] border border-white/15 text-white text-sm font-medium flex items-center justify-center gap-2.5 hover:bg-white/[0.06] hover:border-white/25 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50"
+          >
+            <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z" />
+              <path fill="#34A853" d="M3.6 7.3l3.2 2.3C7.7 7.4 9.7 6 12 6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5c-3.7 0-6.9 2.1-8.4 4.8z" />
+              <path fill="#FBBC05" d="M12 21.5c2.5 0 4.6-.8 6.1-2.3l-2.9-2.4c-.8.6-1.8 1-3.2 1-2.4 0-4.5-1.6-5.2-3.8l-3.2 2.5c1.5 3 4.6 5 8.4 5z" />
+              <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.2-1 2.2-2.2 2.9l2.9 2.4c1.7-1.6 2.9-4 2.9-7.6z" />
+            </svg>
+            Continue with Google
+          </button>
 
           <div className="text-center text-xs text-zinc-400">
             {mode === 'login' ? (
